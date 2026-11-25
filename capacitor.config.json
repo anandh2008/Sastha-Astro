@@ -1,0 +1,6 @@
+{
+  "appId": "com.anandh.jathagam",
+  "appName": "Jathagam",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f6f7f9" }
+}
