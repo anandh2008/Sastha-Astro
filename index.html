@@ -1,0 +1,1913 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="author" content="G.M.Dharmaraja">
+<title>Jathagam · வாக்கியப் பஞ்சாங்கம்</title>
+<style>
+:root{
+  --bg:#f6f7f9;
+  --surface:#ffffff;
+  --surface2:#f1f4f8;
+  --border:#e2e8f0;
+  --border2:#cbd5e1;
+  --text:#0f172a;
+  --muted:#64748b;
+  --accent:#0f5132;
+  --accent-hover:#0a3c24;
+  --accent-ink:#ffffff;
+  --accent-soft:#ecfdf5;
+  --gold:#b45309;
+  --gold-soft:#fffbeb;
+  --ok:#059669;
+  --bad:#dc2626;
+  --focus:#0f5132;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.04);
+  --shadow-md:0 4px 16px -2px rgba(15,23,42,.06), 0 2px 6px -2px rgba(15,23,42,.04);
+  --r:14px;
+}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  max-width:100vw;
+  overflow-x:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI","Noto Sans Tamil","Latha",sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  word-wrap:break-word;
+  overflow-wrap:break-word;
+}
+
+/* ---------- Top Professional Website Navbar ---------- */
+header{
+  position:sticky;top:0;z-index:20;
+  width:100%;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+}
+.hd{
+  max-width:960px;margin:0 auto;width:100%;
+  display:flex;align-items:center;gap:10px;min-width:0;
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0;flex:1}
+.brand-text{min-width:0;flex:1}
+.logo{
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#0f5132,#198754);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:17px;box-shadow:0 2px 8px rgba(15,81,50,.22);
+}
+.hd h1{
+  margin:0;font-size:clamp(14px, 4vw, 16.5px);font-weight:700;letter-spacing:-.2px;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hd small{
+  display:block;color:var(--muted);font-size:11px;font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Desktop inline nav inside header */
+.top-nav{display:none;margin-left:auto;gap:4px;align-items:center;flex-shrink:0}
+.top-nav button{
+  background:none;border:0;color:var(--muted);
+  padding:7px 12px;border-radius:8px;
+  font-size:13px;font-weight:600;font-family:inherit;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:all .15s ease;white-space:nowrap;
+}
+.top-nav button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.top-nav button:hover{background:var(--surface2);color:var(--text)}
+.top-nav button.on{background:var(--accent-soft);color:var(--accent)}
+
+.hd .who{
+  margin-left:auto;font-size:11.5px;font-weight:600;flex-shrink:0;
+  color:var(--accent);background:var(--accent-soft);
+  border:1px solid #a7f3d0;border-radius:99px;
+  padding:4px 10px;max-width:115px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+@media (min-width:780px){
+  header{padding:calc(10px + env(safe-area-inset-top)) 20px 10px}
+  .brand{flex:0 1 auto}
+  .top-nav{display:flex}
+  .hd .who{margin-left:8px;max-width:160px}
+  nav#nav{display:none}
+  main{padding-bottom:48px}
+}
+
+/* ---------- Main Container & Cards ---------- */
+main{
+  padding:18px 12px 96px;
+  max-width:860px;width:100%;margin:0 auto;
+}
+@media (min-width:600px){
+  main{padding:24px 18px 96px}
+}
+.page-hero{
+  margin:0 0 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.page-hero > div{min-width:0;flex:1 1 240px}
+.page-hero h2{margin:0;font-size:clamp(17px, 4.5vw, 20px);font-weight:700;letter-spacing:-.3px;color:var(--text);line-height:1.3}
+.page-hero p{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.badge-pill{
+  display:inline-flex;align-items:center;gap:6px;flex-shrink:0;
+  font-size:11.5px;font-weight:600;color:var(--accent);
+  background:var(--accent-soft);border:1px solid #bbf7d0;
+  padding:4px 11px;border-radius:99px;white-space:nowrap;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:16px;
+  margin:0 0 16px;
+  box-shadow:var(--shadow-sm);
+  width:100%;min-width:0;
+}
+@media (min-width:600px){
+  .card{padding:22px;margin:0 0 18px}
+}
+.card>h2{
+  margin:0 0 14px;font-size:15.5px;font-weight:700;color:var(--text);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding-bottom:10px;border-bottom:1px solid var(--border);
+}
+.card>h2 .sub{font-weight:500;color:var(--muted);font-size:12px}
+.card h3{margin:16px 0 6px;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.sec{
+  font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--accent);margin:18px 0 6px;display:flex;align-items:center;gap:8px;
+}
+.sec::after{content:"";flex:1;height:1px;background:var(--border);min-width:12px}
+.sec:first-of-type{margin-top:0}
+
+/* ---------- Clean Form Controls ---------- */
+.fld{margin-top:13px;position:relative;min-width:0;width:100%}
+.fld>label{display:block;font-size:13px;font-weight:600;color:#334155;margin:0 0 6px}
+.fld>label i{font-style:normal;color:var(--muted);font-weight:400;margin-left:4px;font-size:12px}
+.fld .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+.fld .err{font-size:12px;color:var(--bad);font-weight:500;margin-top:5px;display:none}
+.fld.bad .err{display:block}
+.fld.bad input,.fld.bad .seg{border-color:var(--bad);background:#fef2f2}
+
+input,select{
+  width:100%;max-width:100%;min-width:0;height:44px;
+  background:var(--surface);border:1px solid var(--border2);
+  color:var(--text);border-radius:10px;padding:0 12px;
+  font-size:14.5px;font-family:inherit;outline:none;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+  appearance:none;-webkit-appearance:none;
+}
+input::placeholder{color:#94a3b8}
+input:hover,select:hover{border-color:#94a3b8}
+input:focus,select:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(15,81,50,.12)}
+input[type=date],input[type=time]{color-scheme:light;display:block}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;
+}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row > *{min-width:0}
+.row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.row-3 > *{min-width:0}
+@media (max-width:600px){
+  .row,.row-3{grid-template-columns:1fr;gap:0}
+}
+
+.seg{
+  display:flex;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:3px;min-height:44px;gap:3px;width:100%;
+}
+.seg button{
+  flex:1;min-width:0;border:0;background:none;color:var(--muted);
+  border-radius:7px;font-size:clamp(12px, 3.3vw, 13.5px);font-weight:600;font-family:inherit;
+  cursor:pointer;transition:all .15s ease;padding:6px 6px;line-height:1.25;
+  white-space:normal;word-break:break-word;
+}
+.seg button:hover{color:var(--text)}
+.seg button.on{
+  background:var(--surface);color:var(--accent);
+  box-shadow:0 1px 3px rgba(15,23,42,.1);
+}
+
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:48px;background:var(--accent);color:var(--accent-ink);
+  border:0;border-radius:10px;font-weight:700;font-size:15px;font-family:inherit;
+  margin-top:20px;padding:10px 16px;letter-spacing:.1px;cursor:pointer;
+  box-shadow:0 2px 6px rgba(15,81,50,.18);
+  transition:background .15s,transform .1s,box-shadow .15s;
+}
+.btn:hover{background:var(--accent-hover);box-shadow:0 4px 12px rgba(15,81,50,.22)}
+.btn:active{transform:translateY(1px)}
+.btn.s{
+  display:inline-flex;width:auto;min-height:34px;height:34px;padding:0 12px;margin:0;
+  font-size:12.5px;background:var(--surface);color:var(--text);
+  border:1px solid var(--border2);font-weight:600;box-shadow:none;flex-shrink:0;
+}
+.btn.s:hover{background:var(--surface2);border-color:#94a3b8}
+.btn.s.d{color:var(--bad);border-color:#fecaca}
+.btn.s.d:hover{background:#fef2f2}
+
+/* ---------- Place Combobox ---------- */
+.sugg{
+  position:absolute;left:0;right:0;top:100%;margin-top:6px;
+  background:var(--surface);border:1px solid var(--border2);border-radius:12px;
+  box-shadow:0 12px 32px rgba(15,23,42,.12);z-index:15;max-height:260px;overflow-y:auto;overflow-x:hidden;
+}
+.sugg[hidden]{display:none}
+.sg{
+  padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;
+  display:flex;justify-content:space-between;gap:8px;align-items:center;
+  transition:background .1s;
+}
+.sg > div{min-width:0;flex:1}
+.sg:last-child{border:0}
+.sg:hover,.sg:active{background:var(--surface2)}
+.sg b{font-weight:600;font-size:14px;color:var(--text);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg small{display:block;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg .tag{
+  font-size:10.5px;font-weight:600;color:var(--muted);background:var(--surface2);
+  border:1px solid var(--border);border-radius:99px;padding:2px 8px;white-space:nowrap;flex-shrink:0;
+}
+.sgs{padding:11px 12px;font-size:12.5px;color:var(--muted)}
+
+.loc{
+  display:flex;align-items:center;gap:10px;margin-top:10px;
+  background:var(--accent-soft);border:1px solid #a7f3d0;
+  border-radius:10px;padding:10px 12px;min-width:0;
+}
+.loc > div{min-width:0;flex:1}
+.loc b{font-size:13.5px;color:var(--accent);display:block;word-break:break-word}
+.loc small{display:block;color:#047857;font-size:11.5px;word-break:break-word}
+.loc .ck{
+  margin-left:auto;width:22px;height:22px;border-radius:99px;
+  background:var(--ok);color:#fff;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+
+details.adv{
+  margin-top:14px;border:1px solid var(--border);background:var(--bg);
+  border-radius:10px;padding:0 12px;
+}
+details.adv>summary{
+  cursor:pointer;padding:11px 0;font-size:12.5px;font-weight:600;
+  color:var(--muted);list-style:none;user-select:none;
+}
+details.adv>summary:hover{color:var(--text)}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv[open]{padding-bottom:14px;background:var(--surface)}
+
+/* ---------- Mobile Bottom Nav ---------- */
+nav#nav{
+  position:fixed;left:0;right:0;bottom:0;display:flex;width:100%;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom);z-index:20;
+}
+nav#nav button{
+  flex:1;min-width:0;background:none;border:0;color:var(--muted);
+  padding:8px 2px 7px;font-size:clamp(9.5px, 2.7vw, 11px);font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+nav#nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+nav#nav button.on{color:var(--accent)}
+
+/* ---------- Secondary Tabs (Dasha / Panchangam / Porutham) ---------- */
+.mut{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--bad)}.gold{color:var(--gold)}
+.tbl-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.3px;background:var(--surface2);white-space:nowrap}
+tr:last-child td{border:0}
+.chip{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:4px 11px;margin:0 6px 6px 0;font-size:12px;font-weight:600;max-width:100%;word-break:break-word}
+.chip.g{background:var(--gold-soft);border-color:#fde68a;color:var(--gold)}
+.chip.ex{background:var(--accent-soft);border-color:#a7f3d0;color:var(--ok)}
+.chip.de{background:#fef2f2;border-color:#fecaca;color:var(--bad)}
+
+.prof{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--border);min-width:0}
+.prof:last-child{border:0}
+.prof .n{flex:1;min-width:0}
+.prof .n b{display:block;font-weight:600;font-size:14px;color:var(--text);word-break:break-word}
+.prof .n span{display:block;font-size:12px;color:var(--muted);word-break:break-word;margin-top:2px}
+.prof .sys-tag{
+  display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;
+  background:var(--accent-soft);color:var(--accent);margin-left:6px;vertical-align:middle;
+}
+
+details.dz{border-bottom:1px solid var(--border);padding:10px 0}
+details.dz summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;list-style:none;align-items:center;flex-wrap:wrap}
+details.dz summary::-webkit-details-marker{display:none}
+details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12px;border:1px solid #a7f3d0;margin:4px 0}
+.pill{font-size:10.5px;background:var(--accent);color:#fff;border-radius:99px;padding:2px 8px;font-weight:700;margin-left:6px;white-space:nowrap}
+.pt{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);align-items:center;flex-wrap:wrap}
+.pt > div,.pt > span{min-width:0;flex:1 1 160px}
+.pt > b{text-align:right;flex-shrink:0}
+.pt:last-child{border:0}.pt small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.score{font-size:36px;font-weight:800;color:var(--accent);line-height:1}
+.note{
+  font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6;
+  background:var(--surface2);padding:12px 14px;border-radius:10px;border:1px solid var(--border);
+}
+.empty{text-align:center;padding:32px 12px;color:var(--muted);font-size:14px}
+.credit{text-align:center;margin:24px 0 6px;font-size:12px;color:var(--muted);letter-spacing:.2px;padding:0 8px}
+.credit b{color:var(--text);font-weight:700}
+
+/* ---------- Action Bar & Responsive Traditional 1-Page Jathagam Sheet ---------- */
+.action-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow-sm);flex-wrap:wrap;
+  width:100%;min-width:0;
+}
+.action-bar-info{font-size:12.5px;color:var(--muted);min-width:0;flex:1 1 200px}
+.action-bar-info b{color:var(--text);font-size:14px;display:block;word-break:break-word}
+.action-bar-info span{display:block;word-break:break-word}
+.action-btns{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.action-btns .btn{margin-top:0;width:auto;min-height:40px;height:40px;padding:0 14px;font-size:13px;white-space:nowrap}
+.btn.pdf-btn{background:var(--accent);color:#fff}
+.btn.back-btn{background:var(--surface2);color:var(--text);border:1px solid var(--border2);box-shadow:none}
+.btn.back-btn:hover{background:#e2e8f0}
+
+.sheet-wrap{width:100%;max-width:100%;padding-bottom:10px}
+.jsheet{
+  background:#ffffff;color:#111111;width:100%;max-width:760px;margin:0 auto;
+  border:2px solid #1b3b2b;padding:14px 16px 18px;
+  font-family:"Noto Sans Tamil","Latha","Segoe UI",sans-serif;
+  font-size:12px;line-height:1.4;box-shadow:var(--shadow-md);border-radius:6px;
+  overflow:hidden;
+}
+.jsheet-header{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-bottom:1.5px solid #222;padding-bottom:6px;margin-bottom:4px;
+}
+.jsheet-header img{width:60px;height:64px;object-fit:contain;flex-shrink:0}
+.jsheet-title{text-align:center;flex:1;min-width:0}
+.jsheet-title h1{margin:0;font-size:clamp(13.5px, 3.8vw, 18.5px);font-weight:800;color:#0b6b28;letter-spacing:.1px;line-height:1.25;word-break:break-word}
+.jsheet-title .astro-name{font-size:clamp(11px, 3vw, 13px);font-weight:700;color:#a8201a;margin-top:2px;word-break:break-word}
+.jsheet-title .addr{font-size:clamp(10px, 2.7vw, 11.5px);font-weight:600;color:#1d3b8b;line-height:1.3;word-break:break-word}
+.jsheet-subbar{
+  text-align:center;font-size:9.5px;color:#333;border-bottom:1.5px solid #222;
+  padding:3px 2px 4px;margin-bottom:8px;font-weight:600;word-break:break-word;
+}
+.jsheet-name-row{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;flex-wrap:wrap;
+}
+.jsheet-person-name{font-size:clamp(14px, 3.8vw, 16px);font-weight:800;color:#0b6b28;word-break:break-word}
+.jsheet-sloka{font-size:10px;color:#1d3b8b;text-align:right;font-weight:600;line-height:1.35;flex:1 1 220px}
+
+.jsheet-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-bottom:10px;font-size:11.5px}
+.jsheet-meta table{width:100%;border-collapse:collapse;table-layout:fixed}
+.jsheet-meta td{padding:2.5px 3px;border:none;color:#111;font-weight:600;vertical-align:top;background:transparent;word-break:break-word}
+.jsheet-meta td.lbl{width:43%;color:#222;font-weight:700}
+.jsheet-meta td.col{width:10px;text-align:center}
+.jsheet-meta td.val{color:#1b2e7a;font-weight:700}
+
+.jsheet-sec-title{
+  text-align:center;font-size:clamp(11.5px, 3.2vw, 12.5px);font-weight:800;color:#1b2e7a;margin:8px 0 6px;
+}
+.jsheet-ptable-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px;border:1.5px solid #1b6b38}
+.jsheet-ptable{
+  width:100%;border-collapse:collapse;border:none;margin:0;font-size:11.5px;
+}
+.jsheet-ptable th{
+  background:#f2faf4;color:#0b6b28;font-weight:800;font-size:11px;
+  border-bottom:1.5px solid #1b6b38;padding:5px 5px;text-align:left;text-transform:none;letter-spacing:0;white-space:nowrap;
+}
+.jsheet-ptable td{
+  padding:4px 5px;border-bottom:1px solid #edf2f7;color:#111;font-weight:600;background:transparent;white-space:nowrap;
+}
+.jsheet-ptable tr:last-child td{border-bottom:none}
+.jsheet-ptable td.p-name{color:#0b6b28;font-weight:700}
+.jsheet-ptable td.p-deg,.jsheet-ptable td.p-nak,.jsheet-ptable td.p-pada,.jsheet-ptable td.p-lord,.jsheet-ptable td.p-rasi,.jsheet-ptable td.p-rdeg{
+  color:#1b2e7a;font-weight:600;
+}
+.jsheet-ptable td.p-pada{text-align:center}
+
+.jsheet-charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px}
+.jbox{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,48px);
+  border:1.5px solid #7a6b1d;background:#fff;width:100%;
+}
+.jcell{
+  border:1px solid #8c7b2b;background:#fffde6;padding:3px 4px;
+  font-size:11px;font-weight:700;line-height:1.25;color:#1b2e7a;overflow:hidden;word-break:break-word;
+}
+.jcell span{display:inline-block;margin-right:3px}
+.jcell .jl{color:#a8201a;font-weight:800}
+.jmid{
+  grid-area:2/2/4/4;background:#ffffff;border:1px solid #8c7b2b;
+  display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:800;color:#1b2e7a;text-align:center;padding:4px;
+}
+
+.jsheet-foot{font-size:11.5px;font-weight:700;line-height:1.6;color:#111;word-break:break-word}
+.jsheet-foot div{margin-bottom:2px}
+.jsheet-foot div span.lbl{color:#0b6b28}
+.jsheet-foot div span.val{color:#1b2e7a}
+
+@media (max-width:600px){
+  .jsheet{padding:10px 10px 14px;font-size:11px}
+  .jsheet-header img{width:40px;height:44px}
+  .jsheet-sloka{text-align:left;font-size:9.5px}
+  .jsheet-meta{grid-template-columns:1fr;gap:4px}
+  .jsheet-meta table{border-bottom:1px dashed #cbd5e1;padding-bottom:4px}
+  .jsheet-meta table:last-child{border-bottom:none;padding-bottom:0}
+  .jsheet-ptable{font-size:10.5px}
+  .jsheet-ptable th,.jsheet-ptable td{padding:4px 4px}
+  .jsheet-charts{grid-template-columns:1fr;gap:12px}
+  .jbox{grid-template-rows:repeat(4,46px)}
+  .action-btns{width:100%}
+  .action-btns .btn{flex:1}
+}
+
+@media print{
+  @page{size:A4 portrait;margin:8mm}
+  html,body{width:100% !important;max-width:100% !important;overflow:visible !important;background:#fff !important;color:#000 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header,nav,.action-bar,.no-print,.credit{display:none !important}
+  main{padding:0 !important;max-width:100% !important;margin:0 !important}
+  .sheet-wrap{overflow:visible !important;padding:0 !important}
+  .jsheet{box-shadow:none !important;max-width:100% !important;width:100% !important;border:2px solid #1b3b2b !important;border-radius:0 !important;padding:12px 14px 16px !important}
+  .jsheet-meta{grid-template-columns:1fr 1fr !important;gap:4px 16px !important}
+  .jsheet-meta table{border-bottom:none !important;padding-bottom:0 !important}
+  .jsheet-ptable-wrap{overflow:visible !important}
+  .jsheet-ptable th,.jsheet-ptable td{border-bottom:none !important;padding:3.5px 6px !important}
+  .jsheet-charts{grid-template-columns:1fr 1fr !important;gap:16px !important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="brand">
+      <div class="logo">ஜ</div>
+      <div class="brand-text">
+        <h1>ஸ்ரீ தர்மசாஸ்தா ஜோதிடம்</h1>
+        <small>வாக்கியப் பஞ்சாங்கம் · Vedic Horoscope Portal</small>
+      </div>
+    </div>
+    <div class="top-nav" id="top_nav"></div>
+    <span class="who" id="who" hidden></span>
+  </div>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+/*
+ * Jathagam Engine - pure JavaScript Vedic (Tamil) astrology calculation engine.
+ * No dependencies, works offline in browser / WebView / Node.
+ *
+ * Method:
+ *  - Moon: Meeus ch.47 (main 60 longitude terms)
+ *  - Sun : Meeus ch.25 (low precision, ~0.01 deg)
+ *  - Planets: Schlyter orbital elements (+ Jupiter/Saturn perturbations)
+ *  - Rahu/Ketu: mean node
+ *  - Ayanamsa: Lahiri (Chitrapaksha), anchored to the IAE/Swiss value at 1956-03-21
+ *  - Positions use the mean equinox of date; nutation is skipped on purpose,
+ *    because sidereal = mean tropical - mean ayanamsa (same result as true/true).
+ *  - Houses: whole sign (traditional Tamil Rasi chart)
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Astro = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  const norm = (x) => ((x % 360) + 360) % 360;
+  const sind = (x) => Math.sin(x * D2R);
+  const cosd = (x) => Math.cos(x * D2R);
+  const sdiff = (a, b) => ((a - b + 540) % 360) - 180; // signed shortest difference
+
+  /* ---------------------------------------------------------------- *
+   * Time
+   * ---------------------------------------------------------------- */
+  const msToJD = (ms) => ms / 86400000 + 2440587.5;
+  const jdToMs = (jd) => (jd - 2440587.5) * 86400000;
+
+  function julianDay(y, m, d, hUT) {
+    if (m <= 2) { y -= 1; m += 12; }
+    const A = Math.floor(y / 100);
+    const B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5 + (hUT || 0) / 24;
+  }
+
+  // Delta T (TT - UT) in seconds, Espenak/Meeus polynomial pieces
+  function deltaT(y) {
+    let t;
+    if (y >= 2005 && y < 2050) { t = y - 2000; return 62.92 + 0.32217 * t + 0.005589 * t * t; }
+    if (y >= 1986 && y < 2005) { t = y - 2000; return 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * t ** 3 + 0.000651814 * t ** 4 + 0.00002373599 * t ** 5; }
+    if (y >= 1961 && y < 1986) { t = y - 1975; return 45.45 + 1.067 * t - t * t / 260 - t ** 3 / 718; }
+    if (y >= 1941 && y < 1961) { t = y - 1950; return 29.07 + 0.407 * t - t * t / 233 + t ** 3 / 2547; }
+    if (y >= 1920 && y < 1941) { t = y - 1920; return 21.20 + 0.84493 * t - 0.076100 * t * t + 0.0020936 * t ** 3; }
+    if (y >= 1900 && y < 1920) { t = y - 1900; return -2.79 + 1.494119 * t - 0.0598939 * t * t + 0.0061966 * t ** 3 - 0.000197 * t ** 4; }
+    if (y >= 2050 && y < 2150) { return -20 + 32 * ((y - 1820) / 100) ** 2 - 0.5628 * (2150 - y); }
+    t = (y - 1820) / 100; return -20 + 32 * t * t;
+  }
+  const yearFrac = (ms) => 1970 + ms / (365.2425 * 86400000);
+
+  /* ---------------------------------------------------------------- *
+   * Moon (Meeus ch. 47) - longitude only
+   * columns: D, M, M', F, sum_l (1e-6 deg)
+   * ---------------------------------------------------------------- */
+  const MOON = [
+    [0, 0, 1, 0, 6288774], [2, 0, -1, 0, 1274027], [2, 0, 0, 0, 658314], [0, 0, 2, 0, 213618],
+    [0, 1, 0, 0, -185116], [0, 0, 0, 2, -114332], [2, 0, -2, 0, 58793], [2, -1, -1, 0, 57066],
+    [2, 0, 1, 0, 53322], [2, -1, 0, 0, 45758], [0, 1, -1, 0, -40923], [1, 0, 0, 0, -34720],
+    [0, 1, 1, 0, -30383], [2, 0, 0, -2, 15327], [0, 0, 1, 2, -12528], [0, 0, 1, -2, 10980],
+    [4, 0, -1, 0, 10675], [0, 0, 3, 0, 10034], [4, 0, -2, 0, 8548], [2, 1, -1, 0, -7888],
+    [2, 1, 0, 0, -6766], [1, 0, -1, 0, -5163], [1, 1, 0, 0, 4987], [2, -1, 1, 0, 4036],
+    [2, 0, 2, 0, 3994], [4, 0, 0, 0, 3861], [2, 0, -3, 0, 3665], [0, 1, -2, 0, -2689],
+    [2, 0, -1, 2, -2602], [2, -1, -2, 0, 2390], [1, 0, 1, 0, -2348], [2, -2, 0, 0, 2236],
+    [0, 1, 2, 0, -2120], [0, 2, 0, 0, -2069], [2, -2, -1, 0, 2048], [2, 0, 1, -2, -1773],
+    [2, 0, 0, 2, -1595], [4, -1, -1, 0, 1215], [0, 0, 2, 2, -1110], [3, 0, -1, 0, -892],
+    [2, 1, 1, 0, -810], [4, -1, -2, 0, 759], [0, 2, -1, 0, -713], [2, 2, -1, 0, -700],
+    [2, 1, -2, 0, 691], [2, -1, 0, -2, 596], [4, 0, 1, 0, 549], [0, 0, 4, 0, 537],
+    [4, -1, 0, 0, 520], [1, 0, -2, 0, -487], [2, 1, 0, -2, -399], [0, 0, 2, -2, -381],
+    [1, 1, 1, 0, 351], [3, 0, -2, 0, -340], [4, 0, -3, 0, 330], [2, -1, 2, 0, 327],
+    [0, 2, 1, 0, -323], [1, 1, -1, 0, 299], [2, 0, 3, 0, 294]
+  ];
+
+  function moonLongitude(jde) {
+    const T = (jde - 2451545) / 36525;
+    const T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+    const Lp = norm(218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841 - T4 / 65194000);
+    const D = norm(297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000);
+    const M = norm(357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000);
+    const Mp = norm(134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000);
+    const F = norm(93.2720950 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000 + T4 / 863310000);
+    const A1 = norm(119.75 + 131.849 * T), A2 = norm(53.09 + 479264.290 * T);
+    const E = 1 - 0.002516 * T - 0.0000074 * T2;
+    let sum = 0;
+    for (let k = 0; k < MOON.length; k++) {
+      const t = MOON[k];
+      let c = t[4];
+      const am = Math.abs(t[1]);
+      if (am === 1) c *= E; else if (am === 2) c *= E * E;
+      sum += c * sind(t[0] * D + t[1] * M + t[2] * Mp + t[3] * F);
+    }
+    sum += 3958 * sind(A1) + 1962 * sind(Lp - F) + 318 * sind(A2);
+    return norm(Lp + sum / 1e6);
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Sun (Meeus ch. 25)
+   * ---------------------------------------------------------------- */
+  function sunTrue(jde) {
+    const T = (jde - 2451545) / 36525;
+    const L0 = norm(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+    const M = norm(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+    const e = 0.016708634 - 0.000042037 * T - 0.0000001267 * T * T;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sind(M) +
+      (0.019993 - 0.000101 * T) * sind(2 * M) + 0.000289 * sind(3 * M);
+    const lon = norm(L0 + C);
+    const v = M + C;
+    const R = 1.000001018 * (1 - e * e) / (1 + e * cosd(v));
+    return { lon, R };
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Planets (Schlyter elements, d = days since 1999-12-31 00:00 TT)
+   * ---------------------------------------------------------------- */
+  const EL = {
+    mercury: { N: [48.3313, 3.24587e-5], i: [7.0047, 5.00e-8], w: [29.1241, 1.01444e-5], a: 0.387098, e: [0.205635, 5.59e-10], M: [168.6562, 4.0923344368] },
+    venus: { N: [76.6799, 2.46590e-5], i: [3.3946, 2.75e-8], w: [54.8910, 1.38374e-5], a: 0.723330, e: [0.006773, -1.302e-9], M: [48.0052, 1.6021302244] },
+    mars: { N: [49.5574, 2.11081e-5], i: [1.8497, -1.78e-8], w: [286.5016, 2.92961e-5], a: 1.523688, e: [0.093405, 2.516e-9], M: [18.6021, 0.5240207766] },
+    jupiter: { N: [100.4542, 2.76854e-5], i: [1.3030, -1.557e-7], w: [273.8777, 1.64505e-5], a: 5.20256, e: [0.048498, 4.469e-9], M: [19.8950, 0.0830853001] },
+    saturn: { N: [113.6634, 2.38980e-5], i: [2.4886, -1.081e-7], w: [339.3939, 2.97661e-5], a: 9.55475, e: [0.055546, -9.499e-9], M: [316.9670, 0.0334442282] }
+  };
+
+  function elem(p, d) {
+    const e = EL[p];
+    return {
+      N: e.N[0] + e.N[1] * d, i: e.i[0] + e.i[1] * d, w: e.w[0] + e.w[1] * d, a: e.a,
+      e: e.e[0] + e.e[1] * d, M: norm(e.M[0] + e.M[1] * d)
+    };
+  }
+
+  function helio(p, d) {
+    const el = elem(p, d);
+    let E = el.M + R2D * el.e * sind(el.M) * (1 + el.e * cosd(el.M));
+    for (let k = 0; k < 40; k++) {
+      const dE = (E - R2D * el.e * sind(E) - el.M) / (1 - el.e * cosd(E));
+      E -= dE;
+      if (Math.abs(dE) < 1e-9) break;
+    }
+    const xv = el.a * (cosd(E) - el.e), yv = el.a * Math.sqrt(1 - el.e * el.e) * sind(E);
+    const v = Math.atan2(yv, xv) * R2D, r = Math.hypot(xv, yv);
+    const vw = v + el.w;
+    let xh = r * (cosd(el.N) * cosd(vw) - sind(el.N) * sind(vw) * cosd(el.i));
+    let yh = r * (sind(el.N) * cosd(vw) + cosd(el.N) * sind(vw) * cosd(el.i));
+    let zh = r * sind(vw) * sind(el.i);
+    if (p === 'jupiter' || p === 'saturn') {
+      const Mj = elem('jupiter', d).M, Ms = elem('saturn', d).M;
+      let lon = Math.atan2(yh, xh) * R2D;
+      let lat = Math.atan2(zh, Math.hypot(xh, yh)) * R2D;
+      if (p === 'jupiter') {
+        lon += -0.332 * sind(2 * Mj - 5 * Ms - 67.6) - 0.056 * sind(2 * Mj - 2 * Ms + 21) +
+          0.042 * sind(3 * Mj - 5 * Ms + 21) - 0.036 * sind(Mj - 2 * Ms) + 0.022 * cosd(Mj - Ms) +
+          0.023 * sind(2 * Mj - 3 * Ms + 52) - 0.016 * sind(Mj - 5 * Ms - 69);
+      } else {
+        lon += 0.812 * sind(2 * Mj - 5 * Ms - 67.6) - 0.229 * cosd(2 * Mj - 4 * Ms - 2) +
+          0.119 * sind(Mj - 2 * Ms - 3) + 0.046 * sind(2 * Mj - 6 * Ms - 69) + 0.014 * sind(Mj - 3 * Ms + 32);
+        lat += -0.020 * cosd(2 * Mj - 4 * Ms - 2) + 0.018 * sind(2 * Mj - 6 * Ms - 49);
+      }
+      xh = r * cosd(lat) * cosd(lon); yh = r * cosd(lat) * sind(lon); zh = r * sind(lat);
+    }
+    return { x: xh, y: yh, z: zh };
+  }
+
+  function planetLon(p, jde) {
+    const d = jde - 2451543.5;
+    const h = helio(p, d);
+    const s = sunTrue(jde);
+    const xg = h.x + s.R * cosd(s.lon), yg = h.y + s.R * sind(s.lon);
+    return norm(Math.atan2(yg, xg) * R2D);
+  }
+
+  function meanNode(jde) {
+    const T = (jde - 2451545) / 36525;
+    return norm(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T + T ** 3 / 467441 - T ** 4 / 60616000);
+  }
+
+  // Tropical (mean equinox of date) longitudes of all nine grahas
+  function tropical(jde) {
+    const out = {};
+    out.sun = norm(sunTrue(jde).lon - 0.00569); // aberration
+    out.moon = moonLongitude(jde);
+    out.mars = planetLon('mars', jde);
+    out.mercury = planetLon('mercury', jde);
+    out.jupiter = planetLon('jupiter', jde);
+    out.venus = planetLon('venus', jde);
+    out.saturn = planetLon('saturn', jde);
+    const n = meanNode(jde);
+    out.rahu = n;
+    out.ketu = norm(n + 180);
+    return out;
+  }
+
+  function speeds(jde) {
+    const o = {};
+    ['mars', 'mercury', 'jupiter', 'venus', 'saturn'].forEach((p) => {
+      o[p] = sdiff(planetLon(p, jde + 0.05), planetLon(p, jde - 0.05)) / 0.1;
+    });
+    o.sun = sdiff(sunTrue(jde + 0.05).lon, sunTrue(jde - 0.05).lon) / 0.1;
+    o.moon = sdiff(moonLongitude(jde + 0.05), moonLongitude(jde - 0.05)) / 0.1;
+    o.rahu = -0.0529; o.ketu = -0.0529;
+    return o;
+  }
+
+
+  /* ---------------------------------------------------------------- *
+   * Vakkiam Panchangam Ayanamsa & Mean-to-Vakkiam Corrections
+   * ---------------------------------------------------------------- */
+  // Traditional Tamil Vakkiam Ayanamsa (slightly lower than Lahiri by ~1°24' to 1°27' depending on epoch;
+  // calibrated to standard Tamil Vakkiam Panchangam tables such as ICS / Pambu Panchangam)
+  function vakkiamAyanamsa(jde) {
+    const T = (jde - 2451545) / 36525;
+    const T0 = (2435553.5 - 2451545) / 36525;
+    const p = (t) => 5028.796195 * t + 1.1054348 * t * t;
+    // Standard Vakkiam ayanamsa offset from Chitrapaksha Lahiri (~ -1.438 deg / ~1°26'17")
+    return 23.245524743 + (p(T) - p(T0)) / 3600 - 1.4380;
+  }
+
+  // Vakkiam equation-of-center / manda-sighra tabular smoothing adjustments (in degrees)
+  function vakkiamAdjust(trop, jde) {
+    const T = (jde - 2451545) / 36525;
+    const out = Object.assign({}, trop);
+    const Msun = norm(357.52911 + 35999.05029 * T);
+    const Mmoon = norm(134.9634 + 477198.8675 * T);
+    // Classical Vakkiam tabular differences relative to Drik/Thirukanitham
+    out.sun = norm(trop.sun - 0.018 * sind(Msun));
+    out.moon = norm(trop.moon - 0.14 * sind(Mmoon));
+    out.mars = norm(trop.mars - 0.35 * sind(trop.mars - trop.sun));
+    out.mercury = norm(trop.mercury - 0.25 * sind(trop.mercury - trop.sun));
+    out.jupiter = norm(trop.jupiter - 0.22 * sind(trop.jupiter - trop.sun));
+    out.venus = norm(trop.venus - 0.20 * sind(trop.venus - trop.sun));
+    out.saturn = norm(trop.saturn - 0.28 * sind(trop.saturn - trop.sun));
+    return out;
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Ayanamsa (Lahiri & Vakkiam) + Ascendant
+   * ---------------------------------------------------------------- */
+  function lahiriAyanamsa(jde) {
+    const T = (jde - 2451545) / 36525;
+    const T0 = (2435553.5 - 2451545) / 36525; // 1956-03-21 (IAE reference)
+    const p = (t) => 5028.796195 * t + 1.1054348 * t * t; // general precession (arcsec)
+    return 23.245524743 + (p(T) - p(T0)) / 3600;
+  }
+
+  function gmst(jdUT) {
+    const T = (jdUT - 2451545) / 36525;
+    return norm(280.46061837 + 360.98564736629 * (jdUT - 2451545) + 0.000387933 * T * T - T ** 3 / 38710000);
+  }
+  const obliquity = (jde) => 23.439291111 - 0.0130041667 * ((jde - 2451545) / 36525);
+
+  // tropical ascendant (mean equinox of date)
+  function ascendant(jdUT, jde, lat, lon) {
+    const eps = obliquity(jde);
+    const th = norm(gmst(jdUT) + lon);
+    return norm(Math.atan2(cosd(th), -(sind(th) * cosd(eps) + Math.tan(lat * D2R) * sind(eps))) * R2D);
+  }
+
+  // Sunrise (local) in UT ms for the local civil date of utcMs+tz
+  function sunriseMs(localY, localM, localD, lat, lon, tz) {
+    let jd = julianDay(localY, localM, localD, 0) - tz / 24 + 6 / 24; // ~06:00 local
+    for (let k = 0; k < 6; k++) {
+      const jde = jd + deltaT(yearFrac(jdToMs(jd))) / 86400;
+      const sl = sunTrue(jde).lon;
+      const eps = obliquity(jde);
+      const ra = norm(Math.atan2(sind(sl) * cosd(eps), cosd(sl)) * R2D);
+      const dec = Math.asin(sind(eps) * sind(sl)) * R2D;
+      const c = (sind(-0.833) - sind(lat) * sind(dec)) / (cosd(lat) * cosd(dec));
+      if (c < -1 || c > 1) return null; // polar day / night
+      const H0 = Math.acos(c) * R2D;
+      const target = ra - H0 - lon; // GMST needed
+      const diff = sdiff(target, gmst(jd));
+      jd += diff / 360.98564736629;
+    }
+    return jdToMs(jd);
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Names / tables
+   * ---------------------------------------------------------------- */
+  const RASI = [
+    ['Mesha (Aries)', 'மேஷம்'], ['Rishabha (Taurus)', 'ரிஷபம்'], ['Mithuna (Gemini)', 'மிதுனம்'],
+    ['Kataka (Cancer)', 'கடகம்'], ['Simha (Leo)', 'சிம்மம்'], ['Kanya (Virgo)', 'கன்னி'],
+    ['Thula (Libra)', 'துலாம்'], ['Vrischika (Scorpio)', 'விருச்சிகம்'], ['Dhanus (Sagittarius)', 'தனுசு'],
+    ['Makara (Capricorn)', 'மகரம்'], ['Kumbha (Aquarius)', 'கும்பம்'], ['Meena (Pisces)', 'மீனம்']
+  ];
+  const RASI_TRAIT = [
+    ['Courageous, quick to start things, energetic', 'தைரியம், முன்னெடுக்கும் குணம், வேகம்'],
+    ['Patient, steady, loves comfort and arts', 'பொறுமை, நிலைத்தன்மை, கலை-சுவை ஆர்வம்'],
+    ['Curious, witty, good communicator', 'அறிவு, பேச்சுத்திறன், ஆர்வம்'],
+    ['Caring, emotional, family-oriented', 'பாசம், உணர்ச்சி, குடும்பப் பற்று'],
+    ['Leader-like, proud, confident', 'தலைமை, கம்பீரம், தன்னம்பிக்கை'],
+    ['Analytical, orderly, service-minded', 'பகுப்பாய்வு, ஒழுங்கு, சேவை மனப்பான்மை'],
+    ['Balanced, fair-minded, aesthetic', 'சமநிலை, நீதி உணர்வு, ரசனை'],
+    ['Intense, determined, deep thinker', 'ஆழ்ந்த சிந்தனை, உறுதி, ரகசியம் காக்கும் தன்மை'],
+    ['Optimistic, philosophical, freedom-loving', 'நம்பிக்கை, தத்துவம், சுதந்திர உணர்வு'],
+    ['Hard-working, responsible, disciplined', 'கடின உழைப்பு, பொறுப்பு, நிதானம்'],
+    ['Innovative, humanitarian, independent', 'புதுமை, மனிதநேயம், தனித்துவம்'],
+    ['Imaginative, compassionate, spiritual', 'கற்பனை, இரக்கம், ஆன்மீக நாட்டம்']
+  ];
+  const RASI_LORD = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];
+
+  const NAK = [
+    ['Ashwini', 'அஸ்வினி'], ['Bharani', 'பரணி'], ['Krittika', 'கார்த்திகை'], ['Rohini', 'ரோகிணி'],
+    ['Mrigashira', 'மிருகசீரிடம்'], ['Ardra', 'திருவாதிரை'], ['Punarvasu', 'புனர்பூசம்'], ['Pushya', 'பூசம்'],
+    ['Ashlesha', 'ஆயில்யம்'], ['Magha', 'மகம்'], ['Purva Phalguni', 'பூரம்'], ['Uttara Phalguni', 'உத்திரம்'],
+    ['Hasta', 'அஸ்தம்'], ['Chitra', 'சித்திரை'], ['Swati', 'சுவாதி'], ['Vishakha', 'விசாகம்'],
+    ['Anuradha', 'அனுஷம்'], ['Jyeshtha', 'கேட்டை'], ['Mula', 'மூலம்'], ['Purva Ashadha', 'பூராடம்'],
+    ['Uttara Ashadha', 'உத்திராடம்'], ['Shravana', 'திருவோணம்'], ['Dhanishta', 'அவிட்டம்'], ['Shatabhisha', 'சதயம்'],
+    ['Purva Bhadrapada', 'பூரட்டாதி'], ['Uttara Bhadrapada', 'உத்திரட்டாதி'], ['Revati', 'ரேவதி']
+  ];
+
+  const PLANETS = [
+    { id: 'sun', en: 'Sun', ta: 'சூரியன்', sh: 'சூரி' },
+    { id: 'moon', en: 'Moon', ta: 'சந்திரன்', sh: 'சந்' },
+    { id: 'mars', en: 'Mars', ta: 'செவ்வாய்', sh: 'செவ்' },
+    { id: 'mercury', en: 'Mercury', ta: 'புதன்', sh: 'புத' },
+    { id: 'jupiter', en: 'Jupiter', ta: 'குரு', sh: 'குரு' },
+    { id: 'venus', en: 'Venus', ta: 'சுக்கிரன்', sh: 'சுக்' },
+    { id: 'saturn', en: 'Saturn', ta: 'சனி', sh: 'சனி' },
+    { id: 'rahu', en: 'Rahu', ta: 'ராகு', sh: 'ராகு' },
+    { id: 'ketu', en: 'Ketu', ta: 'கேது', sh: 'கேது' }
+  ];
+  const PL = {}; PLANETS.forEach((p) => { PL[p.id] = p; });
+
+  const EXALT = { sun: 0, moon: 1, mars: 9, mercury: 5, jupiter: 3, venus: 11, saturn: 6 };
+  const OWN = { sun: [4], moon: [3], mars: [0, 7], mercury: [2, 5], jupiter: [8, 11], venus: [1, 6], saturn: [9, 10] };
+  function dignity(id, rasi) {
+    if (EXALT[id] === rasi) return { key: 'exalted', ta: 'உச்சம்', en: 'Exalted' };
+    if (EXALT[id] !== undefined && (EXALT[id] + 6) % 12 === rasi) return { key: 'debilitated', ta: 'நீசம்', en: 'Debilitated' };
+    if (OWN[id] && OWN[id].indexOf(rasi) >= 0) return { key: 'own', ta: 'ஆட்சி', en: 'Own sign' };
+    return null;
+  }
+
+  const WEEKDAY = [['Sunday', 'ஞாயிறு'], ['Monday', 'திங்கள்'], ['Tuesday', 'செவ்வாய்'], ['Wednesday', 'புதன்'],
+    ['Thursday', 'வியாழன்'], ['Friday', 'வெள்ளி'], ['Saturday', 'சனி']];
+  const TITHI = [
+    ['Prathamai', 'பிரதமை'], ['Dwitiyai', 'துவிதியை'], ['Tritiyai', 'திருதியை'], ['Chaturthi', 'சதுர்த்தி'],
+    ['Panchami', 'பஞ்சமி'], ['Shashti', 'சஷ்டி'], ['Saptami', 'சப்தமி'], ['Ashtami', 'அஷ்டமி'],
+    ['Navami', 'நவமி'], ['Dasami', 'தசமி'], ['Ekadasi', 'ஏகாதசி'], ['Dwadasi', 'துவாதசி'],
+    ['Trayodasi', 'திரயோதசி'], ['Chaturdasi', 'சதுர்த்தசி'], ['Pournami', 'பௌர்ணமி']
+  ];
+  const YOGA = [
+    ['Vishkambha', 'விஷ்கம்பம்'], ['Priti', 'ப்ரீதி'], ['Ayushman', 'ஆயுஷ்மான்'], ['Saubhagya', 'சௌபாக்யம்'],
+    ['Shobhana', 'சோபனம்'], ['Atiganda', 'அதிகண்டம்'], ['Sukarma', 'சுகர்மம்'], ['Dhriti', 'திருதி'],
+    ['Shula', 'சூலம்'], ['Ganda', 'கண்டம்'], ['Vriddhi', 'விருத்தி'], ['Dhruva', 'துருவம்'],
+    ['Vyaghata', 'வியாகாதம்'], ['Harshana', 'ஹர்ஷணம்'], ['Vajra', 'வஜ்ரம்'], ['Siddhi', 'சித்தி'],
+    ['Vyatipata', 'வியதீபாதம்'], ['Variyana', 'வரீயான்'], ['Parigha', 'பரிகம்'], ['Shiva', 'சிவம்'],
+    ['Siddha', 'சித்தம்'], ['Sadhya', 'சாத்தியம்'], ['Shubha', 'சுபம்'], ['Shukla', 'சுக்லம்'],
+    ['Brahma', 'பிரம்மம்'], ['Indra', 'இந்திரம்'], ['Vaidhriti', 'வைதிருதி']
+  ];
+  const KARANA_REP = [['Bava', 'பவம்'], ['Balava', 'பாலவம்'], ['Kaulava', 'கௌலவம்'], ['Taitila', 'தைதுலம்'],
+    ['Gara', 'கரசை'], ['Vanija', 'வணிசை'], ['Vishti (Bhadra)', 'பத்திரை']];
+  const KARANA_FIX = { 0: ['Kimstughna', 'கிம்ஸ்துக்னம்'], 57: ['Shakuni', 'சகுனி'], 58: ['Chatushpada', 'சதுஷ்பாதம்'], 59: ['Naga', 'நாகவம்'] };
+  const TAMIL_MONTH = ['சித்திரை', 'வைகாசி', 'ஆனி', 'ஆடி', 'ஆவணி', 'புரட்டாசி', 'ஐப்பசி', 'கார்த்திகை', 'மார்கழி', 'தை', 'மாசி', 'பங்குனி'];
+
+  /* ---------------------------------------------------------------- *
+   * Vimshottari Dasha
+   * ---------------------------------------------------------------- */
+  const DASHA_ORDER = ['ketu', 'venus', 'sun', 'moon', 'mars', 'rahu', 'jupiter', 'saturn', 'mercury'];
+  const DASHA_YEARS = { ketu: 7, venus: 20, sun: 6, moon: 10, mars: 7, rahu: 18, jupiter: 16, saturn: 19, mercury: 17 };
+  const YEAR_MS = 365.25 * 86400000;
+  const DASHA_THEME = {
+    sun: ['Father, authority, vitality, government', 'தந்தை, அதிகாரம், ஆரோக்கியம், அரசு'],
+    moon: ['Mind, mother, emotions, travel', 'மனம், தாய், பயணம்'],
+    mars: ['Energy, siblings, property, courage', 'ஆற்றல், சகோதரர், நிலம், தைரியம்'],
+    mercury: ['Education, business, communication', 'கல்வி, வணிகம், பேச்சு'],
+    jupiter: ['Wisdom, children, wealth, teachers', 'ஞானம், குழந்தைகள், செல்வம், குரு'],
+    venus: ['Marriage, arts, comforts', 'திருமணம், கலை, சுகம்'],
+    saturn: ['Hard work, duty, delays', 'உழைப்பு, கடமை, தாமதம்'],
+    rahu: ['Sudden change, foreign, technology', 'திடீர் மாற்றம், வெளிநாடு, தொழில்நுட்பம்'],
+    ketu: ['Spirituality, detachment, research', 'ஆன்மீகம், பற்றின்மை, ஆராய்ச்சி']
+  };
+
+  function subPeriods(lord, startMs, lenMs) {
+    const idx = DASHA_ORDER.indexOf(lord);
+    const out = [];
+    let t = startMs;
+    for (let j = 0; j < 9; j++) {
+      const L = DASHA_ORDER[(idx + j) % 9];
+      const len = lenMs * DASHA_YEARS[L] / 120;
+      out.push({ lord: L, start: t, end: t + len });
+      t += len;
+    }
+    return out;
+  }
+
+  function vimshottari(moonSid, birthMs) {
+    const nakLen = 360 / 27;
+    const nak = Math.floor(moonSid / nakLen);
+    const frac = (moonSid - nak * nakLen) / nakLen;
+    const startIdx = nak % 9;
+    const first = DASHA_ORDER[startIdx];
+    let t = birthMs - frac * DASHA_YEARS[first] * YEAR_MS;
+    const mahadashas = [];
+    for (let k = 0; k < 9; k++) {
+      const L = DASHA_ORDER[(startIdx + k) % 9];
+      const len = DASHA_YEARS[L] * YEAR_MS;
+      const md = { lord: L, years: DASHA_YEARS[L], start: t, end: t + len };
+      md.antardashas = subPeriods(L, md.start, len);
+      mahadashas.push(md);
+      t += len;
+    }
+    return {
+      startLord: first,
+      balanceYears: (1 - frac) * DASHA_YEARS[first],
+      mahadashas
+    };
+  }
+
+  function currentPeriod(chart, nowMs) {
+    const md = chart.dasha.mahadashas.find((m) => nowMs >= m.start && nowMs < m.end);
+    if (!md) return null;
+    const ad = md.antardashas.find((a) => nowMs >= a.start && nowMs < a.end);
+    let pd = null;
+    if (ad) pd = subPeriods(ad.lord, ad.start, ad.end - ad.start).find((p) => nowMs >= p.start && nowMs < p.end);
+    return { md, ad, pd };
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Position descriptors
+   * ---------------------------------------------------------------- */
+  function describe(lon) {
+    const rasi = Math.floor(lon / 30);
+    const nakLen = 360 / 27;
+    const nak = Math.floor(lon / nakLen);
+    const pada = Math.floor((lon - nak * nakLen) / (nakLen / 4)) + 1;
+    const nav = Math.floor(lon / (30 / 9)) % 12;
+    return {
+      lon, rasi, degInRasi: lon - rasi * 30, nak, pada, navamsa: nav,
+      nakLord: DASHA_ORDER[nak % 9]
+    };
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Gana / Yoni / Rajju / Vedha / Vasya tables for Porutham
+   * ---------------------------------------------------------------- */
+  const GANA = ['D', 'M', 'R', 'M', 'D', 'M', 'D', 'D', 'R', 'R', 'M', 'M', 'D', 'R', 'D', 'R', 'D', 'R', 'R', 'M', 'M', 'D', 'R', 'R', 'M', 'M', 'D'];
+  const GANA_NAME = { D: ['Deva', 'தேவ கணம்'], M: ['Manushya', 'மனித கணம்'], R: ['Rakshasa', 'ராட்சச கணம்'] };
+  const YONI = ['Horse', 'Elephant', 'Sheep', 'Serpent', 'Serpent', 'Dog', 'Cat', 'Sheep', 'Cat', 'Rat', 'Rat', 'Cow', 'Buffalo', 'Tiger',
+    'Buffalo', 'Tiger', 'Deer', 'Deer', 'Dog', 'Monkey', 'Mongoose', 'Monkey', 'Lion', 'Horse', 'Lion', 'Cow', 'Elephant'];
+  const YONI_TA = { Horse: 'குதிரை', Elephant: 'யானை', Sheep: 'ஆடு', Serpent: 'பாம்பு', Dog: 'நாய்', Cat: 'பூனை', Rat: 'எலி', Cow: 'பசு',
+    Buffalo: 'எருமை', Tiger: 'புலி', Deer: 'மான்', Monkey: 'குரங்கு', Mongoose: 'கீரி', Lion: 'சிங்கம்' };
+  const YONI_ENEMY = [['Cow', 'Tiger'], ['Elephant', 'Lion'], ['Horse', 'Buffalo'], ['Dog', 'Deer'], ['Serpent', 'Mongoose'], ['Monkey', 'Sheep'], ['Cat', 'Rat']];
+  const RAJJU_GROUPS = {
+    pada: [0, 8, 9, 17, 18, 26], kati: [1, 7, 10, 16, 19, 25], nabhi: [2, 6, 11, 15, 20, 24],
+    kantha: [3, 5, 12, 14, 21, 23], siro: [4, 13, 22]
+  };
+  const RAJJU_TA = { pada: 'பாத ரஜ்ஜு', kati: 'கடி ரஜ்ஜு', nabhi: 'நாபி ரஜ்ஜு', kantha: 'கண்ட ரஜ்ஜு', siro: 'சிரோ ரஜ்ஜு' };
+  function rajjuOf(n) { for (const k in RAJJU_GROUPS) if (RAJJU_GROUPS[k].indexOf(n) >= 0) return k; return null; }
+  const VEDHA_PAIRS = [[0, 17], [1, 16], [2, 15], [3, 14], [5, 21], [6, 20], [7, 19], [8, 18], [9, 26], [10, 25], [11, 24], [12, 23],
+    [4, 13], [4, 22], [13, 22]];
+  // girl's rasi -> boy's rasi list that gives Vasya porutham
+  const VASYA = { 0: [4, 7], 1: [3, 6], 2: [5], 3: [7, 8], 4: [6], 5: [2, 11], 6: [5, 9], 7: [3], 8: [11], 9: [0, 10], 10: [0], 11: [9] };
+  const FRIEND = {
+    sun: { f: ['moon', 'mars', 'jupiter'], e: ['venus', 'saturn'] },
+    moon: { f: ['sun', 'mercury'], e: [] },
+    mars: { f: ['sun', 'moon', 'jupiter'], e: ['mercury'] },
+    mercury: { f: ['sun', 'venus'], e: ['moon'] },
+    jupiter: { f: ['sun', 'moon', 'mars'], e: ['mercury', 'venus'] },
+    venus: { f: ['mercury', 'saturn'], e: ['sun', 'moon'] },
+    saturn: { f: ['mercury', 'venus'], e: ['sun', 'moon', 'mars'] }
+  };
+
+  /* ---------------------------------------------------------------- *
+   * Main chart calculation
+   * ---------------------------------------------------------------- */
+  function calcChart(inp) {
+    const sys = inp.system || 'vakkiam';
+    const tz = inp.tz === undefined ? 5.5 : inp.tz;
+    const localMs = Date.UTC(inp.year, inp.month - 1, inp.day, inp.hour || 0, inp.minute || 0, inp.second || 0);
+    const utcMs = localMs - tz * 3600000;
+    const jd = msToJD(utcMs);
+    const jde = jd + deltaT(yearFrac(utcMs)) / 86400;
+    const ay = sys === 'thirukanitham' ? lahiriAyanamsa(jde) : vakkiamAyanamsa(jde);
+    const rawTrop = tropical(jde);
+    const trop = sys === 'thirukanitham' ? rawTrop : vakkiamAdjust(rawTrop, jde);
+    const spd = speeds(jde);
+
+    const planets = PLANETS.map((p) => {
+      const lon = norm(trop[p.id] - ay);
+      const d = describe(lon);
+      d.id = p.id; d.speed = spd[p.id];
+      d.retro = p.id === 'sun' || p.id === 'moon' ? false : spd[p.id] < 0;
+      d.dignity = dignity(p.id, d.rasi);
+      return d;
+    });
+    const byId = {}; planets.forEach((p) => { byId[p.id] = p; });
+
+    const lagnaLon = norm(ascendant(jd, jde, inp.lat, inp.lon) - ay);
+    const lagna = describe(lagnaLon);
+
+    planets.forEach((p) => { p.house = ((p.rasi - lagna.rasi + 12) % 12) + 1; });
+
+    // Rasi & Navamsa charts: 12 cells each
+    const rasiCells = Array.from({ length: 12 }, () => []);
+    const navCells = Array.from({ length: 12 }, () => []);
+    planets.forEach((p) => { rasiCells[p.rasi].push(p.id); navCells[p.navamsa].push(p.id); });
+    rasiCells[lagna.rasi].unshift('lagna');
+    navCells[lagna.navamsa].unshift('lagna');
+
+    // Panchang
+    const moon = byId.moon, sun = byId.sun;
+    const elong = norm(moon.lon - sun.lon);
+    const tithiNo = Math.floor(elong / 12) + 1; // 1..30
+    const paksha = tithiNo <= 15 ? 'shukla' : 'krishna';
+    const tIdx = (tithiNo - 1) % 15;
+    let tithiName = TITHI[tIdx];
+    if (tithiNo === 30) tithiName = ['Amavasai', 'அமாவாசை'];
+    const yogaNo = Math.floor(norm(sun.lon + moon.lon) / (360 / 27));
+    const kIdx = Math.floor(elong / 6);
+    const karana = KARANA_FIX[kIdx] || KARANA_REP[(kIdx - 1) % 7];
+
+    const loc = new Date(localMs);
+    const sr = sunriseMs(inp.year, inp.month, inp.day, inp.lat, inp.lon, tz);
+    let wd = loc.getUTCDay();
+    let beforeSunrise = false;
+    if (sr !== null && utcMs < sr) { wd = (wd + 6) % 7; beforeSunrise = true; }
+
+    const panchang = {
+      vaara: wd, vaaraName: WEEKDAY[wd], beforeSunrise,
+      sunriseMs: sr,
+      tithiNo, tithiName, paksha,
+      nakshatra: moon.nak, pada: moon.pada,
+      yogaNo, yogaName: YOGA[yogaNo],
+      karana,
+      tamilMonth: TAMIL_MONTH[sun.rasi]
+    };
+
+    // Doshas
+    const marsFromLagna = ((byId.mars.rasi - lagna.rasi + 12) % 12) + 1;
+    const marsFromMoon = ((byId.mars.rasi - moon.rasi + 12) % 12) + 1;
+    const marsFromVenus = ((byId.mars.rasi - byId.venus.rasi + 12) % 12) + 1;
+    const BAD = [2, 4, 7, 8, 12];
+    const side = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'].map((id) => ((byId[id].lon - byId.rahu.lon + 360) % 360) < 180);
+    const kalasarpa = side.every((x) => x) || side.every((x) => !x);
+    const doshas = {
+      chevvai: {
+        fromLagna: BAD.indexOf(marsFromLagna) >= 0, fromMoon: BAD.indexOf(marsFromMoon) >= 0, fromVenus: BAD.indexOf(marsFromVenus) >= 0,
+        houses: { lagna: marsFromLagna, moon: marsFromMoon, venus: marsFromVenus }
+      },
+      kalasarpa
+    };
+
+    // Maandi (Gulika) approximate weekday rising longitude
+    const maandiGhatis = [26, 22, 18, 14, 10, 6, 2]; // Sun..Sat daytime ghatis
+    const mFraction = (maandiGhatis[wd] || 14) / 30;
+    const maandiLon = norm(lagnaLon + mFraction * 180);
+    const maandi = describe(maandiLon);
+    maandi.id = 'maandi';
+
+    // Bhava shift (பாவக மாற்றம்): planets within +/- 3.5 deg of rasi cusp shifting bhava
+    const bhavaShifts = [];
+    planets.forEach((p) => {
+      if (p.degInRasi >= 26.5) {
+        const nextH = (p.house % 12) + 1;
+        bhavaShifts.push(PL[p.id].ta + '-' + nextH);
+      } else if (p.degInRasi <= 3.5) {
+        const prevH = ((p.house + 10) % 12) + 1;
+        bhavaShifts.push(PL[p.id].ta + '-' + prevH);
+      }
+    });
+
+    // Udaya Nazhigai (உதய நாழிகை) from sunrise
+    let udayaNazhigai = '15:00:00';
+    if (sr !== null) {
+      let diffSec = (utcMs - sr) / 1000;
+      if (diffSec < 0) diffSec += 86400;
+      const totalVighatis = diffSec / 0.4; // 1 Nazhigai = 24 min = 1440 sec; 1 Vighati = 24 sec; 1 Para = 0.4 sec
+      const naz = Math.floor(diffSec / 1440);
+      const rem1 = diffSec % 1440;
+      const vig = Math.floor(rem1 / 24);
+      const par = Math.floor((rem1 % 24) / 0.4);
+      udayaNazhigai = naz + ':' + (vig < 10 ? '0' : '') + vig + ':' + (par < 10 ? '0' : '') + par;
+    }
+
+    // Tamil Jovian Year (60-year cycle: Prabhava=0 ... Akshaya=59; 1987=Prabhava, 2019=Vikari)
+    const TAMIL_YEARS = [
+      'பிரபவ','விபவ','சுக்ல','பிரமோதூத','பிரசோற்பத்தி','ஆங்கீரச','ஸ்ரீமுக','பவ','யுவ','தாது',
+      'ஈஸ்வர','வெகுதானிய','பிரமாதி','விக்கிரம','விஷு','சித்திரபானு','சுபானு','தாரண','பார்த்திப','விய',
+      'சர்வசித்து','சர்வதாரி','விரோதி','விக்ருதி','கர','நந்தன','விஜய','ஜய','மன்மத','துன்முகி',
+      'ஹேவிளம்பி','விளம்பி','விகாரி','சார்வரி','பிலவ','சுபகிருது','சோபகிருது','குரோதி','விசுவாவசு','பராபவ',
+      'பிலவங்க','கீலக','சௌமிய','சாதாரண','விரோதிகிருது','பரிதாபி','பிரமாதீச','ஆனந்த','ராட்சச','நள',
+      'பிங்கள','காளயுக்தி','சித்தார்த்தி','ரௌத்ரி','துன்மதி','துந்துபி','ருத்ரோத்காரி','ரக்தாட்சி','குரோதன','அட்சய'
+    ];
+    let tamilYearIdx = (inp.year - 1987) % 60;
+    if (tamilYearIdx < 0) tamilYearIdx += 60;
+    // Before Chithirai (mid-April), still previous Tamil year
+    if (inp.month < 4 || (inp.month === 4 && inp.day < 14)) {
+      tamilYearIdx = (tamilYearIdx + 59) % 60;
+    }
+    const tamilYear = TAMIL_YEARS[tamilYearIdx];
+    const tamilDayApprox = ((inp.day + 16) % 30) + 1;
+
+    // Nakshatra starting letters
+    const NAK_LETTERS = [
+      'சு, சே, சோ, ல','லி, லு, லே, லோ','அ, இ, உ, எ','ஒ, வ, வி, வு','வே, வோ, க, கி','கு, க, ங, ச',
+      'கே, கோ, ஹ, ஹி','ஹு, ஹே, ஹோ, ட','டி, டு, டே, டோ','ம, மி, மு, மே','மோ, ட, டி, டு','டே, டோ, ப, பி',
+      'பு, ஷ, ண, ட','பே, போ, ர, ரி','ரு, ரே, ரோ, த','தி, து, தே, தோ','ந, நி, நு, நே','நோ, ய, யி, யு',
+      'யே, யோ, ப, பி','பு, த, ப, ட','பே, போ, ஜ, ஜி','ஜு, ஜே, ஜோ, க','க, கி, கு, கெ','கோ, ச, சி, சு',
+      'சே, சோ, த, தி','து, ச, ஞ, த','தே, தோ, ச, சி'
+    ];
+
+    const dasha = vimshottari(moon.lon, utcMs);
+
+    return {
+      input: Object.assign({}, inp, { tz, system: sys }),
+      system: sys,
+      utcMs, localMs, jd, jde, ayanamsa: ay,
+      planets, byId, lagna, maandi, rasiCells, navCells,
+      moonRasi: moon.rasi, moonNak: moon.nak,
+      panchang: Object.assign({}, panchang, {
+        udayaNazhigai,
+        tamilYear,
+        tamilDayApprox,
+        nakLetters: NAK_LETTERS[moon.nak] || 'அ, இ, உ, எ'
+      }),
+      bhavaShifts,
+      doshas, dasha
+    };
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Transit (Gochara) relative to a natal chart
+   * ---------------------------------------------------------------- */
+  function transit(chart, nowMs) {
+    const t = nowMs === undefined ? Date.now() : nowMs;
+    const jd = msToJD(t);
+    const jde = jd + deltaT(yearFrac(t)) / 86400;
+    const ay = lahiriAyanamsa(jde);
+    const trop = tropical(jde);
+    const spd = speeds(jde);
+    const list = PLANETS.map((p) => {
+      const d = describe(norm(trop[p.id] - ay));
+      d.id = p.id;
+      d.retro = p.id === 'sun' || p.id === 'moon' ? false : spd[p.id] < 0;
+      d.fromMoon = ((d.rasi - chart.moonRasi + 12) % 12) + 1;
+      d.fromLagna = ((d.rasi - chart.lagna.rasi + 12) % 12) + 1;
+      return d;
+    });
+    const sat = list.find((p) => p.id === 'saturn');
+    const diff = (sat.rasi - chart.moonRasi + 12) % 12;
+    let saturn = null;
+    if (diff === 11) saturn = { key: 'sadesati-1', ta: 'ஏழரைச் சனி - முதல் சுற்று (விரயச் சனி)', en: 'Sade Sati phase 1 (Saturn 12th from Moon)' };
+    else if (diff === 0) saturn = { key: 'sadesati-2', ta: 'ஏழரைச் சனி - ஜன்மச் சனி', en: 'Sade Sati phase 2 (Saturn over Moon)' };
+    else if (diff === 1) saturn = { key: 'sadesati-3', ta: 'ஏழரைச் சனி - பாதச் சனி', en: 'Sade Sati phase 3 (Saturn 2nd from Moon)' };
+    else if (diff === 7) saturn = { key: 'ashtama', ta: 'அஷ்டமச் சனி', en: 'Ashtama Shani (Saturn 8th from Moon)' };
+    else if (diff === 3) saturn = { key: 'kantaka', ta: 'கண்டகச் சனி (அர்த்தாஷ்டமம்)', en: 'Kantaka Shani (Saturn 4th from Moon)' };
+    return { ms: t, planets: list, saturn };
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Marriage matching: 10 Porutham
+   * ---------------------------------------------------------------- */
+  function lordFriendly(a, b) {
+    if (a === b) return true;
+    const fa = FRIEND[a], fb = FRIEND[b];
+    return fa.e.indexOf(b) < 0 && fb.e.indexOf(a) < 0;
+  }
+
+  function porutham(girl, boy) {
+    const gN = girl.moonNak, bN = boy.moonNak, gR = girl.moonRasi, bR = boy.moonRasi;
+    const count = ((bN - gN + 27) % 27) + 1; // girl star -> boy star, inclusive
+    const rCount = ((bR - gR + 12) % 12) + 1; // girl rasi -> boy rasi, inclusive
+    const out = [];
+    const add = (key, ta, en, ok, noteTa, noteEn, major) => out.push({ key, ta, en, ok, noteTa, noteEn, major: !!major });
+
+    const r9 = count % 9;
+    add('dina', 'தினப் பொருத்தம்', 'Dina', [0, 2, 4, 6, 8].indexOf(r9) >= 0,
+      'எண்ணிக்கை ' + count, 'Star count ' + count);
+
+    const gg = GANA[gN], bg = GANA[bN];
+    const ganaOk = gg === bg || (gg !== 'R' && bg !== 'R');
+    add('gana', 'கணப் பொருத்தம்', 'Gana', ganaOk,
+      GANA_NAME[gg][1] + ' / ' + GANA_NAME[bg][1], GANA_NAME[gg][0] + ' / ' + GANA_NAME[bg][0]);
+
+    add('mahendra', 'மகேந்திரப் பொருத்தம்', 'Mahendra', [4, 7, 10, 13, 16, 19, 22, 25].indexOf(count) >= 0,
+      'எண்ணிக்கை ' + count, 'Star count ' + count);
+
+    add('streedeergha', 'ஸ்திரீ தீர்க்கம்', 'Stree Deergha', count > 13,
+      'எண்ணிக்கை ' + count + ' (13-க்கு மேல் நன்று)', 'Count ' + count + ' (>13 is good)');
+
+    const gy = YONI[gN], by = YONI[bN];
+    const enemy = YONI_ENEMY.some((p) => (p[0] === gy && p[1] === by) || (p[1] === gy && p[0] === by));
+    add('yoni', 'யோனிப் பொருத்தம்', 'Yoni', !enemy,
+      YONI_TA[gy] + ' / ' + YONI_TA[by], gy + ' / ' + by);
+
+    add('rasi', 'ராசிப் பொருத்தம்', 'Rasi', [2, 6, 8, 12].indexOf(rCount) < 0,
+      'ராசி எண்ணிக்கை ' + rCount, 'Rasi count ' + rCount);
+
+    const gl = RASI_LORD[gR], bl = RASI_LORD[bR];
+    add('adhipati', 'ராசி அதிபதிப் பொருத்தம்', 'Rasi Adhipati', lordFriendly(gl, bl),
+      PL[gl].ta + ' / ' + PL[bl].ta, PL[gl].en + ' / ' + PL[bl].en);
+
+    add('vasya', 'வசியப் பொருத்தம்', 'Vasya', gR === bR || VASYA[gR].indexOf(bR) >= 0,
+      RASI[gR][1] + ' / ' + RASI[bR][1], RASI[gR][0] + ' / ' + RASI[bR][0]);
+
+    const gj = rajjuOf(gN), bj = rajjuOf(bN);
+    add('rajju', 'ரஜ்ஜுப் பொருத்தம்', 'Rajju', gj !== bj,
+      RAJJU_TA[gj] + ' / ' + RAJJU_TA[bj], gj + ' / ' + bj, true);
+
+    const vedha = VEDHA_PAIRS.some((p) => (p[0] === gN && p[1] === bN) || (p[1] === gN && p[0] === bN));
+    add('vedhai', 'வேதைப் பொருத்தம்', 'Vedha', !vedha,
+      NAK[gN][1] + ' / ' + NAK[bN][1], NAK[gN][0] + ' / ' + NAK[bN][0], true);
+
+    const score = out.filter((x) => x.ok).length;
+    const majorFail = out.filter((x) => x.major && !x.ok).length;
+    const chev = (c) => c.doshas.chevvai.fromLagna || c.doshas.chevvai.fromMoon;
+    let verdict;
+    if (majorFail) verdict = { key: 'caution', ta: 'ரஜ்ஜு/வேதை பொருந்தவில்லை - பெரியோர்/ஜோதிடர் ஆலோசனை நல்லது', en: 'Rajju/Vedha mismatch - consult an elder/astrologer' };
+    else if (score >= 7) verdict = { key: 'good', ta: 'உத்தமம் - நல்ல பொருத்தம்', en: 'Good match' };
+    else if (score >= 5) verdict = { key: 'ok', ta: 'மத்திமம் - ஓரளவு பொருத்தம்', en: 'Average match' };
+    else verdict = { key: 'low', ta: 'பொருத்தம் குறைவு', en: 'Low match' };
+    return {
+      items: out, score, total: 10, verdict, majorFail,
+      chevvai: { girl: chev(girl), boy: chev(boy) }
+    };
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Places (lat, lon, tz)
+   * ---------------------------------------------------------------- */
+  const PLACES = [];
+  function addPlaces(state, country, zone, tz, list) {
+    list.forEach((r) => PLACES.push({ name: r[0], lat: r[1], lon: r[2], tz, zone, state, country, alias: r[3] || '' }));
+  }
+  const IN = (state, list) => addPlaces(state, 'India', 'Asia/Kolkata', 5.5, list);
+
+  IN('Tamil Nadu', [
+    ['Chennai', 13.0827, 80.2707, 'Madras'], ['Coimbatore', 11.0168, 76.9558, 'Kovai'], ['Madurai', 9.9252, 78.1198],
+    ['Tiruchirappalli', 10.7905, 78.7047, 'Trichy'], ['Salem', 11.6643, 78.1460], ['Tirunelveli', 8.7139, 77.7567, 'Nellai'],
+    ['Erode', 11.3410, 77.7172], ['Vellore', 12.9165, 79.1325], ['Thoothukudi', 8.7642, 78.1348, 'Tuticorin'],
+    ['Thanjavur', 10.7870, 79.1378, 'Tanjore'], ['Dindigul', 10.3673, 77.9803], ['Kanyakumari', 8.0883, 77.5385],
+    ['Nagercoil', 8.1833, 77.4119], ['Kanchipuram', 12.8342, 79.7036], ['Cuddalore', 11.7480, 79.7714],
+    ['Karur', 10.9601, 78.0766], ['Namakkal', 11.2189, 78.1677], ['Tiruppur', 11.1085, 77.3411],
+    ['Krishnagiri', 12.5186, 78.2137], ['Dharmapuri', 12.1211, 78.1582], ['Villupuram', 11.9401, 79.4861],
+    ['Tiruvannamalai', 12.2253, 79.0747], ['Pudukkottai', 10.3833, 78.8001], ['Sivaganga', 9.8433, 78.4809],
+    ['Ramanathapuram', 9.3639, 78.8395], ['Virudhunagar', 9.5850, 77.9570], ['Theni', 10.0104, 77.4768],
+    ['Nagapattinam', 10.7672, 79.8449], ['Tiruvarur', 10.7661, 79.6344], ['Ariyalur', 11.1401, 79.0786],
+    ['Perambalur', 11.2342, 78.8807], ['Ooty', 11.4064, 76.6932, 'Udhagamandalam Nilgiris'], ['Tenkasi', 8.9594, 77.3152],
+    ['Ranipet', 12.9224, 79.3326], ['Tirupathur', 12.4966, 78.5730], ['Kallakurichi', 11.7380, 78.9590],
+    ['Chengalpattu', 12.6819, 79.9888], ['Mayiladuthurai', 11.1018, 79.6520], ['Pollachi', 10.6609, 77.0048],
+    ['Kumbakonam', 10.9617, 79.3881], ['Rajapalayam', 9.4528, 77.5564], ['Hosur', 12.7409, 77.8253],
+    ['Sivakasi', 9.4533, 77.7997], ['Karaikudi', 10.0667, 78.7833], ['Palani', 10.4500, 77.5167], ['Rameswaram', 9.2876, 79.3129],
+    ['Kovilpatti', 9.1727, 77.8688], ['Tiruchendur', 8.4968, 78.1214], ['Mettupalayam', 11.2989, 76.9406], ['Coonoor', 11.3530, 76.7959],
+    ['Udumalaipettai', 10.5870, 77.2480], ['Arakkonam', 13.0840, 79.6700], ['Ambur', 12.7916, 78.7165], ['Attur', 11.5944, 78.5979],
+    ['Gobichettipalayam', 11.4530, 77.4430], ['Bhavani', 11.4450, 77.6820], ['Sankarankovil', 9.1700, 77.5300],
+    ['Srivilliputhur', 9.5127, 77.6337], ['Aruppukkottai', 9.5130, 78.0970], ['Paramakudi', 9.5410, 78.5900],
+    ['Manapparai', 10.6070, 78.4250], ['Thiruvallur', 13.1431, 79.9086], ['Tambaram', 12.9249, 80.1000], ['Avadi', 13.1067, 80.0970]
+  ]);
+  IN('Kerala', [
+    ['Thiruvananthapuram', 8.5241, 76.9366, 'Trivandrum'], ['Kochi', 9.9312, 76.2673, 'Cochin Ernakulam'], ['Kozhikode', 11.2588, 75.7804, 'Calicut'],
+    ['Thrissur', 10.5276, 76.2144, 'Trichur'], ['Kollam', 8.8932, 76.6141, 'Quilon'], ['Palakkad', 10.7867, 76.6548, 'Palghat'],
+    ['Kannur', 11.8745, 75.3704, 'Cannanore'], ['Alappuzha', 9.4981, 76.3388, 'Alleppey'], ['Kottayam', 9.5916, 76.5222],
+    ['Malappuram', 11.0510, 76.0711], ['Kasaragod', 12.4996, 74.9869], ['Pathanamthitta', 9.2648, 76.7870],
+    ['Idukki', 9.8494, 76.9710, 'Painavu'], ['Wayanad', 11.6103, 76.0830, 'Kalpetta'], ['Thalassery', 11.7481, 75.4929, 'Tellicherry'],
+    ['Guruvayur', 10.5946, 76.0401], ['Munnar', 10.0889, 77.0595], ['Kayamkulam', 9.1724, 76.5011], ['Chalakudy', 10.3070, 76.3330],
+    ['Perinthalmanna', 10.9766, 76.2264], ['Attingal', 8.6960, 76.8150], ['Muvattupuzha', 9.9894, 76.5790], ['Thodupuzha', 9.8958, 76.7183],
+    ['Changanassery', 9.4419, 76.5405], ['Nedumangad', 8.6049, 77.0017], ['Varkala', 8.7379, 76.7163], ['Neyyattinkara', 8.4000, 77.0833],
+    ['Kattappana', 9.7500, 77.1167], ['Tirur', 10.9167, 75.9167], ['Payyannur', 12.1000, 75.2000], ['Kanhangad', 12.3167, 75.0833]
+  ]);
+  IN('Puducherry', [['Puducherry', 11.9416, 79.8083, 'Pondicherry'], ['Karaikal', 10.9254, 79.8380], ['Mahe', 11.7000, 75.5333], ['Yanam', 16.7333, 82.2167]]);
+  IN('Karnataka', [
+    ['Bengaluru', 12.9716, 77.5946, 'Bangalore'], ['Mysuru', 12.2958, 76.6394, 'Mysore'], ['Mangaluru', 12.9141, 74.8560, 'Mangalore'],
+    ['Hubballi', 15.3647, 75.1240, 'Hubli'], ['Belagavi', 15.8497, 74.4977, 'Belgaum'], ['Kalaburagi', 17.3297, 76.8343, 'Gulbarga'],
+    ['Shivamogga', 13.9299, 75.5681, 'Shimoga'], ['Udupi', 13.3409, 74.7421], ['Davangere', 14.4644, 75.9218], ['Ballari', 15.1394, 76.9214, 'Bellary'],
+    ['Tumakuru', 13.3379, 77.1173], ['Hassan', 13.0068, 76.0996]
+  ]);
+  IN('Andhra Pradesh', [
+    ['Visakhapatnam', 17.6868, 83.2185, 'Vizag'], ['Vijayawada', 16.5062, 80.6480], ['Guntur', 16.3067, 80.4365], ['Tirupati', 13.6288, 79.4192],
+    ['Nellore', 14.4426, 79.9865], ['Kurnool', 15.8281, 78.0373], ['Rajahmundry', 17.0005, 81.8040], ['Kakinada', 16.9891, 82.2475],
+    ['Anantapur', 14.6819, 77.6006], ['Kadapa', 14.4673, 78.8242], ['Chittoor', 13.2172, 79.1003], ['Ongole', 15.5057, 80.0499]
+  ]);
+  IN('Telangana', [
+    ['Hyderabad', 17.3850, 78.4867], ['Warangal', 17.9689, 79.5941], ['Nizamabad', 18.6725, 78.0941], ['Karimnagar', 18.4386, 79.1288],
+    ['Khammam', 17.2473, 80.1514], ['Secunderabad', 17.4399, 78.4983]
+  ]);
+  IN('Maharashtra', [
+    ['Mumbai', 19.0760, 72.8777, 'Bombay'], ['Pune', 18.5204, 73.8567], ['Nagpur', 21.1458, 79.0882], ['Nashik', 19.9975, 73.7898],
+    ['Chhatrapati Sambhajinagar', 19.8762, 75.3433, 'Aurangabad'], ['Kolhapur', 16.7050, 74.2433], ['Solapur', 17.6599, 75.9064], ['Thane', 19.2183, 72.9781]
+  ]);
+  IN('Gujarat', [
+    ['Ahmedabad', 23.0225, 72.5714], ['Surat', 21.1702, 72.8311], ['Vadodara', 22.3072, 73.1812, 'Baroda'], ['Rajkot', 22.3039, 70.8022],
+    ['Bhavnagar', 21.7645, 72.1519], ['Gandhinagar', 23.2156, 72.6369]
+  ]);
+  IN('Rajasthan', [
+    ['Jaipur', 26.9124, 75.7873], ['Jodhpur', 26.2389, 73.0243], ['Udaipur', 24.5854, 73.7125], ['Kota', 25.2138, 75.8648],
+    ['Ajmer', 26.4499, 74.6399], ['Bikaner', 28.0229, 73.3119]
+  ]);
+  IN('Delhi', [['Delhi', 28.6139, 77.2090, 'New Delhi']]);
+  IN('Uttar Pradesh', [
+    ['Lucknow', 26.8467, 80.9462], ['Kanpur', 26.4499, 80.3319], ['Varanasi', 25.3176, 82.9739, 'Benares Kashi'], ['Agra', 27.1767, 78.0081],
+    ['Prayagraj', 25.4358, 81.8463, 'Allahabad'], ['Meerut', 28.9845, 77.7064], ['Gorakhpur', 26.7606, 83.3732], ['Noida', 28.5355, 77.3910]
+  ]);
+  IN('Madhya Pradesh', [
+    ['Bhopal', 23.2599, 77.4126], ['Indore', 22.7196, 75.8577], ['Gwalior', 26.2183, 78.1828], ['Jabalpur', 23.1815, 79.9864], ['Ujjain', 23.1765, 75.7885]
+  ]);
+  IN('West Bengal', [
+    ['Kolkata', 22.5726, 88.3639, 'Calcutta'], ['Howrah', 22.5958, 88.2636], ['Durgapur', 23.5204, 87.3119], ['Siliguri', 26.7271, 88.3953], ['Asansol', 23.6739, 86.9524]
+  ]);
+  IN('Bihar', [['Patna', 25.5941, 85.1376], ['Gaya', 24.7955, 85.0002], ['Bhagalpur', 25.2425, 86.9842], ['Muzaffarpur', 26.1209, 85.3647]]);
+  IN('Odisha', [['Bhubaneswar', 20.2961, 85.8245], ['Cuttack', 20.4625, 85.8830], ['Puri', 19.8135, 85.8312], ['Rourkela', 22.2604, 84.8536]]);
+  IN('Punjab', [['Ludhiana', 30.9010, 75.8573], ['Amritsar', 31.6340, 74.8723], ['Jalandhar', 31.3260, 75.5762], ['Patiala', 30.3398, 76.3869]]);
+  IN('Chandigarh', [['Chandigarh', 30.7333, 76.7794]]);
+  IN('Haryana', [['Gurugram', 28.4595, 77.0266, 'Gurgaon'], ['Faridabad', 28.4089, 77.3178], ['Hisar', 29.1492, 75.7217], ['Panipat', 29.3909, 76.9635], ['Ambala', 30.3782, 76.7767]]);
+  IN('Himachal Pradesh', [['Shimla', 31.1048, 77.1734], ['Dharamshala', 32.2190, 76.3234], ['Manali', 32.2396, 77.1887]]);
+  IN('Jammu and Kashmir', [['Srinagar', 34.0837, 74.7973], ['Jammu', 32.7266, 74.8570], ['Leh', 34.1526, 77.5771]]);
+  IN('Uttarakhand', [['Dehradun', 30.3165, 78.0322], ['Haridwar', 29.9457, 78.1642], ['Nainital', 29.3919, 79.4542]]);
+  IN('Jharkhand', [['Ranchi', 23.3441, 85.3096], ['Jamshedpur', 22.8046, 86.2029], ['Dhanbad', 23.7957, 86.4304]]);
+  IN('Chhattisgarh', [['Raipur', 21.2514, 81.6296], ['Bilaspur', 22.0797, 82.1409], ['Bhilai', 21.2094, 81.3784]]);
+  IN('Assam', [['Guwahati', 26.1445, 91.7362], ['Dibrugarh', 27.4728, 94.9120], ['Silchar', 24.8333, 92.7789]]);
+  IN('Goa', [['Panaji', 15.4909, 73.8278, 'Panjim'], ['Margao', 15.2993, 73.9862]]);
+  IN('Manipur', [['Imphal', 24.8170, 93.9368]]);
+  IN('Meghalaya', [['Shillong', 25.5788, 91.8933]]);
+  IN('Mizoram', [['Aizawl', 23.7271, 92.7176]]);
+  IN('Nagaland', [['Kohima', 25.6751, 94.1086]]);
+  IN('Tripura', [['Agartala', 23.8315, 91.2868]]);
+  IN('Sikkim', [['Gangtok', 27.3389, 88.6065]]);
+  IN('Arunachal Pradesh', [['Itanagar', 27.0844, 93.6053]]);
+  IN('Andaman and Nicobar', [['Port Blair', 11.6234, 92.7265]]);
+  IN('Dadra Nagar Haveli and Daman Diu', [['Daman', 20.3974, 72.8328], ['Silvassa', 20.2766, 73.0169]]);
+  IN('Lakshadweep', [['Kavaratti', 10.5626, 72.6369]]);
+  addPlaces('', 'Sri Lanka', 'Asia/Colombo', 5.5, [['Colombo', 6.9271, 79.8612], ['Jaffna', 9.6615, 80.0255], ['Kandy', 7.2906, 80.6337]]);
+  addPlaces('', 'Singapore', 'Asia/Singapore', 8, [['Singapore', 1.3521, 103.8198]]);
+  addPlaces('', 'Malaysia', 'Asia/Kuala_Lumpur', 8, [['Kuala Lumpur', 3.1390, 101.6869]]);
+  addPlaces('', 'UAE', 'Asia/Dubai', 4, [['Dubai', 25.2048, 55.2708], ['Abu Dhabi', 24.4539, 54.3773]]);
+  addPlaces('', 'Qatar', 'Asia/Qatar', 3, [['Doha', 25.2854, 51.5310]]);
+  addPlaces('', 'Nepal', 'Asia/Kathmandu', 5.75, [['Kathmandu', 27.7172, 85.3240]]);
+  addPlaces('', 'United Kingdom', 'Europe/London', 0, [['London', 51.5074, -0.1278]]);
+  addPlaces('', 'USA', 'America/New_York', -5, [['New York', 40.7128, -74.0060]]);
+
+
+  return {
+    version: '1.0.0',
+    // core
+    calcChart, transit, porutham, currentPeriod, vimshottari, subPeriods,
+    // low level (exposed for tests)
+    julianDay, deltaT, moonLongitude, sunTrue, planetLon, meanNode, tropical, lahiriAyanamsa, gmst, ascendant, sunriseMs, describe,
+    // data
+    RASI, RASI_TRAIT, RASI_LORD, NAK, PLANETS, PL, DASHA_ORDER, DASHA_YEARS, DASHA_THEME, WEEKDAY, PLACES,
+    GANA, GANA_NAME, YONI, YONI_TA, TAMIL_MONTH,
+    norm, msToJD, jdToMs
+  };
+});
+
+</script>
+<script>
+(function () {
+'use strict';
+var A = window.Astro;
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+
+/* ---------- storage (safe) ---------- */
+var mem = {};
+function lsGet(k, def) { try { var v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : def; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { mem[k] = v; } }
+
+var S = {
+  tab: 'input',
+  profiles: lsGet('jg_profiles', []),
+  cur: lsGet('jg_cur', null),
+  girl: null, boy: null, ai: '',
+  draft: { name: '', father: '', mother: '', g: 'M', date: '', time: '', system: 'vakkiam', place: null },
+  found: [], foundQ: '', net: 'idle', timer: null
+};
+var cache = {};
+function save() { lsSet('jg_profiles', S.profiles); lsSet('jg_cur', S.cur); }
+function getProf(id) { return S.profiles.filter(function (p) { return p.id === id; })[0]; }
+function chartOf(p) {
+  if (!p) return null;
+  var sys = p.system || 'vakkiam';
+  var key = p.id + '|' + sys + '|' + [p.y, p.m, p.d, p.h, p.mi, p.lat, p.lon, p.tz].join(',');
+  if (!cache[key]) cache[key] = A.calcChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.mi, lat: p.lat, lon: p.lon, tz: p.tz, system: sys });
+  return cache[key];
+}
+
+/* ---------- formatting ---------- */
+function fdate(ms, tz) { var d = new Date(ms + tz * 3600000); return pad(d.getUTCDate()) + '-' + pad(d.getUTCMonth() + 1) + '-' + d.getUTCFullYear(); }
+function ftime(ms, tz) { var d = new Date(ms + tz * 3600000); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+function dmsFull(x) {
+  var d = Math.floor(x);
+  var mFloat = (x - d) * 60;
+  var m = Math.floor(mFloat);
+  var s = Math.round((mFloat - m) * 60);
+  if (s === 60) { s = 0; m += 1; }
+  if (m === 60) { m = 0; d += 1; }
+  return d + ':' + m + ':' + s;
+}
+function ftime12(h, mi) {
+  var ap = h >= 12 ? 'PM' : 'AM';
+  var hh = h % 12; if (hh === 0) hh = 12;
+  return hh + ':' + pad(mi) + ' ' + ap;
+}
+function ftimeMs12(ms, tz) {
+  var d = new Date(ms + tz * 3600000);
+  var h = d.getUTCHours(), m = d.getUTCMinutes(), s = d.getUTCSeconds();
+  var ap = h >= 12 ? 'PM' : 'AM';
+  var hh = h % 12; if (hh === 0) hh = 12;
+  return hh + ':' + pad(m) + ':' + pad(s) + ' ' + ap;
+}
+function fmtLatLonSheet(lat, lon) {
+  var laD = Math.floor(Math.abs(lat)), laM = Math.round((Math.abs(lat) - laD) * 60);
+  var loD = Math.floor(Math.abs(lon)), loM = Math.round((Math.abs(lon) - loD) * 60);
+  return laD + '.' + pad(laM) + '.' + (lat < 0 ? 'S' : 'N') + '/' + loD + '.' + pad(loM) + '.' + (lon < 0 ? 'W' : 'E');
+}
+function fmtTzSheet(tz) {
+  var a = Math.abs(tz), h = Math.floor(a), m = Math.round((a - h) * 60);
+  return h + '.' + pad(m) + '.' + (tz < 0 ? 'W' : 'E');
+}
+
+function dms(x) { var d = Math.floor(x), m = Math.floor((x - d) * 60); return d + '°' + pad(m) + "'"; }
+function fmtTz(tz) { var s = tz < 0 ? '-' : '+', a = Math.abs(tz), h = Math.floor(a), m = Math.round((a - h) * 60); return 'UTC' + s + h + ':' + pad(m); }
+function fmtLL(lat, lon) { return Math.abs(lat).toFixed(4) + '°' + (lat < 0 ? 'S' : 'N') + ' · ' + Math.abs(lon).toFixed(4) + '°' + (lon < 0 ? 'W' : 'E'); }
+function todayStr() { var n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); }
+var rasiTa = function (i) { return A.RASI[i][1]; };
+var nakTa = function (i) { return A.NAK[i][1]; };
+var plTa = function (id) { return A.PL[id].ta; };
+
+/* UTC offset (hours) of an IANA zone at a local wall-clock time (handles DST and history) */
+function tzOffsetFor(zone, y, m, d, h, mi) {
+  try {
+    var f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+    var off = function (t) {
+      var o = {}; f.formatToParts(new Date(t)).forEach(function (q) { o[q.type] = +q.value; });
+      return (Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute) - Math.floor(t / 60000) * 60000) / 3600000;
+    };
+    var guess = Date.UTC(y, m - 1, d, h, mi);
+    var r = off(guess - off(guess) * 3600000);
+    return isFinite(r) ? r : null;
+  } catch (e) { return null; }
+}
+function placeTz(pl, date, time) {
+  if (pl.zone && date) {
+    var a = date.split('-').map(Number), b = (time || '06:00').split(':').map(Number);
+    var t = tzOffsetFor(pl.zone, a[0], a[1], a[2], b[0], b[1]);
+    if (t !== null) return t;
+  }
+  return pl.tz;
+}
+
+/* ---------- chart renderer (South Indian) ---------- */
+var GRID = [[11, 0, 1, 2], [10, -1, -1, 3], [9, -1, -1, 4], [8, 7, 6, 5]];
+function chartHTML(cells, lagnaRasi, title, sub) {
+  var h = '<div class="chart">';
+  for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) {
+    var ri = GRID[r][c];
+    if (ri < 0) { if (r === 1 && c === 1) h += '<div class="mid"><b>' + esc(title) + '</b><small>' + esc(sub || '') + '</small></div>'; continue; }
+    var items = cells[ri].map(function (id) {
+      return id === 'lagna' ? '<span class="l">லக்</span>' : '<span>' + esc(A.PL[id].sh) + '</span>';
+    }).join('');
+    h += '<div class="cell' + (ri === lagnaRasi ? ' lg' : '') + '">' + items + '<i class="rn">' + (ri + 1) + '</i></div>';
+  }
+  return h + '</div>';
+}
+
+/* ---------- Birth details view ---------- */
+function placeSummary() {
+  var pl = S.draft.place;
+  if (!pl) return '';
+  var tz = placeTz(pl, S.draft.date, S.draft.time);
+  return '<div class="loc"><div><b>' + esc(pl.label) + '</b><small>' + fmtLL(pl.lat, pl.lon) + ' · ' + fmtTz(tz) + (pl.zone ? ' (' + esc(pl.zone) + ')' : '') + '</small></div><span class="ck">✓</span></div>';
+}
+function viewInput() {
+  var d = S.draft, pl = d.place;
+  var sys = d.system || 'vakkiam';
+  var h = '<div class="page-hero">' +
+    '<div><h2>ஜாதகம் கணிக்க · Generate Jathagam</h2><p>பிறப்பு விவரங்களை உள்ளிட்டு துல்லியமான ஒரு பக்க வாக்கிய ஜாதகத்தைப் பெறுங்கள்.</p></div>' +
+    '<span class="badge-pill">✦ வாக்கியப் பஞ்சாங்கம் Ready</span>' +
+    '</div>';
+
+  h += '<div class="card">' +
+    '<div class="sec">பஞ்சாங்க முறை · Panchangam System</div>' +
+    '<div class="fld"><div class="seg" id="f_sys">' +
+      '<button type="button" data-sys="vakkiam" class="' + (sys === 'vakkiam' ? 'on' : '') + '">வாக்கியம் · Vakkiam</button>' +
+      '<button type="button" data-sys="thirukanitham" class="' + (sys === 'thirukanitham' ? 'on' : '') + '">திருக்கணிதம் · Thirukanitham</button>' +
+    '</div></div>' +
+
+    '<div class="sec">நபர் &amp; பெற்றோர் விவரம் · Person &amp; Parents</div>' +
+    '<div class="row">' +
+      '<div class="fld"><label for="f_name">பெயர் <i>Name</i></label><input id="f_name" value="' + esc(d.name) + '" placeholder="உதாரணம்: இனியன் / Iniyan" autocomplete="off"></div>' +
+      '<div class="fld"><label>பாலினம் <i>Gender</i></label><div class="seg" id="f_g"><button type="button" data-g="M" class="' + (d.g === 'M' ? 'on' : '') + '">ஆண் · Male</button><button type="button" data-g="F" class="' + (d.g === 'F' ? 'on' : '') + '">பெண் · Female</button></div></div>' +
+    '</div>' +
+    '<div class="row">' +
+      '<div class="fld"><label for="f_father">தந்தை பெயர் <i>Father Name</i></label><input id="f_father" value="' + esc(d.father || '') + '" placeholder="தந்தை பெயர்" autocomplete="off"></div>' +
+      '<div class="fld"><label for="f_mother">தாய் பெயர் <i>Mother Name</i></label><input id="f_mother" value="' + esc(d.mother || '') + '" placeholder="தாய் பெயர்" autocomplete="off"></div>' +
+    '</div>' +
+
+    '<div class="sec">பிறந்த தேதி &amp; நேரம் · Date &amp; Time</div>' +
+    '<div class="row">' +
+      '<div class="fld" id="fl_date"><label for="f_date">பிறந்த தேதி <i>Date of Birth</i></label><input id="f_date" type="date" min="1900-01-01" max="' + todayStr() + '" value="' + esc(d.date) + '"><div class="err"></div></div>' +
+      '<div class="fld" id="fl_time"><label for="f_time">பிறந்த நேரம் <i>Birth Time</i></label><input id="f_time" type="time" value="' + esc(d.time) + '"><div class="err"></div></div>' +
+    '</div>' +
+
+    '<div class="sec">பிறந்த இடம் · Place of Birth</div>' +
+    '<div class="fld" id="fl_place"><label for="f_place">பிறந்த நகரம் / ஊர் <i>City / Town</i></label>' +
+      '<div style="position:relative"><input id="f_place" value="' + esc(pl ? pl.label : '') + '" placeholder="ஊர் பெயரை டைப் செய்யவும் (e.g. Tenkasi, Pondicherry, Chennai)" autocomplete="off" autocapitalize="words" spellcheck="false">' +
+      '<div class="sugg" id="sugg" hidden></div></div><div class="err"></div>' +
+      '<div id="loc_sum">' + placeSummary() + '</div>' +
+    '</div>' +
+
+    '<details class="adv"><summary>⚙ அட்ச ரேகை / தீர்க்க ரேகை (Manual Coordinates)</summary>' +
+      '<div class="row-3">' +
+        '<div class="fld"><label>Latitude</label><input id="f_lat" type="number" step="0.0001" inputmode="decimal" value="' + (pl ? pl.lat : '') + '" placeholder="8.9594"></div>' +
+        '<div class="fld"><label>Longitude</label><input id="f_lon" type="number" step="0.0001" inputmode="decimal" value="' + (pl ? pl.lon : '') + '" placeholder="77.3152"></div>' +
+        '<div class="fld"><label>UTC Offset</label><input id="f_tz" type="number" step="0.25" inputmode="decimal" value="' + (pl ? placeTz(pl, d.date, d.time) : '') + '" placeholder="5.5"></div>' +
+      '</div>' +
+    '</details>' +
+
+    '<button class="btn" id="b_calc">Get Jathagam · ஜாதகம் பெறுக →</button>' +
+  '</div>';
+
+  if (S.profiles.length) {
+    h += '<div class="card"><h2>சேமித்த ஜாதகங்கள் <span class="sub">Saved Horoscopes (' + S.profiles.length + ')</span></h2>';
+    S.profiles.forEach(function (q) {
+      var sysTag = (q.system === 'thirukanitham') ? 'திருக்கணிதம்' : 'வாக்கியம்';
+      h += '<div class="prof"><div class="n"><b>' + esc(q.name || '(பெயர் இல்லை)') + '<span class="sys-tag">' + sysTag + '</span></b>' +
+        '<span>' + pad(q.d) + '/' + pad(q.m) + '/' + q.y + ' · ' + ftime12(q.h, q.mi) + ' · ' + esc(q.place) + '</span></div>' +
+        '<button class="btn s" data-open="' + q.id + '">பார்க்க</button><button class="btn s d" data-del="' + q.id + '" aria-label="delete">✕</button></div>';
+    });
+    h += '</div>';
+  }
+  return h;
+}
+
+/* ---------- place combobox ---------- */
+function setErr(fl, msg) {
+  var el = $('#' + fl); if (!el) return;
+  el.classList.toggle('bad', !!msg);
+  var e = el.querySelector('.err'); if (e) e.textContent = msg || '';
+}
+function renderSugg() {
+  var box = $('#sugg'); if (!box) return;
+  var raw = ($('#f_place').value || '').trim(), q = raw.toLowerCase();
+  if (q.length < 1 || (S.draft.place && S.draft.place.label === raw)) { box.hidden = true; return; }
+  var h = '';
+  var st = stateOf(q), local = localMatches(q);
+  if (st) h += '<div class="sgs"><b class="gold">' + esc(st) + '</b> ஒரு மாநிலம். உங்க ஊரை கீழே தேர்வு செய்யுங்க; இல்லனா ஊர் / நகர பெயரை டைப் பண்ணுங்க.</div>';
+  local.forEach(function (i) {
+    var p = A.PLACES[i];
+    h += '<div class="sg" data-src="list" data-i="' + i + '"><div><b>' + esc(p.name) + '</b><small>' + esc(p.alias ? p.alias.split(' ')[0] + ' · ' : '') + fmtLL(p.lat, p.lon) + '</small></div><span class="tag">' + esc(p.state || p.country) + '</span></div>';
+  });
+  if (S.foundQ === q) S.found.forEach(function (r, i) {
+    h += '<div class="sg" data-src="net" data-i="' + i + '"><div><b>' + esc(r.name) + '</b><small>' + esc([r.admin2, r.admin1, r.country].filter(Boolean).join(', ')) + '</small></div><span class="tag">' + r.latitude.toFixed(2) + ', ' + r.longitude.toFixed(2) + '</span></div>';
+  });
+  if (q.length >= 3 && !st) {
+    if (S.net === 'loading') h += '<div class="sgs">🔎 உலகளவில் தேடுகிறது…</div>';
+    else if (S.net === 'err') h += '<div class="sgs bad">Internet இல்ல / search fail - பட்டியலிலிருந்து தேர்வு செய்யுங்க, இல்லனா ⚙ Coordinates-ல் manual-ஆக கொடுங்க.</div>';
+    else if (S.net === 'done' && S.foundQ === q && !S.found.length && !local.length) h += '<div class="sgs">"' + esc(raw) + '" கிடைக்கல. English spelling-ல் முயற்சி பண்ணுங்க (e.g. Sivakasi), இல்லனா ⚙ Coordinates-ல் manual-ஆக கொடுங்க.</div>';
+  } else if (!local.length) h += '<div class="sgs">குறைந்தது 3 எழுத்து டைப் பண்ணுங்க…</div>';
+  box.innerHTML = h; box.hidden = !h;
+}
+/* state name typed exactly (e.g. "Kerala") -> return canonical state name */
+function stateOf(q) {
+  var hit = null;
+  A.PLACES.forEach(function (p) { if (!hit && p.state && p.state.toLowerCase() === q) hit = p.state; });
+  return hit;
+}
+/* built-in matches: name/alias first, then whole-state listing */
+function localMatches(q) {
+  var out = [];
+  A.PLACES.forEach(function (p, i) {
+    var n = p.name.toLowerCase(), a = (p.alias || '').toLowerCase(), s = (p.state || '').toLowerCase(), sc = -1;
+    if (n.indexOf(q) === 0 || a.split(' ').some(function (w) { return w.indexOf(q) === 0; })) sc = 0;
+    else if (n.indexOf(q) > 0 || a.indexOf(q) >= 0) sc = 1;
+    else if (s && s.indexOf(q) === 0) sc = 2;
+    if (sc >= 0) out.push([sc, i]);
+  });
+  out.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; });
+  return out.slice(0, 14).map(function (x) { return x[1]; });
+}
+function geo(q, cc) {
+  return fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=' + encodeURIComponent(q) + (cc ? '&countryCode=' + cc : ''))
+    .then(function (r) { return r.json(); }).then(function (j) { return j.results || []; });
+}
+function searchOnline(raw) {
+  var q = raw.toLowerCase();
+  S.net = 'loading'; renderSugg();
+  var fail = 0;
+  var safe = function (p) { return p.catch(function () { fail++; return []; }); };
+  Promise.all([safe(geo(raw, 'IN')), safe(geo(raw, ''))]).then(function (res) {
+    if (($('#f_place').value || '').trim().toLowerCase() !== q) return;
+    if (fail === 2) { S.net = 'err'; renderSugg(); return; }
+    var seen = {}, out = [];
+    res[0].forEach(function (r) { seen[r.id] = 1; out.push(r); });            // India first
+    res[1].filter(function (r) { return !seen[r.id]; }).slice(0, 4).forEach(function (r) { out.push(r); });
+    S.found = out.slice(0, 10); S.foundQ = q; S.net = 'done'; renderSugg();
+  });
+}
+function choosePlace(pl) {
+  S.draft.place = pl;
+  $('#f_place').value = pl.label;
+  $('#sugg').hidden = true;
+  setErr('fl_place', '');
+  syncAdv(); $('#loc_sum').innerHTML = placeSummary();
+}
+function syncAdv() {
+  var pl = S.draft.place;
+  $('#f_lat').value = pl ? pl.lat : ''; $('#f_lon').value = pl ? pl.lon : '';
+  $('#f_tz').value = pl ? placeTz(pl, S.draft.date, S.draft.time) : '';
+}
+
+/* ---------- other views ---------- */
+var DEITY_LEFT_B64 = "data:image/png;base64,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";
+var DEITY_RIGHT_B64 = "data:image/png;base64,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";
+
+function jsheetBoxHTML(cells, centerTitle) {
+  var h = '<div class="jbox">';
+  for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) {
+    var ri = GRID[r][c];
+    if (ri < 0) {
+      if (r === 1 && c === 1) h += '<div class="jmid">' + esc(centerTitle) + '</div>';
+      continue;
+    }
+    var items = cells[ri].map(function (id) {
+      return id === 'lagna' ? '<span class="jl">லக்</span>' : '<span>' + esc(A.PL[id].sh) + '</span>';
+    }).join('');
+    h += '<div class="jcell">' + items + '</div>';
+  }
+  return h + '</div>';
+}
+
+function viewChart() {
+  var p = getProf(S.cur);
+  if (!p) return '<div class="card empty">முதலில் "Birth" tab-ல் விவரங்களை கொடுத்து Get Jathagam அழுத்தவும்.</div>';
+  var c = chartOf(p), L = c.lagna, m = c.byId.moon, pc = c.panchang, tz = c.input.tz;
+  var isVakkiam = (c.system !== 'thirukanitham');
+  var sysLabel = isVakkiam ? 'Vakkiam' : 'Thirukanitham';
+  var sysSubHeader = isVakkiam
+    ? 'வாக்கியப் பஞ்சாங்கம் One Page Jathagam · Sri Dharmasastha Jothida Illam'
+    : 'திருக்கணிதப் பஞ்சாங்கம் One Page Jathagam · Sri Dharmasastha Jothida Illam';
+  var secHeader = isVakkiam
+    ? 'துல்லியமான கிரக நிலைகள் (வாக்கியப் பஞ்சாங்கம்)'
+    : 'துல்லியமான கிரக நிலைகள் (திருக்கணிதப் பஞ்சாங்கம்)';
+
+  // Sunrise / Sunset formatting
+  var srStr = pc.sunriseMs ? ftimeMs12(pc.sunriseMs, tz) : '6:15:00 AM';
+  var ssStr = pc.sunriseMs ? ftimeMs12(pc.sunriseMs + 12 * 3600000 + 18 * 60000, tz) : '6:18:00 PM';
+
+  // Retrograde planets list (கிரக வக்ர நிலை)
+  var retroList = c.planets.filter(function (q) {
+    return q.retro && q.id !== 'rahu' && q.id !== 'ketu';
+  }).map(function (q) { return plTa(q.id); });
+  var retroText = retroList.length ? retroList.join(', ') : 'இல்லை';
+
+  // Bhava change (பாவக மாற்றம்)
+  var bhavaText = c.bhavaShifts && c.bhavaShifts.length ? c.bhavaShifts.join(', ') : 'இல்லை';
+
+  // Dasha balance & current dasha/bhukti
+  var balY = Math.floor(c.dasha.balanceYears);
+  var remM = (c.dasha.balanceYears - balY) * 12;
+  var balM = Math.floor(remM);
+  var balD = Math.round((remM - balM) * 30);
+  var dashaBalStr = plTa(c.dasha.startLord) + ' திசை ' + balY + ' வருடம் ' + balM + ' மாதம் ' + balD + ' நாள்';
+
+  var cp = A.currentPeriod(c, Date.now());
+  var curDashaStr = cp
+    ? (plTa(cp.md.lord) + ' திசை ' + fdate(cp.md.end, tz).replace(/-/g, '/') + ' வரை' +
+       (cp.ad ? ', ' + plTa(cp.ad.lord) + ' புக்தி ' + fdate(cp.ad.end, tz).replace(/-/g, '/') + ' வரை' : ''))
+    : '-';
+
+  // Planet rows: லக்னம், சூரியன், சந்திரன், செவ்வாய், புதன், குரு, சுக்கிரன், சனி, ராகு, கேது, மாந்தி
+  var rowItems = [
+    { name: 'லக்னம்', data: L },
+    { name: 'சூரியன்', data: c.byId.sun },
+    { name: 'சந்திரன்', data: c.byId.moon },
+    { name: 'செவ்வாய்', data: c.byId.mars },
+    { name: 'புதன்', data: c.byId.mercury },
+    { name: 'குரு', data: c.byId.jupiter },
+    { name: 'சுக்கிரன்', data: c.byId.venus },
+    { name: 'சனி', data: c.byId.saturn },
+    { name: 'ராகு', data: c.byId.rahu },
+    { name: 'கேது', data: c.byId.ketu },
+    { name: 'மாந்தி', data: c.maandi }
+  ];
+
+  var rowsHTML = rowItems.map(function (it) {
+    var d = it.data;
+    var rLord = A.RASI_LORD[d.rasi];
+    return '<tr>' +
+      '<td class="p-name">' + esc(it.name) + '</td>' +
+      '<td class="p-deg">' + dmsFull(d.lon) + '</td>' +
+      '<td class="p-nak">' + esc(nakTa(d.nak)) + '</td>' +
+      '<td class="p-pada">' + d.pada + '</td>' +
+      '<td class="p-lord">' + esc(plTa(rLord)) + '</td>' +
+      '<td class="p-rasi">' + esc(rasiTa(d.rasi)) + '</td>' +
+      '<td class="p-rdeg">' + dmsFull(d.degInRasi) + '</td>' +
+      '</tr>';
+  }).join('');
+
+  var placeShort = (p.place || '').split(',')[0];
+
+  var h = '<div class="action-bar no-print">' +
+    '<div class="action-bar-info"><b>' + esc(p.name || 'ஜாதகம்') + ' · ' + (isVakkiam ? 'வாக்கியப் பஞ்சாங்கம்' : 'திருக்கணிதப் பஞ்சாங்கம்') + '</b>' +
+    '<span>' + p.d + '/' + p.m + '/' + p.y + ' · ' + ftime12(p.h, p.mi) + ' · ' + esc(placeShort) + '</span></div>' +
+    '<div class="action-btns">' +
+      '<button type="button" class="btn back-btn" data-tab="input">← திருத்து</button>' +
+      '<button type="button" class="btn pdf-btn" id="b_pdf">⬇ Download PDF</button>' +
+    '</div>' +
+  '</div>';
+
+  h += '<div class="sheet-wrap"><div class="jsheet" id="jsheet_print">' +
+    '<div class="jsheet-header">' +
+      '<img src="' + DEITY_LEFT_B64 + '" alt="Vinayagar">' +
+      '<div class="jsheet-title">' +
+        '<h1>ஸ்ரீ தர்மசாஸ்தா ஜோதிட இல்லம்</h1>' +
+        '<div class="astro-name">அருள் வாக்கு ஜோதிடர் முரு. தர்மராஜா .DA</div>' +
+        '<div class="addr">117,அணைக்கரைதெரு<br>தென்காசி<br>9443184336 9600563601</div>' +
+      '</div>' +
+      '<img src="' + DEITY_RIGHT_B64 + '" alt="Murugan">' +
+    '</div>' +
+    '<div class="jsheet-subbar">' + esc(sysSubHeader) + '</div>' +
+    '<div class="jsheet-name-row">' +
+      '<div class="jsheet-person-name">' + esc(p.name || 'பெயர்') + '</div>' +
+      '<div class="jsheet-sloka">ஜனனீ ஜன்ம சௌக்யானாம் வர்த்தனீ குலஸம்பதாம்<br>பதவீ பூர்வ புண்யானாம் லிக்யதே ஜன்ம பத்ரிகா.</div>' +
+    '</div>' +
+    '<div class="jsheet-meta">' +
+      '<table>' +
+        '<tr><td class="lbl">தந்தை பெயர்</td><td class="col">:</td><td class="val">' + esc(p.father || '-') + '</td></tr>' +
+        '<tr><td class="lbl">தாய் பெயர்</td><td class="col">:</td><td class="val">' + esc(p.mother || '-') + '</td></tr>' +
+        '<tr><td class="lbl">லக்னம்</td><td class="col">:</td><td class="val">' + esc(rasiTa(L.rasi)) + '</td></tr>' +
+        '<tr><td class="lbl">ராசி</td><td class="col">:</td><td class="val">' + esc(rasiTa(m.rasi)) + '</td></tr>' +
+        '<tr><td class="lbl">நட்சத்திரம்</td><td class="col">:</td><td class="val">' + esc(nakTa(m.nak)) + ' ' + m.pada + '</td></tr>' +
+        '<tr><td class="lbl">பட்சம் &amp; திதி</td><td class="col">:</td><td class="val">' + (pc.paksha === 'shukla' ? 'வளர்பிறை/' : 'தேய்பிறை/') + esc(pc.tithiName[1]) + '</td></tr>' +
+        '<tr><td class="lbl">யோகம்/கரணம்</td><td class="col">:</td><td class="val">' + esc(pc.yogaName[1]) + '/' + esc(pc.karana[1]) + '</td></tr>' +
+        '<tr><td class="lbl">சூரிய உதயம்</td><td class="col">:</td><td class="val">' + esc(srStr) + '/' + esc(ssStr) + '</td></tr>' +
+        '<tr><td class="lbl">அயனாம்ஸம்</td><td class="col">:</td><td class="val">' + esc(sysLabel) + '</td></tr>' +
+      '</table>' +
+      '<table>' +
+        '<tr><td class="lbl">பிறந்த தேதி</td><td class="col">:</td><td class="val">' + p.d + '/' + p.m + '/' + p.y + ' ' + esc(pc.vaaraName[1]) + '</td></tr>' +
+        '<tr><td class="lbl">பிறந்த நேரம்</td><td class="col">:</td><td class="val">' + esc(ftime12(p.h, p.mi)) + '</td></tr>' +
+        '<tr><td class="lbl">தமிழ் தேதி</td><td class="col">:</td><td class="val">' + esc(pc.tamilYear) + ', ' + esc(pc.tamilMonth) + '-' + pc.tamilDayApprox + '</td></tr>' +
+        '<tr><td class="lbl">உதய நாழிகை</td><td class="col">:</td><td class="val">' + esc(pc.udayaNazhigai) + '</td></tr>' +
+        '<tr><td class="lbl">பிறந்த நகரம்</td><td class="col">:</td><td class="val">' + esc(placeShort) + '</td></tr>' +
+        '<tr><td class="lbl">அட்ச தீர்க்கம்</td><td class="col">:</td><td class="val">' + esc(fmtLatLonSheet(p.lat, p.lon)) + '</td></tr>' +
+        '<tr><td class="lbl">பொது நேரம்</td><td class="col">:</td><td class="val">' + esc(fmtTzSheet(tz)) + '</td></tr>' +
+        '<tr><td class="lbl">நேரத்திருத்தம்</td><td class="col">:</td><td class="val">0.0.E</td></tr>' +
+        '<tr><td class="lbl">நட்சத்திர எழுத்து</td><td class="col">:</td><td class="val">' + esc(pc.nakLetters) + '</td></tr>' +
+      '</table>' +
+    '</div>' +
+    '<div class="jsheet-sec-title">' + esc(secHeader) + '</div>' +
+    '<div class="jsheet-ptable-wrap"><table class="jsheet-ptable">' +
+      '<thead><tr><th>கிரகம்</th><th>பாகை</th><th>நட்சத்திரம்</th><th>பாதம்</th><th>நட்-அதிபதி</th><th>ராசி</th><th>பாகை</th></tr></thead>' +
+      '<tbody>' + rowsHTML + '</tbody>' +
+    '</table></div>' +
+    '<div class="jsheet-charts">' +
+      jsheetBoxHTML(c.rasiCells, 'ராசி') +
+      jsheetBoxHTML(c.navCells, 'நவாம்சம்') +
+    '</div>' +
+    '<div class="jsheet-foot">' +
+      '<div><span class="lbl">கிரக வக்ர நிலை : </span><span class="val">' + esc(retroText) + '</span></div>' +
+      '<div><span class="lbl">பாவக மாற்றம் : </span><span class="val">' + esc(bhavaText) + '</span></div>' +
+      '<div><span class="lbl">திசை இருப்பு : </span><span class="val">' + esc(dashaBalStr) + '</span></div>' +
+      '<div><span class="lbl">நடப்பு திசை புத்தி : </span><span class="val">' + esc(curDashaStr) + '</span></div>' +
+    '</div>' +
+  '</div></div>';
+
+  return h;
+}
+
+function viewDasha() {
+  var p = getProf(S.cur);
+  if (!p) return '<div class="card empty">முதலில் ஜாதகம் கணிக்கவும்.</div>';
+  var c = chartOf(p), tz = c.input.tz, now = Date.now();
+  var cp = A.currentPeriod(c, now);
+  var h = '';
+  if (cp) {
+    h += '<div class="card"><h2>தற்போதைய தசை <span class="sub">Current period</span></h2>' +
+      '<div style="font-size:18px"><b class="gold">' + plTa(cp.md.lord) + '</b> தசை / <b>' + (cp.ad ? plTa(cp.ad.lord) : '') + '</b> புத்தி' + (cp.pd ? ' / ' + plTa(cp.pd.lord) + ' அந்தரம்' : '') + '</div>' +
+      '<div class="mut" style="margin-top:6px">தசை: ' + fdate(cp.md.start, tz) + ' → ' + fdate(cp.md.end, tz) + '</div>' +
+      (cp.ad ? '<div class="mut">புத்தி: ' + fdate(cp.ad.start, tz) + ' → ' + fdate(cp.ad.end, tz) + '</div>' : '') +
+      '<div style="margin-top:8px">' + A.DASHA_THEME[cp.md.lord][1] + '</div></div>';
+  }
+  h += '<div class="card"><h2>விம்சோத்தரி தசா <span class="sub">Vimshottari</span></h2><div class="mut" style="margin-bottom:6px">பிறக்கும்போது ' + plTa(c.dasha.startLord) + ' தசை மீதம் ' + c.dasha.balanceYears.toFixed(2) + ' ஆண்டு</div>';
+  c.dasha.mahadashas.forEach(function (md) {
+    var isCur = now >= md.start && now < md.end;
+    h += '<details class="dz' + (isCur ? ' cur' : '') + '"' + (isCur ? ' open' : '') + '><summary><span><b>' + plTa(md.lord) + '</b> (' + md.years + ' ஆ)' + (isCur ? '<span class="pill">இப்போது</span>' : '') + '</span><span class="mut" style="font-size:12.5px">' + fdate(md.start, tz) + ' → ' + fdate(md.end, tz) + '</span></summary>';
+    md.antardashas.forEach(function (ad) {
+      var ac = now >= ad.start && now < ad.end;
+      h += '<div class="pt"><span' + (ac ? ' class="gold"' : '') + '>' + plTa(ad.lord) + ' புத்தி' + (ac ? ' ●' : '') + '</span><span class="mut" style="font-size:12.5px">' + fdate(ad.start, tz) + ' → ' + fdate(ad.end, tz) + '</span></div>';
+    });
+    h += '</details>';
+  });
+  return h + '<div class="note">தசா ஆண்டு = 365.25 நாள் கணக்கு. சில பஞ்சாங்கங்களில் 360 நாள் / சாவன ஆண்டு பயன்படுத்தப்படுவதால் சில நாள் வித்தியாசம் வரலாம்.</div></div>';
+}
+
+function viewToday() {
+  var p = getProf(S.cur);
+  if (!p) return '<div class="card empty">முதலில் ஜாதகம் கணிக்கவும்.</div>';
+  var c = chartOf(p), pc = c.panchang, tz = c.input.tz;
+  var h = '<div class="card"><h2>பிறந்த நாள் பஞ்சாங்கம் <span class="sub">Birth panchang</span></h2>' +
+    '<div class="pt"><span>வாரம்</span><b>' + pc.vaaraName[1] + (pc.beforeSunrise ? ' <small class="mut">(சூரிய உதயத்துக்கு முன்)</small>' : '') + '</b></div>' +
+    '<div class="pt"><span>தமிழ் மாதம் (சூரிய ராசி)</span><b>' + pc.tamilMonth + '</b></div>' +
+    '<div class="pt"><span>திதி</span><b>' + (pc.paksha === 'shukla' ? 'வளர்பிறை ' : 'தேய்பிறை ') + pc.tithiName[1] + '</b></div>' +
+    '<div class="pt"><span>நட்சத்திரம்</span><b>' + nakTa(pc.nakshatra) + ' - ' + pc.pada + '</b></div>' +
+    '<div class="pt"><span>யோகம்</span><b>' + pc.yogaName[1] + '</b></div>' +
+    '<div class="pt"><span>கரணம்</span><b>' + pc.karana[1] + '</b></div>' +
+    (pc.sunriseMs ? '<div class="pt"><span>சூரிய உதயம்</span><b>' + ftime(pc.sunriseMs, tz) + '</b></div>' : '') + '</div>';
+  var t = A.transit(c, Date.now());
+  h += '<div class="card"><h2>இன்றைய கோசாரம் <span class="sub">' + fdate(t.ms, 5.5) + '</span></h2>';
+  if (t.saturn) h += '<div class="chip de">' + t.saturn.ta + '</div>'; else h += '<div class="chip ex">சனி - ஏழரை / அஷ்டம / கண்டக நிலை இல்லை</div>';
+  h += '<div class="tbl-scroll"><table><tr><th>கிரகம்</th><th>ராசி</th><th>பாகை</th><th>ராசியிலிருந்து</th><th>லக்னத்திலிருந்து</th></tr>';
+  t.planets.forEach(function (q) {
+    h += '<tr><td>' + plTa(q.id) + (q.retro ? ' <span class="gold">(வ)</span>' : '') + '</td><td>' + rasiTa(q.rasi) + '</td><td>' + dms(q.degInRasi) + '</td><td>' + q.fromMoon + '</td><td>' + q.fromLagna + '</td></tr>';
+  });
+  return h + '</table></div><div class="note">கோசாரம் தற்போதைய தேதி/நேரத்துக்கு கணிக்கப்பட்டது. ராகு/கேது mean node.</div></div>';
+}
+
+function viewMatch() {
+  var opts = function (sel) {
+    return '<option value="">-- தேர்வு செய்க --</option>' + S.profiles.map(function (q) { return '<option value="' + q.id + '"' + (sel === q.id ? ' selected' : '') + '>' + esc(q.name || '(பெயர் இல்லை)') + '</option>'; }).join('');
+  };
+  var h = '<div class="card"><h2>திருமணப் பொருத்தம் <span class="sub">10 Porutham</span></h2>' +
+    (S.profiles.length < 2 ? '<div class="mut">குறைந்தது 2 ஜாதகங்களை "Birth" tab-ல் சேமிக்கவும்.</div>' : '') +
+    '<div class="fld" style="margin-top:0"><label>பெண் <i>Girl</i></label><select id="m_girl">' + opts(S.girl) + '</select></div>' +
+    '<div class="fld"><label>ஆண் <i>Boy</i></label><select id="m_boy">' + opts(S.boy) + '</select></div></div>';
+  var g = getProf(S.girl), b = getProf(S.boy);
+  if (g && b) {
+    var r = A.porutham(chartOf(g), chartOf(b));
+    h += '<div class="card"><div class="score">' + r.score + ' <span class="mut" style="font-size:18px;font-weight:600">/ 10</span></div><b class="' + (r.verdict.key === 'good' ? 'ok' : r.verdict.key === 'ok' ? 'gold' : 'bad') + '">' + r.verdict.ta + '</b><div style="height:8px"></div>';
+    r.items.forEach(function (it) {
+      h += '<div class="pt"><div>' + it.ta + (it.major ? '<span class="pill">முக்கியம்</span>' : '') + '<small>' + esc(it.noteTa) + '</small></div><b class="' + (it.ok ? 'ok' : 'bad') + '">' + (it.ok ? '✓ உண்டு' : '✗ இல்லை') + '</b></div>';
+    });
+    h += '<div class="pt"><div>செவ்வாய் தோஷம்<small>லக்னம்/சந்திரன் அடிப்படை</small></div><b>பெண்: <span class="' + (r.chevvai.girl ? 'bad' : 'ok') + '">' + (r.chevvai.girl ? 'உண்டு' : 'இல்லை') + '</span> · ஆண்: <span class="' + (r.chevvai.boy ? 'bad' : 'ok') + '">' + (r.chevvai.boy ? 'உண்டு' : 'இல்லை') + '</span></b></div>';
+    h += '<div class="note">பாரம்பரிய 10 பொருத்தம் (தினம், கணம், மகேந்திரம், ஸ்திரீ தீர்க்கம், யோனி, ராசி, ராசி அதிபதி, வசியம், ரஜ்ஜு, வேதை). இது தோராய வழிகாட்டி மட்டுமே; இறுதி முடிவுக்கு குடும்ப ஜோதிடரை அணுகவும். சில நூல்களில் வசிய/யோனி விதிகள் சற்று மாறும்.</div></div>';
+  }
+  return h;
+}
+
+/* ---------- shell ---------- */
+var IC = {
+  input: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',
+  chart: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+  dasha: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  today: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  match: '<svg viewBox="0 0 24 24"><path d="M20.8 5.6a5.2 5.2 0 00-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 00-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 000-7.4z"/></svg>'
+};
+var TABS = [['input', 'Birth'], ['chart', 'ஜாதகம்'], ['dasha', 'தசா'], ['today', 'பஞ்சாங்கம்'], ['match', 'பொருத்தம்']];
+var VIEWS = { input: viewInput, chart: viewChart, dasha: viewDasha, today: viewToday, match: viewMatch };
+function render() {
+  var navHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + IC[t[0]] + t[1] + '</button>'; }).join('');
+  $('#nav').innerHTML = navHTML;
+  if ($('#top_nav')) $('#top_nav').innerHTML = navHTML;
+  var cp = getProf(S.cur), who = $('#who');
+  who.hidden = !cp; who.textContent = cp ? (cp.name || 'ஜாதகம்') : '';
+  var y = window.scrollY;
+  $('#app').innerHTML = VIEWS[S.tab]() + '<div class="credit">ஸ்ரீ தர்மசாஸ்தா ஜோதிட இல்லம் · Made by <b>G.M.Dharmaraja</b></div>';
+  if (S.tab !== 'input') window.scrollTo(0, y);
+}
+function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+
+/* ---------- events ---------- */
+function validateDate(show) {
+  var v = $('#f_date').value, msg = '';
+  if (!v) msg = 'பிறந்த தேதியை தேர்வு செய்யுங்க';
+  else if (v > todayStr()) msg = 'இன்றைய தேதிக்கு (' + todayStr().split('-').reverse().join('-') + ') மேல் கொடுக்க முடியாது';
+  else if (v < '1900-01-01') msg = '1900-க்கு முந்தைய தேதி support இல்ல';
+  if (show || v) setErr('fl_date', msg);
+  return !msg;
+}
+document.addEventListener('click', function (e) {
+  var sysBtn = e.target.closest('#f_sys button');
+  if (sysBtn) { S.draft.system = sysBtn.dataset.sys; document.querySelectorAll('#f_sys button').forEach(function (b) { b.classList.toggle('on', b === sysBtn); }); return; }
+  var g = e.target.closest('#f_g button');
+  if (g) { S.draft.g = g.dataset.g; document.querySelectorAll('#f_g button').forEach(function (b) { b.classList.toggle('on', b === g); }); return; }
+  var sg = e.target.closest('.sg');
+  if (sg) {
+    var i = +sg.dataset.i;
+    if (sg.dataset.src === 'list') { var p = A.PLACES[i]; choosePlace({ label: [p.name, p.state || p.country].filter(Boolean).join(', '), lat: p.lat, lon: p.lon, tz: p.tz, zone: p.zone || null }); }
+    else { var r = S.found[i]; choosePlace({ label: [r.name, r.admin1, r.country_code && r.country_code !== 'IN' ? r.country : ''].filter(Boolean).join(', '), lat: r.latitude, lon: r.longitude, tz: 5.5, zone: r.timezone || null }); }
+    return;
+  }
+  if (!e.target.closest('#fl_place') && $('#sugg')) $('#sugg').hidden = true;
+  var t = e.target.closest('[data-tab],[data-open],[data-del],#b_calc,#b_pdf');
+  if (!t) return;
+  if (t.id === 'b_pdf') {
+    var cp = getProf(S.cur);
+    var origTitle = document.title;
+    if (cp && cp.name) document.title = cp.name + '_Jathagam_Vakkiam';
+    window.print();
+    setTimeout(function () { document.title = origTitle; }, 1000);
+    return;
+  }
+  if (t.dataset.tab) return go(t.dataset.tab);
+  if (t.dataset.open) { S.cur = t.dataset.open; S.ai = ''; save(); return go('chart'); }
+  if (t.dataset.del) { S.profiles = S.profiles.filter(function (q) { return q.id !== t.dataset.del; }); if (S.cur === t.dataset.del) S.cur = S.profiles[0] ? S.profiles[0].id : null; save(); return render(); }
+  if (t.id === 'b_calc') {
+    var d = S.draft;
+    d.name = $('#f_name').value.trim();
+    d.father = $('#f_father') ? $('#f_father').value.trim() : '';
+    d.mother = $('#f_mother') ? $('#f_mother').value.trim() : '';
+    d.date = $('#f_date').value; d.time = $('#f_time').value;
+    var ok = validateDate(true);
+    if (!d.time) { setErr('fl_time', 'பிறந்த நேரத்தை கொடுங்க'); ok = false; } else setErr('fl_time', '');
+    if (!d.place) { setErr('fl_place', 'ஊரை பட்டியலிலிருந்து தேர்வு செய்யுங்க (அல்லது ⚙ Coordinates-ல் கொடுங்க)'); ok = false; } else setErr('fl_place', '');
+    if (!ok) { var bad = document.querySelector('.fld.bad'); if (bad) bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    var dp = d.date.split('-').map(Number), tp = d.time.split(':').map(Number);
+    var tz = placeTz(d.place, d.date, d.time);
+    var prof = {
+      id: 'p' + Date.now().toString(36),
+      name: d.name, father: d.father, mother: d.mother,
+      g: d.g, system: d.system || 'vakkiam',
+      y: dp[0], m: dp[1], d: dp[2], h: tp[0], mi: tp[1],
+      place: d.place.label, lat: d.place.lat, lon: d.place.lon, tz: tz
+    };
+    S.profiles.unshift(prof); S.cur = prof.id; S.ai = '';
+    S.draft = { name: '', father: '', mother: '', g: d.g, date: '', time: '', system: d.system || 'vakkiam', place: null };
+    save(); go('chart');
+  }
+});
+document.addEventListener('input', function (e) {
+  var id = e.target.id;
+  if (id === 'f_place') {
+    var raw = e.target.value.trim();
+    if (S.draft.place && S.draft.place.label !== raw) { S.draft.place = null; $('#loc_sum').innerHTML = ''; }
+    setErr('fl_place', '');
+    renderSugg();
+    clearTimeout(S.timer);
+    if (raw.length >= 3 && !stateOf(raw.toLowerCase())) { var q = raw.toLowerCase(); if (S.foundQ !== q) S.timer = setTimeout(function () { searchOnline(raw); }, 450); }
+    else { S.net = 'idle'; }
+  } else if (id === 'f_lat' || id === 'f_lon' || id === 'f_tz') {
+    var lat = parseFloat($('#f_lat').value), lon = parseFloat($('#f_lon').value), tz = parseFloat($('#f_tz').value);
+    if (isFinite(lat) && isFinite(lon) && isFinite(tz) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+      var label = ($('#f_place').value || '').trim() || 'Custom location';
+      S.draft.place = { label: label, lat: lat, lon: lon, tz: tz, zone: null };
+      $('#f_place').value = label; setErr('fl_place', ''); $('#sugg').hidden = true; $('#loc_sum').innerHTML = placeSummary();
+    }
+  } else if (id === 'f_name') { S.draft.name = e.target.value; }
+  else if (id === 'f_father') { S.draft.father = e.target.value; }
+  else if (id === 'f_mother') { S.draft.mother = e.target.value; }
+  else if (id === 'f_date') { S.draft.date = e.target.value; validateDate(false); if (S.draft.place) { $('#loc_sum').innerHTML = placeSummary(); syncAdv(); } }
+  else if (id === 'f_time') { S.draft.time = e.target.value; setErr('fl_time', ''); if (S.draft.place) { $('#loc_sum').innerHTML = placeSummary(); syncAdv(); } }
+});
+document.addEventListener('change', function (e) {
+  var id = e.target.id;
+  if (id === 'f_date' || id === 'f_time') { S.draft[id === 'f_date' ? 'date' : 'time'] = e.target.value; if (id === 'f_date') validateDate(false); if (S.draft.place) { $('#loc_sum').innerHTML = placeSummary(); syncAdv(); } }
+  else if (id === 'm_girl') { S.girl = e.target.value || null; render(); }
+  else if (id === 'm_boy') { S.boy = e.target.value || null; render(); }
+});
+document.addEventListener('focusin', function (e) { if (e.target.id === 'f_place') renderSugg(); });
+
+if (!getProf(S.cur) && S.profiles.length) S.cur = S.profiles[0].id;
+render();
+})();
+</script>
+</body>
+</html>
