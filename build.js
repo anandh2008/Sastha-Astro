@@ -13,7 +13,7 @@ const src = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8');
 
 const shim =
   '<script>(function(){var p=window.print;window.print=function(){' +
-  'try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Jathagam");return;}}catch(e){}' +
+  'try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Horoscope");return;}}catch(e){}' +
   'return p.apply(window,arguments);};})();</script>\n';
 
 if (!/<\/head>/i.test(src)) throw new Error('</head> not found in src/index.html');

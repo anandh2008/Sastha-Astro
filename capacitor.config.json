@@ -1,6 +1,6 @@
 {
-  "appId": "com.anandh.jathagam",
-  "appName": "Jathagam",
+  "appId": "com.sastha.horoscope",
+  "appName": "Sastha Horoscope",
   "webDir": "www",
   "android": { "backgroundColor": "#f6f7f9" }
 }
