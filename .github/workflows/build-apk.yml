@@ -20,8 +20,14 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Install dependencies
-        run: npm install
+        run: |
+          npm install
+          pip install pillow numpy
 
       - name: Build web bundle
         run: npm run build
@@ -30,10 +36,9 @@ jobs:
         run: |
           if [ ! -d android ]; then npx cap add android; fi
           RES=android/app/src/main/res
-          cp -r android-res/. "$RES/"
-          find "$RES" -name 'splash.png' -exec cp assets/splash.png {} \;
+          python3 make_icons.py logo.jpg "$RES"
           mkdir -p android/app/src/main/java/com/sastha/horoscope
-          cp android-patch/MainActivity.java android/app/src/main/java/com/sastha/horoscope/MainActivity.java
+          cp MainActivity.java android/app/src/main/java/com/sastha/horoscope/MainActivity.java
           npx cap sync android
 
       - name: Build debug APK
