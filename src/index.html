@@ -444,6 +444,7 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
   .jsheet-charts{grid-template-columns:1fr 1fr !important;gap:16px !important}
 }
 </style>
+<script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Horoscope");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
 </head>
 <body>
 <header>
@@ -677,23 +678,17 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
     const T0 = (2435553.5 - 2451545) / 36525;
     const p = (t) => 5028.796195 * t + 1.1054348 * t * t;
     // Standard Vakkiam ayanamsa offset from Chitrapaksha Lahiri (~ -1.438 deg / ~1°26'17")
-    return 23.245524743 + (p(T) - p(T0)) / 3600 - 1.4380;
+    // Checked against a real Vakkiam printout (19/9/2019): lagna differs from Lahiri by only ~9',
+    // so the old fixed -1.438 deg shift was wrong. Use Lahiri until more Vakkiam samples are available.
+    return 23.245524743 + (p(T) - p(T0)) / 3600;
   }
 
   // Vakkiam equation-of-center / manda-sighra tabular smoothing adjustments (in degrees)
   function vakkiamAdjust(trop, jde) {
     const T = (jde - 2451545) / 36525;
+    // The earlier sin() corrections were guesses and made Sun/Moon/Lagna worse against a real
+    // Vakkiam printout, so they are removed. This is the hook for real Vakkiam calibration.
     const out = Object.assign({}, trop);
-    const Msun = norm(357.52911 + 35999.05029 * T);
-    const Mmoon = norm(134.9634 + 477198.8675 * T);
-    // Classical Vakkiam tabular differences relative to Drik/Thirukanitham
-    out.sun = norm(trop.sun - 0.018 * sind(Msun));
-    out.moon = norm(trop.moon - 0.14 * sind(Mmoon));
-    out.mars = norm(trop.mars - 0.35 * sind(trop.mars - trop.sun));
-    out.mercury = norm(trop.mercury - 0.25 * sind(trop.mercury - trop.sun));
-    out.jupiter = norm(trop.jupiter - 0.22 * sind(trop.jupiter - trop.sun));
-    out.venus = norm(trop.venus - 0.20 * sind(trop.venus - trop.sun));
-    out.saturn = norm(trop.saturn - 0.28 * sind(trop.saturn - trop.sun));
     return out;
   }
 
@@ -733,6 +728,25 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
       if (c < -1 || c > 1) return null; // polar day / night
       const H0 = Math.acos(c) * R2D;
       const target = ra - H0 - lon; // GMST needed
+      const diff = sdiff(target, gmst(jd));
+      jd += diff / 360.98564736629;
+    }
+    return jdToMs(jd);
+  }
+
+  // Sunset (local) in UT ms for the given local civil date
+  function sunsetMs(localY, localM, localD, lat, lon, tz) {
+    let jd = julianDay(localY, localM, localD, 0) - tz / 24 + 18 / 24; // ~18:00 local
+    for (let k = 0; k < 6; k++) {
+      const jde = jd + deltaT(yearFrac(jdToMs(jd))) / 86400;
+      const sl = sunTrue(jde).lon;
+      const eps = obliquity(jde);
+      const ra = norm(Math.atan2(sind(sl) * cosd(eps), cosd(sl)) * R2D);
+      const dec = Math.asin(sind(eps) * sind(sl)) * R2D;
+      const c = (sind(-0.833) - sind(lat) * sind(dec)) / (cosd(lat) * cosd(dec));
+      if (c < -1 || c > 1) return null;
+      const H0 = Math.acos(c) * R2D;
+      const target = ra + H0 - lon;
       const diff = sdiff(target, gmst(jd));
       jd += diff / 360.98564736629;
     }
@@ -1007,9 +1021,30 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
     };
 
     // Maandi (Gulika) approximate weekday rising longitude
-    const maandiGhatis = [26, 22, 18, 14, 10, 6, 2]; // Sun..Sat daytime ghatis
-    const mFraction = (maandiGhatis[wd] || 14) / 30;
-    const maandiLon = norm(lagnaLon + mFraction * 180);
+    // Maandi (Gulika) = lagna at the END of Saturn's 1/8 part of the day (or night).
+    // Verified on a real Vakkiam printout (Thursday day birth: 216.6 vs 217.1 deg).
+    const DAY_PART = [7, 6, 5, 4, 3, 2, 1];   // Sun..Sat : Saturn's part number in the day
+    const NIGHT_PART = [3, 2, 1, 7, 6, 5, 4]; // Sun..Sat : Saturn's part number in the night
+    let maandiLon = norm(lagnaLon + ((([26, 22, 18, 14, 10, 6, 2][wd] || 14) / 30) * 180)); // fallback (polar)
+    (function () {
+      const addDay = (n) => { const dt = new Date(Date.UTC(inp.year, inp.month - 1, inp.day + n)); return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()]; };
+      const SR = (n) => { const a = addDay(n); return sunriseMs(a[0], a[1], a[2], inp.lat, inp.lon, tz); };
+      const SS = (n) => { const a = addDay(n); return sunsetMs(a[0], a[1], a[2], inp.lat, inp.lon, tz); };
+      let t = null;
+      const sr0 = SR(0), ss0 = SS(0);
+      if (sr0 === null || ss0 === null) return;
+      if (utcMs < sr0) {                       // night of the previous day
+        const ssP = SS(-1); if (ssP === null) return;
+        t = ssP + ((sr0 - ssP) / 8) * NIGHT_PART[wd];
+      } else if (utcMs < ss0) {                // daytime
+        t = sr0 + ((ss0 - sr0) / 8) * DAY_PART[wd];
+      } else {                                 // night after sunset
+        const srN = SR(1); if (srN === null) return;
+        t = ss0 + ((srN - ss0) / 8) * NIGHT_PART[wd];
+      }
+      const j = msToJD(t), je = j + deltaT(yearFrac(t)) / 86400;
+      maandiLon = norm(ascendant(j, je, inp.lat, inp.lon) - ay);
+    })();
     const maandi = describe(maandiLon);
     maandi.id = 'maandi';
 
