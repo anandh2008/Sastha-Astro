@@ -711,12 +711,68 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px
     return norm(msun - eq);
   }
 
+  // Surya Siddhanta planets (Moon, Mars, Mercury, Jupiter, Venus, Saturn) for the Vakkiam system.
+  // Real Vakkiam printouts follow the traditional (vakya / Surya Siddhanta) planets, which differ from the
+  // modern Drik positions by up to ~10 deg (Saturn, Mercury). Structure = SS revolutions + epicycles
+  // (manda + sighra, 4-step method). Epoch phase and apogee of each planet are fitted on 8 real
+  // Vakkiam printouts (Tenkasi, 1999-2026): Moon within ~5', Jupiter/Mars/Mercury/Saturn within ~0.5-1.4 deg
+  // (Drik was off by 2-10 deg). Printed values come from vakya tables, so small residuals remain.
+  const SSP = {
+    MD: 1577917828, KALI: 588465.5, UJJ: 75.7684,
+    rev: { sun: 4320000, moon: 57753336, mars: 2296832, mercury: 17937060, jupiter: 364220, venus: 7022376, saturn: 146568, mapog: 488203 },
+    ucca: { mars: 130.0333, mercury: 220.45, jupiter: 171.2667, venus: 79.8333, saturn: 236.6167 },
+    man: { moon: [32, 31 + 40 / 60], mars: [75, 72], mercury: [30, 28], jupiter: [33, 32], venus: [12, 11], saturn: [49, 48] },
+    sig: { mars: [235, 232], mercury: [133, 132], jupiter: [70, 72], venus: [262, 260], saturn: [39, 40] },
+    fit: { moon: [215.6164, 193.1635], mars: [73.840, -10.626], jupiter: [356.680, 10.698], saturn: [287.515, 1.757], mercury: [29.782, -12.681], venus: [204.215, 18.604] }
+  };
+  function ssMeanLon(rev, A) {
+    // 0.9 mahayuga (Krita+Treta+Dvapara) elapsed at Kali epoch, plus the days since
+    const f = ((rev * 9) % 10) / 10 + ((rev * A) / SSP.MD) % 1;
+    return norm(360 * (f % 1));
+  }
+  function ssManda(pl, an) {
+    const c0 = SSP.man[pl][0], c1 = SSP.man[pl][1], s = sind(an);
+    return Math.asin(((c0 - (c0 - c1) * Math.abs(s)) / 360) * s) * R2D;
+  }
+  function ssSighra(pl, th) {
+    const c0 = SSP.sig[pl][0], c1 = SSP.sig[pl][1], s = sind(th), r = (c0 - (c0 - c1) * Math.abs(s)) / 360;
+    return Math.atan2(r * s, 1 + r * cosd(th)) * R2D;
+  }
+  function ssPlanets(jdUT) {
+    const A = jdUT + SSP.UJJ / 360 - SSP.KALI, msun = ssMeanLon(SSP.rev.sun, A), out = {};
+    const mm = norm(ssMeanLon(SSP.rev.moon, A) + SSP.fit.moon[0]), ap = norm(ssMeanLon(SSP.rev.mapog, A) + SSP.fit.moon[1]);
+    out.moon = norm(mm - ssManda('moon', mm - ap));
+    ['mars', 'jupiter', 'saturn', 'mercury', 'venus'].forEach((pl) => {
+      const inner = pl === 'mercury' || pl === 'venus';
+      const own = norm(ssMeanLon(SSP.rev[pl], A) + SSP.fit[pl][0]);
+      const mp = inner ? msun : own, sg = inner ? own : msun, u = SSP.ucca[pl] + SSP.fit[pl][1];
+      const l1 = mp - 0.5 * ssManda(pl, mp - u);
+      const l2 = l1 + 0.5 * ssSighra(pl, sg - l1);
+      const l3 = mp - ssManda(pl, l2 - u);
+      out[pl] = norm(l3 + ssSighra(pl, sg - l3));
+    });
+    return out;
+  }
+  function ssSpeeds(jdUT) {
+    const a = ssPlanets(jdUT + 0.05), b = ssPlanets(jdUT - 0.05), o = {};
+    Object.keys(a).forEach((k) => { o[k] = sdiff(a[k], b[k]) / 0.1; });
+    return o;
+  }
+
   function vakkiamAdjust(trop, jde, jd, ay) {
     const T = (jde - 2451545) / 36525;
     // The earlier sin() corrections were guesses and made Sun/Moon/Lagna worse against a real
     // Vakkiam printout, so they are removed. This is the hook for real Vakkiam calibration.
     const out = Object.assign({}, trop);
-    out.sun = norm(ssSunSidereal(jd) + ay);
+    // Calibrated on 8 real Vakkiam printouts (Tenkasi, 1999-2026):
+    //  * Sun: Surya-Siddhanta Sun runs 8.5' (+-2.5') behind the printed value
+    //  * Rahu/Ketu: printed mean node is 68.8' + 0.198'/yr*(year-2020) behind the modern mean node (residual < 1')
+    out.sun = norm(ssSunSidereal(jd) + ay + 8.5 / 60);
+    const ssp = ssPlanets(jd);
+    ['moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'].forEach((k) => { out[k] = norm(ssp[k] + ay); });
+    const yr = 2000 + (jde - 2451545) / 365.25;
+    out.rahu = norm(trop.rahu - (68.8 + 0.198 * (yr - 2020)) / 60);
+    out.ketu = norm(out.rahu + 180);
     return out;
   }
 
@@ -807,11 +863,11 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px
   const RASI_LORD = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];
 
   const NAK = [
-    ['Ashwini', 'அஸ்வினி'], ['Bharani', 'பரணி'], ['Krittika', 'கார்த்திகை'], ['Rohini', 'ரோகிணி'],
-    ['Mrigashira', 'மிருகசீரிடம்'], ['Ardra', 'திருவாதிரை'], ['Punarvasu', 'புனர்பூசம்'], ['Pushya', 'பூசம்'],
+    ['Ashwini', 'அசுவனி'], ['Bharani', 'பரணி'], ['Krittika', 'கிருத்திகை'], ['Rohini', 'ரோகினி'],
+    ['Mrigashira', 'மிருகசீரிஷம்'], ['Ardra', 'திருவாதிரை'], ['Punarvasu', 'புனர்பூசம்'], ['Pushya', 'பூசம்'],
     ['Ashlesha', 'ஆயில்யம்'], ['Magha', 'மகம்'], ['Purva Phalguni', 'பூரம்'], ['Uttara Phalguni', 'உத்திரம்'],
     ['Hasta', 'அஸ்தம்'], ['Chitra', 'சித்திரை'], ['Swati', 'சுவாதி'], ['Vishakha', 'விசாகம்'],
-    ['Anuradha', 'அனுஷம்'], ['Jyeshtha', 'கேட்டை'], ['Mula', 'மூலம்'], ['Purva Ashadha', 'பூராடம்'],
+    ['Anuradha', 'அனுசம்'], ['Jyeshtha', 'கேட்டை'], ['Mula', 'மூலம்'], ['Purva Ashadha', 'பூராடம்'],
     ['Uttara Ashadha', 'உத்திராடம்'], ['Shravana', 'திருவோணம்'], ['Dhanishta', 'அவிட்டம்'], ['Shatabhisha', 'சதயம்'],
     ['Purva Bhadrapada', 'பூரட்டாதி'], ['Uttara Bhadrapada', 'உத்திரட்டாதி'], ['Revati', 'ரேவதி']
   ];
@@ -841,9 +897,9 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px
   const WEEKDAY = [['Sunday', 'ஞாயிறு'], ['Monday', 'திங்கள்'], ['Tuesday', 'செவ்வாய்'], ['Wednesday', 'புதன்'],
     ['Thursday', 'வியாழன்'], ['Friday', 'வெள்ளி'], ['Saturday', 'சனி']];
   const TITHI = [
-    ['Prathamai', 'பிரதமை'], ['Dwitiyai', 'துவிதியை'], ['Tritiyai', 'திருதியை'], ['Chaturthi', 'சதுர்த்தி'],
+    ['Prathamai', 'பிரதமை'], ['Dwitiyai', 'துதியை'], ['Tritiyai', 'திருதியை'], ['Chaturthi', 'சதுர்த்தி'],
     ['Panchami', 'பஞ்சமி'], ['Shashti', 'சஷ்டி'], ['Saptami', 'சப்தமி'], ['Ashtami', 'அஷ்டமி'],
-    ['Navami', 'நவமி'], ['Dasami', 'தசமி'], ['Ekadasi', 'ஏகாதசி'], ['Dwadasi', 'துவாதசி'],
+    ['Navami', 'நவமி'], ['Dasami', 'தசமி'], ['Ekadasi', 'ஏகாதசி'], ['Dwadasi', 'த்வாதசி'],
     ['Trayodasi', 'திரயோதசி'], ['Chaturdasi', 'சதுர்த்தசி'], ['Pournami', 'பௌர்ணமி']
   ];
   const YOGA = [
@@ -853,11 +909,11 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px
     ['Vyaghata', 'வியாகாதம்'], ['Harshana', 'ஹர்ஷணம்'], ['Vajra', 'வஜ்ரம்'], ['Siddhi', 'சித்தி'],
     ['Vyatipata', 'வியதீபாதம்'], ['Variyana', 'வரீயான்'], ['Parigha', 'பரிகம்'], ['Shiva', 'சிவம்'],
     ['Siddha', 'சித்தம்'], ['Sadhya', 'சாத்தியம்'], ['Shubha', 'சுபம்'], ['Shukla', 'சுக்லம்'],
-    ['Brahma', 'பிரம்மம்'], ['Indra', 'இந்திரம்'], ['Vaidhriti', 'வைதிருதி']
+    ['Brahma', 'பிராம்யம்'], ['Indra', 'ஐந்திரம்'], ['Vaidhriti', 'வைதிருதி']
   ];
   const KARANA_REP = [['Bava', 'பவம்'], ['Balava', 'பாலவம்'], ['Kaulava', 'கௌலவம்'], ['Taitila', 'தைதுலம்'],
     ['Gara', 'கரசை'], ['Vanija', 'வணிசை'], ['Vishti (Bhadra)', 'பத்திரை']];
-  const KARANA_FIX = { 0: ['Kimstughna', 'கிம்ஸ்துக்னம்'], 57: ['Shakuni', 'சகுனி'], 58: ['Chatushpada', 'சதுஷ்பாதம்'], 59: ['Naga', 'நாகவம்'] };
+  const KARANA_FIX = { 0: ['Kimstughna', 'கிம்ஸ்துக்கினம்'], 57: ['Shakuni', 'சகுனி'], 58: ['Chatushpada', 'சதுஷ்பாதம்'], 59: ['Naga', 'நாகவம்'] };
   const TAMIL_MONTH = ['சித்திரை', 'வைகாசி', 'ஆனி', 'ஆடி', 'ஆவணி', 'புரட்டாசி', 'ஐப்பசி', 'கார்த்திகை', 'மார்கழி', 'தை', 'மாசி', 'பங்குனி'];
 
   /* ---------------------------------------------------------------- *
@@ -987,6 +1043,7 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px
     const trop = sys === 'thirukanitham' ? rawTrop : vakkiamAdjust(rawTrop, jde, jd, ay);
     if (inp.node === 'true') { const tn = trueNode(jde); trop.rahu = tn; trop.ketu = norm(tn + 180); }
     const spd = speeds(jde);
+    if (sys !== 'thirukanitham') Object.assign(spd, ssSpeeds(jd));
 
     const planets = PLANETS.map((p) => {
       const lon = norm(trop[p.id] - ay);
@@ -998,7 +1055,9 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px
     });
     const byId = {}; planets.forEach((p) => { byId[p.id] = p; });
 
-    const lagnaLon = norm(ascendant(jd, jde, inp.lat, inp.lon) - ay);
+    // Vakkiam printouts show the lagna ~15' lower than the exact (drik) lagna (median of 8 samples, spread +-10')
+    const LAG_OFF = sys === 'thirukanitham' ? 0 : 0.2475;
+    const lagnaLon = norm(ascendant(jd, jde, inp.lat, inp.lon) - ay - LAG_OFF);
     const lagna = describe(lagnaLon);
 
     planets.forEach((p) => { p.house = ((p.rasi - lagna.rasi + 12) % 12) + 1; });
@@ -1020,7 +1079,9 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px
     // Panchang
     const moon = byId.moon, sun = byId.sun;
     const elong = norm(moon.lon - sun.lon);
-    const tithiNo = Math.floor(elong / 12) + 1; // 1..30
+    // Printed Vakkiam tithi runs ~1 deg (about 2 h) behind the plain Moon-Sun elongation
+    // (one of 8 real printouts had the Moon 0.4 deg past the new moon yet printed Amavasai).
+    const tithiNo = Math.floor((sys === 'thirukanitham' ? elong : norm(elong - 1.0)) / 12) + 1; // 1..30
     const paksha = tithiNo <= 15 ? 'shukla' : 'krishna';
     const tIdx = (tithiNo - 1) % 15;
     let tithiName = TITHI[tIdx];
@@ -1060,12 +1121,12 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px
       kalasarpa
     };
 
-    // Maandi (Gulika) approximate weekday rising longitude
-    // Maandi (Gulika) = lagna at the END of Saturn's 1/8 part of the day (or night).
-    // Verified on a real Vakkiam printout (Thursday day birth: 216.6 vs 217.1 deg).
-    const DAY_PART = [7, 6, 5, 4, 3, 2, 1];   // Sun..Sat : Saturn's part number in the day
-    const NIGHT_PART = [3, 2, 1, 7, 6, 5, 4]; // Sun..Sat : Saturn's part number in the night
-    let maandiLon = norm(lagnaLon + ((([26, 22, 18, 14, 10, 6, 2][wd] || 14) / 30) * 180)); // fallback (polar)
+    // Maandi (Gulika): lagna at a fixed number of ghatis (of 30) after sunrise (day) or after sunset (night),
+    // by weekday. Verified on 6 real Vakkiam printouts (Sun..Fri day + Friday night): matches the printed
+    // time to ~1 minute.
+    const DAY_GHATI = [26, 22, 18, 14, 10, 6, 2];    // Sun..Sat, ghatis after sunrise
+    const NIGHT_GHATI = [10, 6, 2, 26, 22, 18, 14];  // Sun..Sat, ghatis after sunset
+    let maandiLon = norm(lagnaLon + ((DAY_GHATI[wd] || 14) / 30) * 180); // fallback (polar)
     (function () {
       const addDay = (n) => { const dt = new Date(Date.UTC(inp.year, inp.month - 1, inp.day + n)); return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()]; };
       const SR = (n) => { const a = addDay(n); return sunriseMs(a[0], a[1], a[2], inp.lat, inp.lon, tz, h0); };
@@ -1073,17 +1134,17 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px
       let t = null;
       const sr0 = SR(0), ss0 = SS(0);
       if (sr0 === null || ss0 === null) return;
-      if (utcMs < sr0) {                       // night of the previous day
+      if (utcMs < sr0) {                       // night of the previous weekday
         const ssP = SS(-1); if (ssP === null) return;
-        t = ssP + ((sr0 - ssP) / 8) * NIGHT_PART[wd];
+        t = ssP + ((sr0 - ssP) / 30) * NIGHT_GHATI[wd];   // wd is already the previous weekday here
       } else if (utcMs < ss0) {                // daytime
-        t = sr0 + ((ss0 - sr0) / 8) * DAY_PART[wd];
+        t = sr0 + ((ss0 - sr0) / 30) * DAY_GHATI[wd];
       } else {                                 // night after sunset
         const srN = SR(1); if (srN === null) return;
-        t = ss0 + ((srN - ss0) / 8) * NIGHT_PART[wd];
+        t = ss0 + ((srN - ss0) / 30) * NIGHT_GHATI[wd];
       }
       const j = msToJD(t), je = j + deltaT(yearFrac(t)) / 86400;
-      maandiLon = norm(ascendant(j, je, inp.lat, inp.lon) - ay);
+      maandiLon = norm(ascendant(j, je, inp.lat, inp.lon) - ay);   // printed Maandi uses the exact lagna (no LAG_OFF)
     })();
     const maandi = describe(maandiLon);
     maandi.id = 'maandi';
@@ -1125,7 +1186,7 @@ textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px
       const j = msToJD(ms);
       const je = j + deltaT(yearFrac(ms)) / 86400;
       if (sys === 'thirukanitham') return norm(norm(sunTrue(je).lon - 0.00569) - (lahiriAyanamsa(je) - kpAdj));
-      return ssSunSidereal(j);
+      return norm(ssSunSidereal(j) + 8.5 / 60);
     };
     const dayNum = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 86400000);
     const panchDay = dayNum(inp.year, inp.month, inp.day) - (beforeSunrise ? 1 : 0);
