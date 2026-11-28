@@ -443,7 +443,22 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
   .jsheet-ptable th,.jsheet-ptable td{border-bottom:none !important;padding:3.5px 6px !important}
   .jsheet-charts{grid-template-columns:1fr 1fr !important;gap:16px !important}
 }
+
+.gear{background:transparent;border:1px solid var(--line,#ccc);color:inherit;border-radius:12px;width:40px;height:40px;font-size:20px;cursor:pointer;flex:none;margin-left:8px}
+.gear:hover{background:var(--accent-soft,rgba(0,0,0,.06))}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 10px;border-radius:16px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;cursor:pointer;font:inherit}
+.menu-btn:hover{background:var(--accent-soft,rgba(0,0,0,.05))}
+.menu-btn .mi{font-size:28px}
+.menu-btn b{font-size:15px;font-weight:600}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0}
+.vchip{padding:10px 0;border-radius:10px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.vchip.on{background:var(--accent,#b45309);color:#fff;border-color:transparent}
+.vlab{font-size:12px;font-weight:600;margin:0 0 4px;text-align:center}
+textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;box-sizing:border-box;resize:vertical}
+.pt small{display:block;font-weight:400;opacity:.7;margin-top:3px;font-size:12px}
 </style>
+<script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Horoscope");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
 </head>
 <body>
 <header>
@@ -457,6 +472,7 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
     </div>
     <div class="top-nav" id="top_nav"></div>
     <span class="who" id="who" hidden></span>
+    <button class="gear" id="gear" type="button" data-tab="settings" aria-label="Settings" title="Settings">⚙</button>
   </div>
 </header>
 <main id="app"></main>
@@ -677,23 +693,30 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
     const T0 = (2435553.5 - 2451545) / 36525;
     const p = (t) => 5028.796195 * t + 1.1054348 * t * t;
     // Standard Vakkiam ayanamsa offset from Chitrapaksha Lahiri (~ -1.438 deg / ~1°26'17")
-    return 23.245524743 + (p(T) - p(T0)) / 3600 - 1.4380;
+    // Checked against a real Vakkiam printout (19/9/2019): lagna differs from Lahiri by only ~9',
+    // so the old fixed -1.438 deg shift was wrong. Use Lahiri until more Vakkiam samples are available.
+    return 23.245524743 + (p(T) - p(T0)) / 3600;
   }
 
   // Vakkiam equation-of-center / manda-sighra tabular smoothing adjustments (in degrees)
-  function vakkiamAdjust(trop, jde) {
+  // Surya Siddhanta Sun (sidereal). Vakkiam panchangam is built on Surya Siddhanta parameters
+  // (4,320,000 revolutions per mahayuga, Kali epoch JD 588465.5, apogee 77.2833 deg, epicycle 14/13.667 deg).
+  // Checked on one real Vakkiam printout (19/9/2019): within 10', vs 27' for the modern Drik Sun.
+  function ssSunSidereal(jdUT) {
+    const A = jdUT + 75.7684 / 360 - 588465.5; // Kali ahargana, Ujjain local time
+    const msun = norm(360 * ((4320000 * A / 1577917828) % 1));
+    const an = msun - 77.2833;
+    const c = 14 - (14 - (13 + 40 / 60)) * Math.abs(sind(an));
+    const eq = Math.asin((c / 360) * sind(an)) * R2D;
+    return norm(msun - eq);
+  }
+
+  function vakkiamAdjust(trop, jde, jd, ay) {
     const T = (jde - 2451545) / 36525;
+    // The earlier sin() corrections were guesses and made Sun/Moon/Lagna worse against a real
+    // Vakkiam printout, so they are removed. This is the hook for real Vakkiam calibration.
     const out = Object.assign({}, trop);
-    const Msun = norm(357.52911 + 35999.05029 * T);
-    const Mmoon = norm(134.9634 + 477198.8675 * T);
-    // Classical Vakkiam tabular differences relative to Drik/Thirukanitham
-    out.sun = norm(trop.sun - 0.018 * sind(Msun));
-    out.moon = norm(trop.moon - 0.14 * sind(Mmoon));
-    out.mars = norm(trop.mars - 0.35 * sind(trop.mars - trop.sun));
-    out.mercury = norm(trop.mercury - 0.25 * sind(trop.mercury - trop.sun));
-    out.jupiter = norm(trop.jupiter - 0.22 * sind(trop.jupiter - trop.sun));
-    out.venus = norm(trop.venus - 0.20 * sind(trop.venus - trop.sun));
-    out.saturn = norm(trop.saturn - 0.28 * sind(trop.saturn - trop.sun));
+    out.sun = norm(ssSunSidereal(jd) + ay);
     return out;
   }
 
@@ -721,7 +744,7 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
   }
 
   // Sunrise (local) in UT ms for the local civil date of utcMs+tz
-  function sunriseMs(localY, localM, localD, lat, lon, tz) {
+  function sunriseMs(localY, localM, localD, lat, lon, tz, h0) {
     let jd = julianDay(localY, localM, localD, 0) - tz / 24 + 6 / 24; // ~06:00 local
     for (let k = 0; k < 6; k++) {
       const jde = jd + deltaT(yearFrac(jdToMs(jd))) / 86400;
@@ -729,10 +752,29 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
       const eps = obliquity(jde);
       const ra = norm(Math.atan2(sind(sl) * cosd(eps), cosd(sl)) * R2D);
       const dec = Math.asin(sind(eps) * sind(sl)) * R2D;
-      const c = (sind(-0.833) - sind(lat) * sind(dec)) / (cosd(lat) * cosd(dec));
+      const c = (sind(h0 === undefined ? -0.833 : h0) - sind(lat) * sind(dec)) / (cosd(lat) * cosd(dec));
       if (c < -1 || c > 1) return null; // polar day / night
       const H0 = Math.acos(c) * R2D;
       const target = ra - H0 - lon; // GMST needed
+      const diff = sdiff(target, gmst(jd));
+      jd += diff / 360.98564736629;
+    }
+    return jdToMs(jd);
+  }
+
+  // Sunset (local) in UT ms for the given local civil date
+  function sunsetMs(localY, localM, localD, lat, lon, tz, h0) {
+    let jd = julianDay(localY, localM, localD, 0) - tz / 24 + 18 / 24; // ~18:00 local
+    for (let k = 0; k < 6; k++) {
+      const jde = jd + deltaT(yearFrac(jdToMs(jd))) / 86400;
+      const sl = sunTrue(jde).lon;
+      const eps = obliquity(jde);
+      const ra = norm(Math.atan2(sind(sl) * cosd(eps), cosd(sl)) * R2D);
+      const dec = Math.asin(sind(eps) * sind(sl)) * R2D;
+      const c = (sind(h0 === undefined ? -0.833 : h0) - sind(lat) * sind(dec)) / (cosd(lat) * cosd(dec));
+      if (c < -1 || c > 1) return null;
+      const H0 = Math.acos(c) * R2D;
+      const target = ra + H0 - lon;
       const diff = sdiff(target, gmst(jd));
       jd += diff / 360.98564736629;
     }
@@ -849,17 +891,18 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
     return out;
   }
 
-  function vimshottari(moonSid, birthMs) {
+  function vimshottari(moonSid, birthMs, yearDays) {
+    const yms = (yearDays || 365.25) * 86400000;
     const nakLen = 360 / 27;
     const nak = Math.floor(moonSid / nakLen);
     const frac = (moonSid - nak * nakLen) / nakLen;
     const startIdx = nak % 9;
     const first = DASHA_ORDER[startIdx];
-    let t = birthMs - frac * DASHA_YEARS[first] * YEAR_MS;
+    let t = birthMs - frac * DASHA_YEARS[first] * yms;
     const mahadashas = [];
     for (let k = 0; k < 9; k++) {
       const L = DASHA_ORDER[(startIdx + k) % 9];
-      const len = DASHA_YEARS[L] * YEAR_MS;
+      const len = DASHA_YEARS[L] * yms;
       const md = { lord: L, years: DASHA_YEARS[L], start: t, end: t + len };
       md.antardashas = subPeriods(L, md.start, len);
       mahadashas.push(md);
@@ -931,14 +974,18 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
    * ---------------------------------------------------------------- */
   function calcChart(inp) {
     const sys = inp.system || 'vakkiam';
+    // Vakkiam panchangam takes sunrise/sunset at the geometric horizon (no refraction); Drik uses -0.833 deg
+    const h0 = sys === 'thirukanitham' ? -0.833 : 0;
     const tz = inp.tz === undefined ? 5.5 : inp.tz;
     const localMs = Date.UTC(inp.year, inp.month - 1, inp.day, inp.hour || 0, inp.minute || 0, inp.second || 0);
     const utcMs = localMs - tz * 3600000;
     const jd = msToJD(utcMs);
     const jde = jd + deltaT(yearFrac(utcMs)) / 86400;
-    const ay = sys === 'thirukanitham' ? lahiriAyanamsa(jde) : vakkiamAyanamsa(jde);
+    const kpAdj = inp.ayanamsaType === 'kp' ? KP_DIFF : 0;
+    const ay = (sys === 'thirukanitham' ? lahiriAyanamsa(jde) : vakkiamAyanamsa(jde)) - kpAdj;
     const rawTrop = tropical(jde);
-    const trop = sys === 'thirukanitham' ? rawTrop : vakkiamAdjust(rawTrop, jde);
+    const trop = sys === 'thirukanitham' ? rawTrop : vakkiamAdjust(rawTrop, jde, jd, ay);
+    if (inp.node === 'true') { const tn = trueNode(jde); trop.rahu = tn; trop.ketu = norm(tn + 180); }
     const spd = speeds(jde);
 
     const planets = PLANETS.map((p) => {
@@ -962,6 +1009,13 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
     planets.forEach((p) => { rasiCells[p.rasi].push(p.id); navCells[p.navamsa].push(p.id); });
     rasiCells[lagna.rasi].unshift('lagna');
     navCells[lagna.navamsa].unshift('lagna');
+    const vargaCells = {};
+    (inp.vargas || []).forEach((n) => {
+      const cells = Array.from({ length: 12 }, () => []);
+      planets.forEach((p) => { cells[vargaSign(p.lon, n)].push(p.id); });
+      cells[vargaSign(lagnaLon, n)].unshift('lagna');
+      vargaCells[n] = cells;
+    });
 
     // Panchang
     const moon = byId.moon, sun = byId.sun;
@@ -976,7 +1030,7 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
     const karana = KARANA_FIX[kIdx] || KARANA_REP[(kIdx - 1) % 7];
 
     const loc = new Date(localMs);
-    const sr = sunriseMs(inp.year, inp.month, inp.day, inp.lat, inp.lon, tz);
+    const sr = sunriseMs(inp.year, inp.month, inp.day, inp.lat, inp.lon, tz, h0);
     let wd = loc.getUTCDay();
     let beforeSunrise = false;
     if (sr !== null && utcMs < sr) { wd = (wd + 6) % 7; beforeSunrise = true; }
@@ -1007,22 +1061,40 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
     };
 
     // Maandi (Gulika) approximate weekday rising longitude
-    const maandiGhatis = [26, 22, 18, 14, 10, 6, 2]; // Sun..Sat daytime ghatis
-    const mFraction = (maandiGhatis[wd] || 14) / 30;
-    const maandiLon = norm(lagnaLon + mFraction * 180);
+    // Maandi (Gulika) = lagna at the END of Saturn's 1/8 part of the day (or night).
+    // Verified on a real Vakkiam printout (Thursday day birth: 216.6 vs 217.1 deg).
+    const DAY_PART = [7, 6, 5, 4, 3, 2, 1];   // Sun..Sat : Saturn's part number in the day
+    const NIGHT_PART = [3, 2, 1, 7, 6, 5, 4]; // Sun..Sat : Saturn's part number in the night
+    let maandiLon = norm(lagnaLon + ((([26, 22, 18, 14, 10, 6, 2][wd] || 14) / 30) * 180)); // fallback (polar)
+    (function () {
+      const addDay = (n) => { const dt = new Date(Date.UTC(inp.year, inp.month - 1, inp.day + n)); return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()]; };
+      const SR = (n) => { const a = addDay(n); return sunriseMs(a[0], a[1], a[2], inp.lat, inp.lon, tz, h0); };
+      const SS = (n) => { const a = addDay(n); return sunsetMs(a[0], a[1], a[2], inp.lat, inp.lon, tz, h0); };
+      let t = null;
+      const sr0 = SR(0), ss0 = SS(0);
+      if (sr0 === null || ss0 === null) return;
+      if (utcMs < sr0) {                       // night of the previous day
+        const ssP = SS(-1); if (ssP === null) return;
+        t = ssP + ((sr0 - ssP) / 8) * NIGHT_PART[wd];
+      } else if (utcMs < ss0) {                // daytime
+        t = sr0 + ((ss0 - sr0) / 8) * DAY_PART[wd];
+      } else {                                 // night after sunset
+        const srN = SR(1); if (srN === null) return;
+        t = ss0 + ((srN - ss0) / 8) * NIGHT_PART[wd];
+      }
+      const j = msToJD(t), je = j + deltaT(yearFrac(t)) / 86400;
+      maandiLon = norm(ascendant(j, je, inp.lat, inp.lon) - ay);
+    })();
     const maandi = describe(maandiLon);
     maandi.id = 'maandi';
 
-    // Bhava shift (பாவக மாற்றம்): planets within +/- 3.5 deg of rasi cusp shifting bhava
-    const bhavaShifts = [];
+    // Bhava (house) system: Sripathi / Placidus / 30-deg equal.
+    // A planet whose bhava differs from its rasi house is a bhava shift (பாவக மாற்றம்).
+    const bhavaTable = computeBhava(inp.bhava || 'sripathi', lagnaLon, jd, jde, inp.lat, inp.lon, ay);
+    const bhavaShifts = [], bhavaShiftList = [];
     planets.forEach((p) => {
-      if (p.degInRasi >= 26.5) {
-        const nextH = (p.house % 12) + 1;
-        bhavaShifts.push(PL[p.id].ta + '-' + nextH);
-      } else if (p.degInRasi <= 3.5) {
-        const prevH = ((p.house + 10) % 12) + 1;
-        bhavaShifts.push(PL[p.id].ta + '-' + prevH);
-      }
+      p.bhava = bhavaTable.houseOf(p.lon);
+      if (p.bhava !== p.house) { bhavaShifts.push(PL[p.id].ta + '-' + p.bhava); bhavaShiftList.push({ id: p.id, bhava: p.bhava }); }
     });
 
     // Udaya Nazhigai (உதய நாழிகை) from sunrise
@@ -1047,14 +1119,44 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
       'பிலவங்க','கீலக','சௌமிய','சாதாரண','விரோதிகிருது','பரிதாபி','பிரமாதீச','ஆனந்த','ராட்சச','நள',
       'பிங்கள','காளயுக்தி','சித்தார்த்தி','ரௌத்ரி','துன்மதி','துந்துபி','ருத்ரோத்காரி','ரக்தாட்சி','குரோதன','அட்சய'
     ];
+    // Tamil date / month / year from the Sun's sankranti.
+    // Tamil Nadu rule: if the sankranti happens before sunset, that day is day 1 of the month, else the next day.
+    const sunSidAt = (ms) => {
+      const j = msToJD(ms);
+      const je = j + deltaT(yearFrac(ms)) / 86400;
+      if (sys === 'thirukanitham') return norm(norm(sunTrue(je).lon - 0.00569) - (lahiriAyanamsa(je) - kpAdj));
+      return ssSunSidereal(j);
+    };
+    const dayNum = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+    const panchDay = dayNum(inp.year, inp.month, inp.day) - (beforeSunrise ? 1 : 0);
+    const sankrantiOf = (rasi, ref) => { // time the Sun entered `rasi`, searched backwards from ref
+      const f = (ms) => ((sunSidAt(ms) - rasi * 30 + 540) % 360) - 180;
+      let lo = ref - 34 * 86400000, hi = ref;
+      for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; if (f(mid) < 0) lo = mid; else hi = mid; }
+      return hi;
+    };
+    const day1Of = (S) => {
+      const loc = new Date(S + tz * 3600000);
+      const y = loc.getUTCFullYear(), m = loc.getUTCMonth() + 1, d = loc.getUTCDate();
+      const ssT = sunsetMs(y, m, d, inp.lat, inp.lon, tz, h0);
+      return dayNum(y, m, d) + ((ssT !== null && S > ssT) ? 1 : 0);
+    };
+    // Use the rasi the Sun is in one day later, so a birth earlier on the sankranti day itself
+    // (before the exact sankranti moment) still lands in the new month when that day is day 1.
+    const refEnd = utcMs + 86400000;
+    let rM = Math.floor(sunSidAt(refEnd) / 30) % 12;
+    let d1 = day1Of(sankrantiOf(rM, refEnd));
+    if (d1 > panchDay) { // the new month has not started yet for this day -> still previous month
+      rM = (rM + 11) % 12;
+      d1 = day1Of(sankrantiOf(rM, refEnd));
+    }
+    const tamilDay = panchDay - d1 + 1;
     let tamilYearIdx = (inp.year - 1987) % 60;
     if (tamilYearIdx < 0) tamilYearIdx += 60;
-    // Before Chithirai (mid-April), still previous Tamil year
-    if (inp.month < 4 || (inp.month === 4 && inp.day < 14)) {
-      tamilYearIdx = (tamilYearIdx + 59) % 60;
-    }
+    // Jan-Jun in Margazhi..Panguni (before Chithirai 1) still belongs to the previous Tamil year
+    if (inp.month <= 6 && rM >= 8) tamilYearIdx = (tamilYearIdx + 59) % 60;
     const tamilYear = TAMIL_YEARS[tamilYearIdx];
-    const tamilDayApprox = ((inp.day + 16) % 30) + 1;
+    const tamilDayApprox = tamilDay;
 
     // Nakshatra starting letters
     const NAK_LETTERS = [
@@ -1065,7 +1167,7 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
       'சே, சோ, த, தி','து, ச, ஞ, த','தே, தோ, ச, சி'
     ];
 
-    const dasha = vimshottari(moon.lon, utcMs);
+    const dasha = vimshottari(moon.lon, utcMs, inp.dashaDays);
 
     return {
       input: Object.assign({}, inp, { tz, system: sys }),
@@ -1077,9 +1179,11 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
         udayaNazhigai,
         tamilYear,
         tamilDayApprox,
+        tamilMonth: TAMIL_MONTH[rM],
+        sunsetMs: sunsetMs(inp.year, inp.month, inp.day, inp.lat, inp.lon, tz, h0),
         nakLetters: NAK_LETTERS[moon.nak] || 'அ, இ, உ, எ'
       }),
-      bhavaShifts,
+      bhavaShifts, bhavaShiftList, bhavaTable, vargaCells,
       doshas, dasha
     };
   }
@@ -1294,12 +1398,136 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
   addPlaces('', 'USA', 'America/New_York', -5, [['New York', 40.7128, -74.0060]]);
 
 
+  /* ---------------------------------------------------------------- *
+   * Settings-driven options: true node, Krishnamurti ayanamsa,
+   * bhava styles (Sripathi / Placidus / equal) and divisional charts
+   * ---------------------------------------------------------------- */
+  // Krishnamurti ayanamsa is about 5'49" less than Lahiri today (approximation, +/- 1')
+  const KP_DIFF = 0.0969;
+
+  // True (osculating) ascending lunar node: mean node + Meeus periodic terms
+  function trueNode(jde) {
+    const T = (jde - 2451545) / 36525;
+    const D = norm(297.8501921 + 445267.1114034 * T);
+    const M = norm(357.5291092 + 35999.0502909 * T);
+    const Mp = norm(134.9633964 + 477198.8675055 * T);
+    const F = norm(93.2720950 + 483202.0175233 * T);
+    return norm(meanNode(jde)
+      - 1.4979 * sind(2 * (D - F)) - 0.1500 * sind(M) - 0.1226 * sind(2 * D)
+      + 0.1176 * sind(2 * F) - 0.0801 * sind(2 * (Mp - F)));
+  }
+
+  function circMid(a, b) { return norm(a + norm(b - a) / 2); }
+
+  function placidusCusps(armc, eps, lat, asc, mc) {
+    const tanPhi = Math.tan(lat * D2R);
+    const lamFromRA = (ra) => norm(Math.atan2(sind(ra), cosd(ra) * cosd(eps)) * R2D);
+    const iter = (raOf, start) => {
+      let lam = start;
+      for (let k = 0; k < 40; k++) {
+        const dec = Math.asin(sind(eps) * sind(lam)) * R2D;
+        const x = -tanPhi * Math.tan(dec * D2R);
+        if (x < -1 || x > 1) return null;
+        const sda = Math.acos(x) * R2D;
+        const nl = lamFromRA(raOf(sda));
+        if (Math.abs(sdiff(nl, lam)) < 1e-8) return nl;
+        lam = nl;
+      }
+      return lam;
+    };
+    const c11 = iter((s) => armc + s / 3, norm(mc + 30));
+    const c12 = iter((s) => armc + 2 * s / 3, norm(mc + 60));
+    const c2 = iter((s) => armc + s + (180 - s) / 3, norm(asc + 30));
+    const c3 = iter((s) => armc + s + 2 * (180 - s) / 3, norm(asc + 60));
+    if ([c11, c12, c2, c3].some((x) => x === null)) return null;
+    return [asc, c2, c3, norm(mc + 180), norm(c11 + 180), norm(c12 + 180), norm(asc + 180), norm(c2 + 180), norm(c3 + 180), mc, c11, c12];
+  }
+
+  // Bhava table (all longitudes sidereal). start[h] = where bhava h+1 begins.
+  function computeBhava(style, lagnaSid, jdUT, jde, lat, lon, ay) {
+    const eps = obliquity(jde);
+    const armc = norm(gmst(jdUT) + lon);
+    const mcTrop = norm(Math.atan2(sind(armc), cosd(armc) * cosd(eps)) * R2D);
+    const ascTrop = norm(lagnaSid + ay);
+    let used = style, mid = null, start = null;
+    if (style === 'equal') {
+      mid = Array.from({ length: 12 }, (_, i) => norm(lagnaSid + 30 * i));
+      start = mid.map((m) => norm(m - 15));
+    } else if (style === 'placidus' && Math.abs(lat) < 66) {
+      const cu = placidusCusps(armc, eps, lat, ascTrop, mcTrop);
+      if (cu) { start = cu.map((c) => norm(c - ay)); mid = start.map((s, i) => circMid(s, start[(i + 1) % 12])); }
+    }
+    if (!start) { // Sripathi (also the fallback): cusps = bhava madhya, boundaries = midpoints
+      used = style === 'placidus' ? 'sripathi*' : 'sripathi';
+      const c1 = lagnaSid, c10 = norm(mcTrop - ay), c4 = norm(c10 + 180), c7 = norm(c1 + 180);
+      const part = (a, b, k) => norm(a + norm(b - a) * k / 3);
+      mid = [c1, part(c1, c4, 1), part(c1, c4, 2), c4, part(c4, c7, 1), part(c4, c7, 2), c7,
+        part(c7, c10, 1), part(c7, c10, 2), c10, part(c10, c1, 1), part(c10, c1, 2)];
+      start = mid.map((m, i) => circMid(mid[(i + 11) % 12], m));
+    }
+    const houseOf = (lonSid) => {
+      for (let h = 0; h < 12; h++) {
+        const a = start[h], b = start[(h + 1) % 12];
+        if (norm(lonSid - a) < norm(b - a)) return h + 1;
+      }
+      return 1;
+    };
+    return { style: used, mid, start, houseOf, mc: norm(mcTrop - ay) };
+  }
+
+  // Divisional (varga) charts: sign index 0..11 of a sidereal longitude in D-n
+  function vargaSign(lon, n) {
+    lon = norm(lon);
+    const s = Math.floor(lon / 30) % 12, deg = lon - Math.floor(lon / 30) * 30;
+    const odd = s % 2 === 0;         // Aries, Gemini, ... (odd signs)
+    const mod = s % 3;               // 0 movable, 1 fixed, 2 dual
+    const part = (div) => Math.min(div - 1, Math.floor(deg / (30 / div)));
+    switch (n) {
+      case 1: return s;
+      case 2: return odd ? (deg < 15 ? 4 : 3) : (deg < 15 ? 3 : 4);
+      case 3: return (s + 4 * part(3)) % 12;
+      case 4: return (s + 3 * part(4)) % 12;
+      case 5: return odd ? [0, 10, 8, 2, 6][part(5)] : [1, 5, 11, 9, 7][part(5)];
+      case 6: return ((odd ? 0 : 6) + part(6)) % 12;
+      case 7: return ((odd ? s : s + 6) + part(7)) % 12;
+      case 8: return ((mod === 0 ? 0 : mod === 1 ? 8 : 4) + part(8)) % 12;
+      case 9: return Math.floor(lon / (30 / 9)) % 12;
+      case 10: return ((odd ? s : s + 8) + part(10)) % 12;
+      case 11: return (s + part(11)) % 12;
+      case 12: return (s + part(12)) % 12;
+      case 16: return ((mod === 0 ? 0 : mod === 1 ? 4 : 8) + part(16)) % 12;
+      case 20: return ((mod === 0 ? 0 : mod === 1 ? 8 : 4) + part(20)) % 12;
+      case 24: return ((odd ? 4 : 3) + part(24)) % 12;
+      case 27: return ([0, 3, 6, 9][s % 4] + part(27)) % 12;
+      case 30:
+        if (odd) return deg < 5 ? 0 : deg < 10 ? 10 : deg < 18 ? 8 : deg < 25 ? 2 : 6;
+        return deg < 5 ? 1 : deg < 12 ? 5 : deg < 20 ? 11 : deg < 25 ? 9 : 7;
+      case 40: return ((odd ? 0 : 6) + part(40)) % 12;
+      case 45: return ((mod === 0 ? 0 : mod === 1 ? 4 : 8) + part(45)) % 12;
+      case 60: return (s + part(60)) % 12;
+      case 81: return Math.floor(norm(lon * 9) / (30 / 9)) % 12;
+      case 108: return Math.floor(lon * 108 / 30) % 12;
+      case 144: return Math.floor(lon * 144 / 30) % 12;
+      default: return s;
+    }
+  }
+  // [n, Tamil name, English name]
+  const VARGAS = [
+    [2, 'ஹோரை', 'Hora'], [3, 'த்ரேக்காணம்', 'Drekkana'], [4, 'சதுர்த்தாம்சம்', 'Chaturthamsa'], [5, 'பஞ்சாம்சம்', 'Panchamsa'],
+    [6, 'ஷஷ்டாம்சம்', 'Shashtamsa'], [7, 'சப்தாம்சம்', 'Saptamsa'], [8, 'அஷ்டாம்சம்', 'Ashtamsa'], [9, 'நவாம்சம்', 'Navamsa'],
+    [10, 'தசாம்சம்', 'Dasamsa'], [11, 'ஏகாதசாம்சம்', 'Ekadasamsa'], [12, 'துவாதசாம்சம்', 'Dwadasamsa'], [16, 'ஷோடசாம்சம்', 'Shodasamsa'],
+    [20, 'விம்சாம்சம்', 'Vimsamsa'], [24, 'சித்தாம்சம்', 'Siddhamsa'], [27, 'பாம்சம்', 'Bhamsa'], [30, 'திரிம்சாம்சம்', 'Trimsamsa'],
+    [40, 'கவேதாம்சம்', 'Khavedamsa'], [45, 'அக்ஷவேதாம்சம்', 'Akshavedamsa'], [60, 'ஷஷ்டியம்சம்', 'Shashtiamsa'],
+    [81, 'நவ-நவாம்சம்', 'Nava-navamsa'], [108, 'அஷ்டோத்தராம்சம்', 'Ashtottaramsa'], [144, 'துவாதச-துவாதசாம்சம்', 'Dwadasa-dwadasamsa']
+  ];
+
   return {
-    version: '1.0.0',
+    version: '1.1.0',
     // core
     calcChart, transit, porutham, currentPeriod, vimshottari, subPeriods,
     // low level (exposed for tests)
-    julianDay, deltaT, moonLongitude, sunTrue, planetLon, meanNode, tropical, lahiriAyanamsa, gmst, ascendant, sunriseMs, describe,
+    julianDay, deltaT, moonLongitude, sunTrue, planetLon, meanNode, tropical, lahiriAyanamsa, gmst, ascendant, sunriseMs, sunsetMs, describe,
+    trueNode, computeBhava, vargaSign, VARGAS, KP_DIFF,
     // data
     RASI, RASI_TRAIT, RASI_LORD, NAK, PLANETS, PL, DASHA_ORDER, DASHA_YEARS, DASHA_THEME, WEEKDAY, PLACES,
     GANA, GANA_NAME, YONI, YONI_TA, TAMIL_MONTH,
@@ -1327,7 +1555,8 @@ var S = {
   cur: lsGet('jg_cur', null),
   girl: null, boy: null, ai: '',
   draft: { name: '', father: '', mother: '', g: 'M', date: '', time: '', system: 'vakkiam', place: null },
-  found: [], foundQ: '', net: 'idle', timer: null
+  found: [], foundQ: '', net: 'idle', timer: null,
+  set: null, q: {}, back: null
 };
 var cache = {};
 function save() { lsSet('jg_profiles', S.profiles); lsSet('jg_cur', S.cur); }
@@ -1335,8 +1564,9 @@ function getProf(id) { return S.profiles.filter(function (p) { return p.id === i
 function chartOf(p) {
   if (!p) return null;
   var sys = p.system || 'vakkiam';
-  var key = p.id + '|' + sys + '|' + [p.y, p.m, p.d, p.h, p.mi, p.lat, p.lon, p.tz].join(',');
-  if (!cache[key]) cache[key] = A.calcChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.mi, lat: p.lat, lon: p.lon, tz: p.tz, system: sys });
+  var opts = calcOpts();
+  var key = p.id + '|' + sys + '|' + JSON.stringify(opts) + '|' + [p.y, p.m, p.d, p.h, p.mi, p.lat, p.lon, p.tz].join(',');
+  if (!cache[key]) cache[key] = A.calcChart(Object.assign({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.mi, lat: p.lat, lon: p.lon, tz: p.tz, system: sys }, opts));
   return cache[key];
 }
 
@@ -1453,7 +1683,7 @@ function viewInput() {
 
     '<div class="sec">பிறந்த தேதி &amp; நேரம் · Date &amp; Time</div>' +
     '<div class="row">' +
-      '<div class="fld" id="fl_date"><label for="f_date">பிறந்த தேதி <i>Date of Birth</i></label><input id="f_date" type="date" min="1900-01-01" max="' + todayStr() + '" value="' + esc(d.date) + '"><div class="err"></div></div>' +
+      '<div class="fld" id="fl_date"><label for="f_date">பிறந்த தேதி <i>Date of Birth</i></label><input id="f_date" type="date" min="1900-01-01" max="2100-12-31" value="' + esc(d.date) + '"><div class="err"></div></div>' +
       '<div class="fld" id="fl_time"><label for="f_time">பிறந்த நேரம் <i>Birth Time</i></label><input id="f_time" type="time" value="' + esc(d.time) + '"><div class="err"></div></div>' +
     '</div>' +
 
@@ -1578,7 +1808,7 @@ function jsheetBoxHTML(cells, centerTitle) {
       continue;
     }
     var items = cells[ri].map(function (id) {
-      return id === 'lagna' ? '<span class="jl">லக்</span>' : '<span>' + esc(A.PL[id].sh) + '</span>';
+      return id === 'lagna' ? '<span class="jl">லக்</span>' : (id.charAt(0) === '#' ? '<span class="jl">' + esc(id.slice(1)) + '</span>' : '<span>' + esc(A.PL[id].sh) + '</span>');
     }).join('');
     h += '<div class="jcell">' + items + '</div>';
   }
@@ -1600,7 +1830,7 @@ function viewChart() {
 
   // Sunrise / Sunset formatting
   var srStr = pc.sunriseMs ? ftimeMs12(pc.sunriseMs, tz) : '6:15:00 AM';
-  var ssStr = pc.sunriseMs ? ftimeMs12(pc.sunriseMs + 12 * 3600000 + 18 * 60000, tz) : '6:18:00 PM';
+  var ssStr = pc.sunsetMs ? ftimeMs12(pc.sunsetMs, tz) : (pc.sunriseMs ? ftimeMs12(pc.sunriseMs + 12 * 3600000 + 18 * 60000, tz) : '6:18:00 PM');
 
   // Retrograde planets list (கிரக வக்ர நிலை)
   var retroList = c.planets.filter(function (q) {
@@ -1668,9 +1898,9 @@ function viewChart() {
     '<div class="jsheet-header">' +
       '<img src="' + DEITY_LEFT_B64 + '" alt="Vinayagar">' +
       '<div class="jsheet-title">' +
-        '<h1>ஸ்ரீ தர்மசாஸ்தா ஜோதிட இல்லம்</h1>' +
-        '<div class="astro-name">அருள் வாக்கு ஜோதிடர் முரு. தர்மராஜா .DA</div>' +
-        '<div class="addr">117,அணைக்கரைதெரு<br>தென்காசி<br>9443184336 9600563601</div>' +
+        '<h1>' + esc(S.set.astName) + '</h1>' +
+        '<div class="astro-name">' + esc(S.set.addr1) + '</div>' +
+        '<div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div>' +
       '</div>' +
       '<img src="' + DEITY_RIGHT_B64 + '" alt="Murugan">' +
     '</div>' +
@@ -1689,12 +1919,12 @@ function viewChart() {
         '<tr><td class="lbl">பட்சம் &amp; திதி</td><td class="col">:</td><td class="val">' + (pc.paksha === 'shukla' ? 'வளர்பிறை/' : 'தேய்பிறை/') + esc(pc.tithiName[1]) + '</td></tr>' +
         '<tr><td class="lbl">யோகம்/கரணம்</td><td class="col">:</td><td class="val">' + esc(pc.yogaName[1]) + '/' + esc(pc.karana[1]) + '</td></tr>' +
         '<tr><td class="lbl">சூரிய உதயம்</td><td class="col">:</td><td class="val">' + esc(srStr) + '/' + esc(ssStr) + '</td></tr>' +
-        '<tr><td class="lbl">அயனாம்ஸம்</td><td class="col">:</td><td class="val">' + esc(sysLabel) + '</td></tr>' +
+        '<tr><td class="lbl">அயனாம்ஸம்</td><td class="col">:</td><td class="val">' + esc(sysLabel + (S.set.ayan === 'kp' ? ' (KP)' : '')) + '</td></tr>' +
       '</table>' +
       '<table>' +
         '<tr><td class="lbl">பிறந்த தேதி</td><td class="col">:</td><td class="val">' + p.d + '/' + p.m + '/' + p.y + ' ' + esc(pc.vaaraName[1]) + '</td></tr>' +
         '<tr><td class="lbl">பிறந்த நேரம்</td><td class="col">:</td><td class="val">' + esc(ftime12(p.h, p.mi)) + '</td></tr>' +
-        '<tr><td class="lbl">தமிழ் தேதி</td><td class="col">:</td><td class="val">' + esc(pc.tamilYear) + ', ' + esc(pc.tamilMonth) + '-' + pc.tamilDayApprox + '</td></tr>' +
+        (S.set.showTamilDate ? '<tr><td class="lbl">தமிழ் தேதி</td><td class="col">:</td><td class="val">' + esc(pc.tamilYear) + ', ' + esc(pc.tamilMonth) + '-' + pc.tamilDayApprox + '</td></tr>' : '') +
         '<tr><td class="lbl">உதய நாழிகை</td><td class="col">:</td><td class="val">' + esc(pc.udayaNazhigai) + '</td></tr>' +
         '<tr><td class="lbl">பிறந்த நகரம்</td><td class="col">:</td><td class="val">' + esc(placeShort) + '</td></tr>' +
         '<tr><td class="lbl">அட்ச தீர்க்கம்</td><td class="col">:</td><td class="val">' + esc(fmtLatLonSheet(p.lat, p.lon)) + '</td></tr>' +
@@ -1746,7 +1976,7 @@ function viewDasha() {
     });
     h += '</details>';
   });
-  return h + '<div class="note">தசா ஆண்டு = 365.25 நாள் கணக்கு. சில பஞ்சாங்கங்களில் 360 நாள் / சாவன ஆண்டு பயன்படுத்தப்படுவதால் சில நாள் வித்தியாசம் வரலாம்.</div></div>';
+  return h + '<div class="note">தசா ஆண்டு = ' + S.set.dashaDays + ' நாள் கணக்கு. சில பஞ்சாங்கங்களில் 360 நாள் / சாவன ஆண்டு பயன்படுத்தப்படுவதால் சில நாள் வித்தியாசம் வரலாம்.</div></div>';
 }
 
 function viewToday() {
@@ -1800,25 +2030,36 @@ var IC = {
   today: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
   match: '<svg viewBox="0 0 24 24"><path d="M20.8 5.6a5.2 5.2 0 00-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 00-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 000-7.4z"/></svg>'
 };
-var TABS = [['input', 'Birth'], ['chart', 'ஜாதகம்'], ['dasha', 'தசா'], ['today', 'பஞ்சாங்கம்'], ['match', 'பொருத்தம்']];
-var VIEWS = { input: viewInput, chart: viewChart, dasha: viewDasha, today: viewToday, match: viewMatch };
+var MORE_SET = ['more', 'match', 'prasna', 'jamam', 'kp', 'numero', 'settings'];
+IC.more = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+var TABS = [['input', 'Birth'], ['chart', 'ஜாதகம்'], ['dasha', 'தசா'], ['today', 'பஞ்சாங்கம்'], ['more', 'மேலும்']];
+var VIEWS = {
+  input: viewInput,
+  chart: function () { var h = viewChart(), p = getProf(S.cur); return p ? h + extraCharts(chartOf(p)) : h; },
+  dasha: viewDasha,
+  today: function () { return todayCard() + viewToday(); },
+  match: viewMatch, more: viewMore, settings: viewSettings, numero: viewNumero, prasna: viewPrasna, jamam: viewJamam, kp: viewKP
+};
 function render() {
-  var navHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + IC[t[0]] + t[1] + '</button>'; }).join('');
+  var navHTML = TABS.map(function (t) {
+    var on = S.tab === t[0] || (t[0] === 'more' && MORE_SET.indexOf(S.tab) >= 0);
+    return '<button data-tab="' + t[0] + '" class="' + (on ? 'on' : '') + '">' + IC[t[0]] + tr(t[0]) + '</button>';
+  }).join('');
   $('#nav').innerHTML = navHTML;
   if ($('#top_nav')) $('#top_nav').innerHTML = navHTML;
   var cp = getProf(S.cur), who = $('#who');
   who.hidden = !cp; who.textContent = cp ? (cp.name || 'ஜாதகம்') : '';
   var y = window.scrollY;
-  $('#app').innerHTML = VIEWS[S.tab]() + '<div class="credit">ஸ்ரீ தர்மசாஸ்தா ஜோதிட இல்லம் · Made by <b>G.M.Dharmaraja</b></div>';
+  $('#app').innerHTML = VIEWS[S.tab]() + '<div class="credit">' + esc(S.set.astName) + ' · Made by <b>G.M.Dharmaraja</b></div>';
   if (S.tab !== 'input') window.scrollTo(0, y);
 }
-function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+function go(t) { if (t === 'settings' && S.tab !== 'settings') S.back = S.tab; S.tab = t; render(); window.scrollTo(0, 0); }
 
 /* ---------- events ---------- */
 function validateDate(show) {
   var v = $('#f_date').value, msg = '';
   if (!v) msg = 'பிறந்த தேதியை தேர்வு செய்யுங்க';
-  else if (v > todayStr()) msg = 'இன்றைய தேதிக்கு (' + todayStr().split('-').reverse().join('-') + ') மேல் கொடுக்க முடியாது';
+  else if (v > '2100-12-31') msg = '2100-க்கு மேல் தேதி support இல்ல';
   else if (v < '1900-01-01') msg = '1900-க்கு முந்தைய தேதி support இல்ல';
   if (show || v) setErr('fl_date', msg);
   return !msg;
@@ -1828,7 +2069,7 @@ document.addEventListener('click', function (e) {
   if (sysBtn) { S.draft.system = sysBtn.dataset.sys; document.querySelectorAll('#f_sys button').forEach(function (b) { b.classList.toggle('on', b === sysBtn); }); return; }
   var g = e.target.closest('#f_g button');
   if (g) { S.draft.g = g.dataset.g; document.querySelectorAll('#f_g button').forEach(function (b) { b.classList.toggle('on', b === g); }); return; }
-  var sg = e.target.closest('.sg');
+  var sg = e.target.closest('.sg:not([data-pp])');
   if (sg) {
     var i = +sg.dataset.i;
     if (sg.dataset.src === 'list') { var p = A.PLACES[i]; choosePlace({ label: [p.name, p.state || p.country].filter(Boolean).join(', '), lat: p.lat, lon: p.lon, tz: p.tz, zone: p.zone || null }); }
@@ -1903,6 +2144,469 @@ document.addEventListener('change', function (e) {
   else if (id === 'm_boy') { S.boy = e.target.value || null; render(); }
 });
 document.addEventListener('focusin', function (e) { if (e.target.id === 'f_place') renderSugg(); });
+
+/* ====================== Settings, menu & extra features ====================== */
+var DEF_SET = {
+  astName: 'ஸ்ரீ தர்மசாஸ்தா ஜோதிட இல்லம்',
+  addr1: 'அருள் வாக்கு ஜோதிடர் முரு. தர்மராஜா .DA',
+  addr2: '117,அணைக்கரைதெரு\nதென்காசி\n9443184336 9600563601',
+  place: null, lang: 'ta', ayan: 'lahiri', bhava: 'sripathi', dashaDays: 365.2462, node: 'mean',
+  vargas: [9, 10], showTamilDate: true
+};
+function defaultPlace() {
+  var hit = null;
+  A.PLACES.forEach(function (p) { if (!hit && /^tenkasi$/i.test(p.name)) hit = p; });
+  return hit ? { label: [hit.name, hit.state || hit.country].filter(Boolean).join(', '), lat: hit.lat, lon: hit.lon, tz: hit.tz, zone: hit.zone || null } : null;
+}
+function loadSet() {
+  var s = lsGet('jg_settings', {}) || {}, o = {};
+  Object.keys(DEF_SET).forEach(function (k) { o[k] = (s[k] === undefined || s[k] === null) ? DEF_SET[k] : s[k]; });
+  if (!o.place) o.place = defaultPlace();
+  if (!Array.isArray(o.vargas)) o.vargas = DEF_SET.vargas.slice();
+  return o;
+}
+function saveSet() { lsSet('jg_settings', S.set); }
+function calcOpts() {
+  return {
+    ayanamsaType: S.set.ayan === 'kp' ? 'kp' : 'lahiri', bhava: S.set.bhava,
+    dashaDays: +S.set.dashaDays || 365.2462, node: S.set.node,
+    vargas: S.set.vargas.slice().sort(function (a, b) { return a - b; })
+  };
+}
+
+/* ---------- UI language (menu / settings labels) ---------- */
+var I18N = {
+  input: ['பிறப்பு', 'Birth', 'ಜನನ'], chart: ['ஜாதகம்', 'Horoscope', 'ಜಾತಕ'], dasha: ['தசா', 'Dasha', 'ದಶಾ'],
+  today: ['பஞ்சாங்கம்', 'Panchang', 'ಪಂಚಾಂಗ'], match: ['பொருத்தம்', 'Match', 'ಹೊಂದಾಣಿಕೆ'], more: ['மேலும்', 'More', 'ಇನ್ನಷ್ಟು'],
+  settings: ['அமைப்புகள்', 'Settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್'], prasna: ['பிரசன்னம்', 'Prasannam', 'ಪ್ರಶ್ನೆ'],
+  jamam: ['ஜாமக்கோள்', 'Jamakkol', 'ಜಾಮಕ್ಕೋಲ್'], kp: ['கே.பி பிரசன்னம்', 'KP Prasannam', 'ಕೆ.ಪಿ ಪ್ರಶ್ನೆ'],
+  numero: ['நியூமராலஜி', 'Numerology', 'ನ್ಯೂಮರಾಲಜಿ'],
+  astDetails: ['ஜோதிடர் விவரங்கள்', 'Astrologer Details', 'ಜ್ಯೋತಿಷಿ ವಿವರಗಳು'], name: ['பெயர்', 'Name', 'ಹೆಸರು'],
+  addr1: ['முகவரி 1', 'Address 1', 'ವಿಳಾಸ 1'], addr2: ['முகவரி 2', 'Address 2', 'ವಿಳಾಸ 2'],
+  defPlace: ['இயல்பு ஊர்', 'Default Place', 'ಡೀಫಾಲ್ಟ್ ಸ್ಥಳ'], language: ['மொழி', 'Language', 'ಭಾಷೆ'],
+  ayanamsa: ['அயனாம்சம்', 'Ayanamsa', 'ಅಯನಾಂಶ'], bhavaStyle: ['பாவ முறை', 'Bhava Style', 'ಭಾವ ಶೈಲಿ'],
+  dashaDays: ['தசா கணக்கிற்கு ஒரு வருடத்தின் நாட்கள்', 'Days in a Year for Dasha calculation', 'ದಶಾ ಲೆಕ್ಕಕ್ಕೆ ವರ್ಷದ ದಿನಗಳು'],
+  node: ['சந்திர முனை (ராகு/கேது) கணிப்பு', 'Lunar Node Calculation?', 'ಚಂದ್ರ ನೋಡ್ ಲೆಕ್ಕ?'],
+  vargas: ['இயல்பு வர்க்க சக்கரங்கள்', 'Default Divisional Charts', 'ಡೀಫಾಲ್ಟ್ ವರ್ಗ ಚಕ್ರಗಳು'],
+  showTamil: ['தமிழ் தேதி காட்டவா?', 'Show Tamil Date?', 'ತಮಿಳು ದಿನಾಂಕ ತೋರಿಸಬೇಕೆ?'],
+  yes: ['ஆம்', 'Yes', 'ಹೌದು'], no: ['இல்லை', 'No', 'ಇಲ್ಲ'], mean: ['சராசரி · Mean', 'Mean', 'ಮೀನ್'], tru: ['உண்மை · True', 'True', 'ಟ್ರೂ'],
+  done: ['முடிந்தது · Done', 'Done', 'ಮುಗಿಯಿತು'], reset: ['இயல்புக்கு மாற்று', 'Reset to defaults', 'ಡೀಫಾಲ್ಟ್‌ಗೆ ಮರುಹೊಂದಿಸಿ'],
+  menu: ['பிரதான பட்டியல்', 'Main Menu', 'ಮುಖ್ಯ ಮೆನು']
+};
+function tr(k) { var a = I18N[k], i = { ta: 0, en: 1, kn: 2 }[S.set.lang]; return a ? a[i || 0] : k; }
+
+/* ---------- shared helpers ---------- */
+var WEEK_LORD = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
+var HORA_SEQ = ['sun', 'venus', 'mercury', 'moon', 'saturn', 'jupiter', 'mars'];
+var RAHU_PART = [8, 2, 7, 5, 6, 4, 3], YAMA_PART = [5, 4, 3, 2, 1, 7, 6], GULI_PART = [7, 6, 5, 4, 3, 2, 1];
+function ftHM(ms, tz) {
+  var d = new Date(ms + tz * 3600000), h = d.getUTCHours(), m = d.getUTCMinutes(), hh = h % 12; if (hh === 0) hh = 12;
+  return hh + ':' + pad(m) + ' ' + (h >= 12 ? 'PM' : 'AM');
+}
+function qPlace() { return S.q.place || S.set.place; }
+function qTime(pl, dtStr) {
+  var y, m, d, h, mi, tz;
+  if (dtStr && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(dtStr)) {
+    var a = dtStr.slice(0, 10).split('-').map(Number), b = dtStr.slice(11, 16).split(':').map(Number);
+    y = a[0]; m = a[1]; d = a[2]; h = b[0]; mi = b[1];
+    tz = placeTz(pl, dtStr.slice(0, 10), dtStr.slice(11, 16));
+  } else {
+    tz = pl.tz;
+    var t = new Date(Date.now() + tz * 3600000);
+    if (pl.zone) { var z = tzOffsetFor(pl.zone, t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes()); if (z !== null) tz = z; }
+    t = new Date(Date.now() + tz * 3600000);
+    y = t.getUTCFullYear(); m = t.getUTCMonth() + 1; d = t.getUTCDate(); h = t.getUTCHours(); mi = t.getUTCMinutes();
+  }
+  return { y: y, m: m, d: d, h: h, mi: mi, tz: tz };
+}
+function chartAt(pl, tm, sys) {
+  return A.calcChart(Object.assign({ year: tm.y, month: tm.m, day: tm.d, hour: tm.h, minute: tm.mi, lat: pl.lat, lon: pl.lon, tz: tm.tz, system: sys || 'vakkiam' }, calcOpts()));
+}
+function horaLord(c) {
+  var pc = c.panchang, sr = pc.sunriseMs; if (!sr) return null;
+  var base = pc.beforeSunrise ? sr - 86400000 : sr, hi = Math.max(0, Math.floor((c.utcMs - base) / 3600000));
+  return HORA_SEQ[(HORA_SEQ.indexOf(WEEK_LORD[pc.vaara]) + hi) % 7];
+}
+function kalaRows(c) {
+  var pc = c.panchang, tz = c.input.tz; if (!pc.sunriseMs || !pc.sunsetMs) return '';
+  var wd = new Date(Date.UTC(c.input.year, c.input.month - 1, c.input.day)).getUTCDay();
+  var part = (pc.sunsetMs - pc.sunriseMs) / 8;
+  var rng = function (k) { return ftHM(pc.sunriseMs + part * (k - 1), tz) + ' – ' + ftHM(pc.sunriseMs + part * k, tz); };
+  return '<div class="pt"><span>ராகு காலம்</span><b>' + rng(RAHU_PART[wd]) + '</b></div>' +
+    '<div class="pt"><span>எமகண்டம்</span><b>' + rng(YAMA_PART[wd]) + '</b></div>' +
+    '<div class="pt"><span>குளிகை</span><b>' + rng(GULI_PART[wd]) + '</b></div>';
+}
+function planetRowsHTML(c, withMaandi) {
+  var items = [['லக்னம்', c.lagna]].concat(c.planets.map(function (q) { return [plTa(q.id) + (q.retro ? ' (வ)' : ''), q]; }));
+  if (withMaandi) items.push(['மாந்தி', c.maandi]);
+  return '<div class="tbl-scroll"><table><tr><th>கிரகம்</th><th>ராசி</th><th>பாகை</th><th>நட்சத்திரம்</th><th>பாதம்</th></tr>' +
+    items.map(function (it) {
+      var d = it[1];
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + esc(rasiTa(d.rasi)) + '</td><td>' + dms(d.degInRasi) + '</td><td>' + esc(nakTa(d.nak)) + '</td><td>' + d.pada + '</td></tr>';
+    }).join('') + '</table></div>';
+}
+function sysSeg(cur) {
+  return '<div class="seg" id="q_sys"><button type="button" data-qsys="vakkiam" class="' + (cur === 'vakkiam' ? 'on' : '') + '">வாக்கியம்</button>' +
+    '<button type="button" data-qsys="thirukanitham" class="' + (cur === 'thirukanitham' ? 'on' : '') + '">திருக்கணிதம்</button></div>';
+}
+function placeField(id, pl) {
+  return '<div class="fld"><label for="' + id + '">ஊர் <i>Place</i></label><div style="position:relative">' +
+    '<input id="' + id + '" value="' + esc(pl ? pl.label : '') + '" placeholder="ஊர் பெயர் டைப் செய்யவும்" autocomplete="off" autocapitalize="words" spellcheck="false">' +
+    '<div class="sugg" id="' + id + '_sugg" hidden></div></div>' +
+    (pl ? '<div class="hint">' + fmtLL(pl.lat, pl.lon) + ' · ' + fmtTz(pl.tz) + '</div>' : '') + '</div>';
+}
+
+/* ---------- generic place picker (settings / prasannam views) ---------- */
+var PP = {};
+function ppState(id) { return PP[id] || (PP[id] = { found: [], foundQ: '', net: 'idle', timer: null }); }
+function ppGet(id) { return id === 's_place' ? S.set.place : S.q.place; }
+function ppSet(id, pl) { if (id === 's_place') { S.set.place = pl; saveSet(); } else S.q.place = pl; }
+function ppRender(id) {
+  var inp = $('#' + id), box = $('#' + id + '_sugg'); if (!inp || !box) return;
+  var raw = inp.value.trim(), q = raw.toLowerCase(), st = ppState(id), cur = ppGet(id) || (id === 'q_place' ? S.set.place : null);
+  if (!q.length || (cur && cur.label === raw)) { box.hidden = true; return; }
+  var h = '';
+  localMatches(q).forEach(function (i) {
+    var p = A.PLACES[i];
+    h += '<div class="sg" data-pp="' + id + '" data-src="list" data-i="' + i + '"><div><b>' + esc(p.name) + '</b><small>' + fmtLL(p.lat, p.lon) + '</small></div><span class="tag">' + esc(p.state || p.country) + '</span></div>';
+  });
+  if (st.foundQ === q) st.found.forEach(function (r, i) {
+    h += '<div class="sg" data-pp="' + id + '" data-src="net" data-i="' + i + '"><div><b>' + esc(r.name) + '</b><small>' + esc([r.admin2, r.admin1, r.country].filter(Boolean).join(', ')) + '</small></div><span class="tag">' + r.latitude.toFixed(2) + ', ' + r.longitude.toFixed(2) + '</span></div>';
+  });
+  if (q.length >= 3) {
+    if (st.net === 'loading') h += '<div class="sgs">🔎 தேடுகிறது…</div>';
+    else if (st.net === 'err') h += '<div class="sgs bad">Internet இல்ல / search fail - பட்டியலிலிருந்து தேர்வு செய்யுங்க.</div>';
+  } else if (!h) h += '<div class="sgs">குறைந்தது 3 எழுத்து டைப் பண்ணுங்க…</div>';
+  box.innerHTML = h; box.hidden = !h;
+}
+function ppSearch(id, raw) {
+  var st = ppState(id), q = raw.toLowerCase(), fail = 0;
+  st.net = 'loading'; ppRender(id);
+  var safe = function (p) { return p.catch(function () { fail++; return []; }); };
+  Promise.all([safe(geo(raw, 'IN')), safe(geo(raw, ''))]).then(function (res) {
+    var inp = $('#' + id); if (!inp || inp.value.trim().toLowerCase() !== q) return;
+    if (fail === 2) { st.net = 'err'; ppRender(id); return; }
+    var seen = {}, out = [];
+    res[0].forEach(function (r) { seen[r.id] = 1; out.push(r); });
+    res[1].filter(function (r) { return !seen[r.id]; }).slice(0, 4).forEach(function (r) { out.push(r); });
+    st.found = out.slice(0, 10); st.foundQ = q; st.net = 'done'; ppRender(id);
+  });
+}
+
+/* ---------- extra cards under the Jathagam sheet (screen only, not in the PDF) ---------- */
+function extraCharts(c) {
+  var h = '';
+  var vs = (c.vargaCells ? Object.keys(c.vargaCells) : []).map(Number).sort(function (a, b) { return a - b; });
+  if (vs.length) {
+    h += '<div class="card no-print"><h2>வர்க்க சக்கரங்கள் <span class="sub">Divisional Charts</span></h2><div class="jsheet-charts">';
+    vs.forEach(function (n) {
+      var v = A.VARGAS.filter(function (x) { return x[0] === n; })[0];
+      h += '<div><div class="vlab">D' + n + ' · ' + esc(v ? v[1] : '') + '</div>' + jsheetBoxHTML(c.vargaCells[n], 'D' + n) + '</div>';
+    });
+    h += '</div></div>';
+  }
+  var bt = c.bhavaTable;
+  if (bt) {
+    var rows = '';
+    for (var i = 0; i < 12; i++) {
+      var pls = c.planets.filter(function (q) { return q.bhava === i + 1; }).map(function (q) { return plTa(q.id); }).join(', ');
+      var m = bt.mid[i];
+      rows += '<tr><td>' + (i + 1) + '</td><td>' + esc(rasiTa(Math.floor(m / 30))) + ' ' + dms(m % 30) + '</td><td>' + esc(pls || '-') + '</td></tr>';
+    }
+    h += '<div class="card no-print"><h2>பாவக விவரம் <span class="sub">Bhava · ' + esc(bt.style) + '</span></h2><div class="tbl-scroll"><table><tr><th>பாவம்</th><th>மத்திமம்</th><th>கிரகங்கள்</th></tr>' + rows + '</table></div></div>';
+  }
+  return h;
+}
+
+/* ---------- Settings view ---------- */
+function segHTML(key, opts, cur) {
+  return '<div class="seg">' + opts.map(function (o) {
+    return '<button type="button" data-set="' + key + '" data-val="' + o[0] + '" class="' + (String(cur) === String(o[0]) ? 'on' : '') + '">' + o[1] + '</button>';
+  }).join('') + '</div>';
+}
+function viewSettings() {
+  var s = S.set;
+  var h = '<div class="page-hero"><div><h2>⚙ ' + tr('settings') + ' <span class="mut" style="font-weight:500;font-size:13px">Settings</span></h2><p>இங்கே மாற்றியவை உடனே சேமிக்கப்படும்; அடுத்த ஜாதகங்களுக்கு பொருந்தும்.</p></div></div>';
+  h += '<div class="card"><div class="sec">' + tr('astDetails') + '</div>' +
+    '<div class="fld"><label for="set_astName">' + tr('name') + '</label><input id="set_astName" value="' + esc(s.astName) + '" autocomplete="off"></div>' +
+    '<div class="fld"><label for="set_addr1">' + tr('addr1') + '</label><input id="set_addr1" value="' + esc(s.addr1) + '" autocomplete="off"></div>' +
+    '<div class="fld"><label for="set_addr2">' + tr('addr2') + '</label><textarea id="set_addr2" rows="4">' + esc(s.addr2) + '</textarea><div class="hint">ஒவ்வொரு வரியும் ஜாதக தாளின் தலைப்பில் தனி வரியாக வரும்.</div></div>' +
+
+    '<div class="sec">' + tr('defPlace') + '</div>' + placeField('s_place', s.place) +
+
+    '<div class="sec">' + tr('language') + '</div>' +
+    segHTML('lang', [['en', 'English'], ['kn', 'ಕನ್ನಡ'], ['ta', 'தமிழ்']], s.lang) +
+    '<div class="hint">மொழி மெனு / அமைப்புகள் திரைக்கு பொருந்தும்; ஜாதக தாள் பாரம்பரிய தமிழிலேயே இருக்கும்.</div>' +
+
+    '<div class="sec">' + tr('ayanamsa') + '</div>' +
+    segHTML('ayan', [['lahiri', 'Lahiri'], ['kp', 'Krishnamurthi']], s.ayan) +
+    '<div class="hint">Krishnamurthi அயனாம்சம் ≈ Lahiri − 5′49″ (தோராயம், ±1′).</div>' +
+
+    '<div class="sec">' + tr('bhavaStyle') + '</div>' +
+    segHTML('bhava', [['sripathi', 'Sripathi'], ['placidus', 'Placidus'], ['equal', '30 deg equal']], s.bhava) +
+
+    '<div class="sec">' + tr('dashaDays') + '</div>' +
+    segHTML('dashaDays', [['365.2462', '365.2462 Days/year'], ['360', '360 Days/year']], String(s.dashaDays)) +
+
+    '<div class="sec">' + tr('node') + '</div>' +
+    segHTML('node', [['mean', tr('mean')], ['true', tr('tru')]], s.node) +
+
+    '<div class="sec">' + tr('vargas') + '</div><div class="vgrid">' +
+    A.VARGAS.map(function (v) {
+      return '<button type="button" class="vchip' + (s.vargas.indexOf(v[0]) >= 0 ? ' on' : '') + '" data-set="vargas" data-val="' + v[0] + '" title="' + esc(v[2]) + '">V' + v[0] + '</button>';
+    }).join('') + '</div>' +
+    '<div class="hint">தேர்வு செய்தவை ஜாதகம் tab-ல் தாளுக்கு கீழே காட்டப்படும் (PDF தாளில் மாற்றம் இல்லை).</div>' +
+
+    '<div class="sec">' + tr('showTamil') + '</div>' +
+    segHTML('showTamilDate', [['1', tr('yes')], ['0', tr('no')]], s.showTamilDate ? '1' : '0') +
+
+    '<button class="btn" data-tab="' + (S.back && S.back !== 'settings' ? S.back : 'input') + '">' + tr('done') + '</button>' +
+    '<button class="btn s" style="margin-top:12px;width:100%" data-act="reset">' + tr('reset') + '</button>' +
+  '</div>';
+  return h;
+}
+
+/* ---------- More (menu) ---------- */
+function viewMore() {
+  var items = [['chart', '📜'], ['match', '💞'], ['prasna', '🔮'], ['jamam', '🕰'], ['kp', '🔢'], ['today', '📅'], ['numero', '✨'], ['settings', '⚙']];
+  return '<div class="page-hero"><div><h2>' + tr('menu') + '</h2><p>மற்ற கருவிகள் & அமைப்புகள்.</p></div></div>' +
+    '<div class="menu-grid">' + items.map(function (it) {
+      return '<button type="button" class="menu-btn" data-tab="' + it[0] + '"><span class="mi">' + it[1] + '</span><b>' + tr(it[0]) + '</b></button>';
+    }).join('') + '</div>';
+}
+
+/* ---------- Numerology ---------- */
+var CHALDEAN = { A: 1, I: 1, J: 1, Q: 1, Y: 1, B: 2, K: 2, R: 2, C: 3, G: 3, L: 3, S: 3, D: 4, M: 4, T: 4, E: 5, H: 5, N: 5, X: 5, U: 6, V: 6, W: 6, O: 7, Z: 7, F: 8, P: 8 };
+var NUM_INFO = {
+  1: ['sun', 'மாணிக்கம் (Ruby)', 'தலைமை, தன்னம்பிக்கை, சுயமரியாதை'],
+  2: ['moon', 'முத்து (Pearl)', 'உணர்வு, கற்பனை, அமைதி'],
+  3: ['jupiter', 'புஷ்பராகம் (Yellow Sapphire)', 'அறிவு, வழிகாட்டும் குணம், நம்பிக்கை'],
+  4: ['rahu', 'கோமேதகம் (Hessonite)', 'வித்தியாசமான சிந்தனை, கடின உழைப்பு'],
+  5: ['mercury', 'மரகதம் (Emerald)', 'பேச்சுத்திறன், வியாபார அறிவு, வேகம்'],
+  6: ['venus', 'வைரம் (Diamond)', 'கலை, அன்பு, சுகபோகம்'],
+  7: ['ketu', 'வைடூரியம் (Cat\'s Eye)', 'ஆன்மிகம், ஆழ்ந்த சிந்தனை'],
+  8: ['saturn', 'நீலம் (Blue Sapphire)', 'நிதானம், உழைப்பு, பொறுப்பு'],
+  9: ['mars', 'பவளம் (Red Coral)', 'தைரியம், ஆற்றல், துணிவு']
+};
+function reduce9(n) { while (n > 9) n = String(n).split('').reduce(function (a, b) { return a + (+b); }, 0); return n; }
+function digitSum(s) { return String(s).replace(/\D/g, '').split('').reduce(function (a, b) { return a + (+b); }, 0); }
+function numCard(title, compound, num) {
+  var i = NUM_INFO[num];
+  return '<div class="pt"><div>' + title + '<small>' + (compound && compound !== num ? 'கூட்டு எண் ' + compound + ' → ' : '') + 'அதிபதி: ' + plTa(i[0]) + ' · ' + esc(i[2]) + '<br>ரத்தினம்: ' + esc(i[1]) + '</small></div><b class="score" style="font-size:30px">' + num + '</b></div>';
+}
+function viewNumero() {
+  var cp = getProf(S.cur);
+  var nm = S.q.nname != null ? S.q.nname : (cp && /[A-Za-z]/.test(cp.name || '') ? cp.name : '');
+  var dt = S.q.ndate != null ? S.q.ndate : (cp ? cp.y + '-' + pad(cp.m) + '-' + pad(cp.d) : '');
+  var h = '<div class="page-hero"><div><h2>✨ ' + tr('numero') + '</h2><p>பிறந்த தேதி & பெயரிலிருந்து எண் கணிதம் (Chaldean முறை).</p></div></div>';
+  h += '<div class="card"><div class="fld"><label for="n_name">பெயர் <i>Name (English letters)</i></label><input id="n_name" value="' + esc(nm) + '" placeholder="e.g. Iniyan" autocomplete="off"></div>' +
+    '<div class="fld"><label for="n_date">பிறந்த தேதி <i>Date of Birth</i></label><input id="n_date" type="date" min="1900-01-01" max="2100-12-31" value="' + esc(dt) + '"></div>' +
+    '<button class="btn" data-act="calc">கணிக்க · Calculate →</button></div>';
+  var out = '';
+  if (dt && /^\d{4}-\d\d-\d\d$/.test(dt)) {
+    var a = dt.split('-').map(Number), birth = reduce9(a[2]), dest = reduce9(digitSum(dt));
+    out += numCard('பிறவி எண் <i class="mut" style="font-style:normal">Birth number (தேதி ' + a[2] + ')</i>', a[2] > 9 ? a[2] : null, birth) +
+      numCard('விதி எண் <i class="mut" style="font-style:normal">Destiny number (' + dt.split('-').reverse().join('-') + ')</i>', digitSum(dt), dest);
+  }
+  var letters = (nm || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (letters) {
+    var tot = letters.split('').reduce(function (s, ch) { return s + (CHALDEAN[ch] || 0); }, 0), nn = reduce9(tot);
+    out += numCard('பெயர் எண் <i class="mut" style="font-style:normal">Name number (' + esc(letters) + ')</i>', tot, nn);
+  } else if (nm) out += '<div class="note">பெயரை ஆங்கில எழுத்துகளில் கொடுங்க (Chaldean முறை ஆங்கில எழுத்துகளுக்கு).</div>';
+  if (out) out = '<div class="card">' + out + '<div class="note">Chaldean எண் மதிப்புகள்: 1-A I J Q Y · 2-B K R · 3-C G L S · 4-D M T · 5-E H N X · 6-U V W · 7-O Z · 8-F P. எண்-கிரக தொடர்பு, ரத்தினம் பாரம்பரிய கருத்து; இது பலன் உறுதி அல்ல.</div></div>';
+  return h + out;
+}
+
+/* ---------- Prasannam (question-time chart) ---------- */
+function qHead(titleKey, sub, extraFields) {
+  var pl = qPlace(), sys = S.q.sys || 'vakkiam';
+  return '<div class="page-hero"><div><h2>' + tr(titleKey) + '</h2><p>' + sub + '</p></div></div>' +
+    '<div class="card"><div class="row">' + placeField('q_place', pl) +
+      '<div class="fld"><label for="q_dt">நேரம் <i>Time (காலியாக = இப்போது)</i></label><input id="q_dt" type="datetime-local" min="1900-01-01T00:00" max="2100-12-31T23:59" value="' + esc(S.q.dt || '') + '"></div></div>' +
+    (extraFields || '') +
+    '<div class="fld"><label>பஞ்சாங்க முறை <i>System</i></label>' + sysSeg(sys) + '</div>' +
+    '<button class="btn" data-act="calc">கணிக்க · Calculate →</button></div>';
+}
+function qSummary(c, tm) {
+  var pc = c.panchang, hl = horaLord(c);
+  return '<div class="card"><h2>பிரசன்ன விவரம் <span class="sub">' + pad(tm.d) + '-' + pad(tm.m) + '-' + tm.y + ' · ' + ftime12(tm.h, tm.mi) + '</span></h2>' +
+    '<div class="pt"><span>வாரம்</span><b>' + pc.vaaraName[1] + '</b></div>' +
+    (hl ? '<div class="pt"><span>கால ஹோரை</span><b>' + plTa(hl) + '</b></div>' : '') +
+    '<div class="pt"><span>பிரசன்ன லக்னம்</span><b>' + rasiTa(c.lagna.rasi) + ' ' + dms(c.lagna.degInRasi) + '</b></div>' +
+    '<div class="pt"><span>சந்திரன் ராசி / நட்சத்திரம்</span><b>' + rasiTa(c.byId.moon.rasi) + ' / ' + nakTa(c.byId.moon.nak) + ' ' + c.byId.moon.pada + '</b></div>' +
+    '<div class="pt"><span>திதி</span><b>' + (pc.paksha === 'shukla' ? 'வளர்பிறை ' : 'தேய்பிறை ') + pc.tithiName[1] + '</b></div>' +
+    '<div class="pt"><span>யோகம் / கரணம்</span><b>' + pc.yogaName[1] + ' / ' + pc.karana[1] + '</b></div>' +
+    '<div class="pt"><span>குளிகை (மாந்தி)</span><b>' + rasiTa(c.maandi.rasi) + ' ' + dms(c.maandi.degInRasi) + '</b></div>' +
+    '</div>';
+}
+function viewPrasna() {
+  var pl = qPlace(), sys = S.q.sys || 'vakkiam';
+  var h = qHead('prasna', 'கேள்வி கேட்கும் நேரத்துக்கான லக்னம் & கிரக நிலை (Prasanna Kundali).');
+  if (!pl) return h + '<div class="card empty">ஊரை தேர்வு செய்யுங்க.</div>';
+  var tm = qTime(pl, S.q.dt), c = chartAt(pl, tm, sys);
+  h += qSummary(c, tm);
+  h += '<div class="card"><h2>கிரக நிலை <span class="sub">Planets</span></h2>' + planetRowsHTML(c, true) +
+    '<div class="jsheet-charts" style="margin-top:14px">' + jsheetBoxHTML(c.rasiCells, 'பிரசன்னம்') + jsheetBoxHTML(c.navCells, 'நவாம்சம்') + '</div>' +
+    '<div class="note">இது கேள்வி கேட்ட நேரத்துக்கான கிரக நிலை மட்டுமே; பலன் விளக்கம் ஜோதிடரின் அனுபவ முடிவு.</div></div>';
+  return h;
+}
+
+/* ---------- Jamakkol (basic: Udayam / Aarudam / Kulikan + day parts) ---------- */
+function viewJamam() {
+  var pl = qPlace(), sys = S.q.sys || 'vakkiam';
+  var an = parseInt(S.q.anum, 10);
+  var extra = '<div class="fld"><label for="q_anum">ஆரூட எண் <i>Aarudam number (1-12)</i></label><input id="q_anum" type="number" min="1" max="12" inputmode="numeric" value="' + esc(S.q.anum || '') + '" placeholder="1 - 12"></div>';
+  var h = qHead('jamam', 'உதயம் · ஆரூடம் · குளிகன் மற்றும் ஜாம பாகங்கள்.', extra);
+  if (!pl) return h + '<div class="card empty">ஊரை தேர்வு செய்யுங்க.</div>';
+  var tm = qTime(pl, S.q.dt), c = chartAt(pl, tm, sys), pc = c.panchang;
+  var cells = c.rasiCells.map(function (arr) { return arr.filter(function (x) { return x !== 'lagna'; }); });
+  cells[c.lagna.rasi].unshift('#உதயம்');
+  var aar = (an >= 1 && an <= 12) ? an - 1 : null;
+  if (aar !== null) cells[aar].unshift('#ஆரூடம்');
+  cells[c.maandi.rasi].unshift('#குளிகன்');
+  h += '<div class="card"><h2>ஜாமக்கோள் சக்கரம் <span class="sub">' + pad(tm.d) + '-' + pad(tm.m) + '-' + tm.y + ' · ' + ftime12(tm.h, tm.mi) + '</span></h2>' +
+    '<div class="pt"><span>உதயம் (லக்னம்)</span><b>' + rasiTa(c.lagna.rasi) + '</b></div>' +
+    '<div class="pt"><span>ஆரூடம்</span><b>' + (aar !== null ? rasiTa(aar) + ' (எண் ' + an + ')' : 'எண் கொடுக்கவும்') + '</b></div>' +
+    '<div class="pt"><span>குளிகன்</span><b>' + rasiTa(c.maandi.rasi) + '</b></div>' +
+    '<div class="jsheet-charts" style="margin-top:14px">' + jsheetBoxHTML(cells, 'ஜாமக்கோள்') + '</div></div>';
+  if (pc.sunriseMs && pc.sunsetMs) {
+    var civilWd = new Date(Date.UTC(tm.y, tm.m - 1, tm.d)).getUTCDay(), part = (pc.sunsetMs - pc.sunriseMs) / 8, rows = '';
+    for (var k = 1; k <= 8; k++) {
+      var a = pc.sunriseMs + part * (k - 1), b = a + part, cur = c.utcMs >= a && c.utcMs < b;
+      rows += '<tr' + (cur ? ' style="background:var(--accent-soft)"' : '') + '><td>' + k + (cur ? ' ●' : '') + '</td><td>' + (k <= 7 ? plTa(WEEK_LORD[(civilWd + k - 1) % 7]) : '—') + '</td><td>' + ftHM(a, tm.tz) + ' – ' + ftHM(b, tm.tz) + '</td>' +
+        '<td>' + [k === RAHU_PART[civilWd] ? 'ராகு' : '', k === YAMA_PART[civilWd] ? 'எமகண்டம்' : '', k === GULI_PART[civilWd] ? 'குளிகை' : ''].filter(Boolean).join(', ') + '</td></tr>';
+    }
+    h += '<div class="card"><h2>பகல் ஜாம பாகங்கள் <span class="sub">Day parts</span></h2><div class="tbl-scroll"><table><tr><th>பாகம்</th><th>அதிபதி</th><th>நேரம்</th><th>காலம்</th></tr>' + rows + '</table></div>' +
+      '<div class="note">சூரிய உதயம் முதல் அஸ்தமனம் வரை 8 சம பாகங்கள். இது அடிப்படை ஜாமக்கோள் (உதயம்/ஆரூடம்/குளிகன் + கால பாகங்கள்); விரிவான ஜாமக்கோள் பிரசன்ன விதிகள் சேர்க்கப்படவில்லை.</div></div>';
+  }
+  return h;
+}
+
+/* ---------- KP Prasannam (1-249 horary) ---------- */
+var KPT = (function () {
+  var NL = 360 / 27, out = [];
+  for (var n = 0; n < 27; n++) {
+    var start = n * NL;
+    for (var k = 0; k < 9; k++) {
+      var lord = A.DASHA_ORDER[(n % 9 + k) % 9], end = start + A.DASHA_YEARS[lord] / 120 * NL, cur = start;
+      for (var s = 30; s < 360; s += 30) if (s > start + 1e-9 && s < end - 1e-9) { out.push({ from: cur, to: s, nak: n, sub: lord }); cur = s; }
+      out.push({ from: cur, to: end, nak: n, sub: lord });
+      start = end;
+    }
+  }
+  return out;
+})();
+function kpInfo(lon) {
+  lon = A.norm(lon);
+  var s = KPT[KPT.length - 1];
+  for (var i = 0; i < KPT.length; i++) if (lon >= KPT[i].from && lon < KPT[i].to) { s = KPT[i]; break; }
+  var sign = Math.floor(lon / 30) % 12;
+  return { sign: sign, signLord: A.RASI_LORD[sign], star: A.DASHA_ORDER[s.nak % 9], sub: s.sub, nak: s.nak };
+}
+function jdForAsc(targetTrop, jd0, jde, lat, lon) {
+  var f = function (j) { return A.ascendant(j, jde, lat, lon); };
+  var a0 = f(jd0), want = A.norm(targetTrop - a0), lo = 0, hi = 1.0027379;
+  for (var k = 0; k < 60; k++) { var mid = (lo + hi) / 2; if (A.norm(f(jd0 + mid) - a0) < want) lo = mid; else hi = mid; }
+  return jd0 + (lo + hi) / 2;
+}
+function viewKP() {
+  var pl = qPlace(), sys = S.q.sys || 'vakkiam';
+  var num = parseInt(S.q.num, 10);
+  var extra = '<div class="fld"><label for="q_num">கே.பி எண் <i>KP number (1 - 249)</i></label><input id="q_num" type="number" min="1" max="249" inputmode="numeric" value="' + esc(S.q.num || '') + '" placeholder="1 - 249"></div>';
+  var h = qHead('kp', 'KP ஹோரரி: 1-249 எண்ணிலிருந்து லக்னம், நட்சத்திர/உப அதிபதிகள்.', extra);
+  if (!pl) return h + '<div class="card empty">ஊரை தேர்வு செய்யுங்க.</div>';
+  if (!(num >= 1 && num <= 249)) return h + '<div class="card empty">1 முதல் 249 வரை ஒரு எண் கொடுத்து கணிக்கவும்.</div>';
+  var tm = qTime(pl, S.q.dt), c = chartAt(pl, tm, sys);
+  var seg = KPT[num - 1], asc = seg.from + 1e-6;               // horary lagna = start of the sub
+  var jdAdj = jdForAsc(A.norm(asc + c.ayanamsa), c.jd, c.jde, pl.lat, pl.lon);
+  var bh = A.computeBhava('placidus', asc, jdAdj, c.jde, pl.lat, pl.lon, c.ayanamsa);
+  var cusp = bh.start;
+  var L = kpInfo(asc);
+  var cells = Array.from({ length: 12 }, function () { return []; });
+  c.planets.forEach(function (q) { cells[q.rasi].push(q.id); });
+  cells[L.sign].unshift('lagna');
+  var th = function (x) { return '<td>' + plTa(x) + '</td>'; };
+  var cuspRows = cusp.map(function (cl, i) {
+    var k = kpInfo(cl);
+    return '<tr><td>' + (i + 1) + '</td><td>' + rasiTa(k.sign) + ' ' + dms(cl % 30) + '</td>' + th(k.signLord) + th(k.star) + th(k.sub) + '</tr>';
+  }).join('');
+  var plRows = c.planets.map(function (q) {
+    var k = kpInfo(q.lon);
+    return '<tr><td>' + plTa(q.id) + (q.retro ? ' (வ)' : '') + '</td><td>' + rasiTa(k.sign) + ' ' + dms(q.degInRasi) + '</td>' + th(k.signLord) + th(k.star) + th(k.sub) + '<td>' + bh.houseOf(q.lon) + '</td></tr>';
+  }).join('');
+  h += '<div class="card"><h2>கே.பி எண் ' + num + ' <span class="sub">' + pad(tm.d) + '-' + pad(tm.m) + '-' + tm.y + ' · ' + ftime12(tm.h, tm.mi) + '</span></h2>' +
+    '<div class="pt"><span>பிரசன்ன லக்னம்</span><b>' + rasiTa(L.sign) + ' ' + dms(asc % 30) + '</b></div>' +
+    '<div class="pt"><span>ராசி / நட்சத்திரம் / உப அதிபதி</span><b>' + plTa(L.signLord) + ' / ' + plTa(L.star) + ' / ' + plTa(L.sub) + '</b></div>' +
+    '<div class="pt"><span>அயனாம்சம்</span><b>' + (S.set.ayan === 'kp' ? 'Krishnamurthi' : 'Lahiri') + ' · ' + (S.set.node === 'true' ? 'True' : 'Mean') + ' node</b></div>' +
+    '<div class="jsheet-charts" style="margin-top:14px">' + jsheetBoxHTML(cells, 'கே.பி') + '</div></div>';
+  h += '<div class="card"><h2>பாவ முனைகள் <span class="sub">Cusps' + (bh.style !== 'placidus' ? ' · ' + esc(bh.style) : ' · Placidus') + '</span></h2><div class="tbl-scroll"><table><tr><th>பாவம்</th><th>ராசி</th><th>ராசி அதி.</th><th>நட்.அதி.</th><th>உப அதி.</th></tr>' + cuspRows + '</table></div></div>';
+  h += '<div class="card"><h2>கிரகங்கள் <span class="sub">Planets</span></h2><div class="tbl-scroll"><table><tr><th>கிரகம்</th><th>ராசி</th><th>ராசி அதி.</th><th>நட்.அதி.</th><th>உப அதி.</th><th>பாவம்</th></tr>' + plRows + '</table></div>' +
+    '<div class="note">லக்னம் = கே.பி எண்ணின் உப-பகுதியின் தொடக்க பாகை. கிரக நிலை கேள்வி நேரத்துக்கு; பாவ முனைகள் அந்த லக்னத்துக்கேற்ப Placidus முறையில். பலன் விளக்கம் ஜோதிடரின் பொறுப்பு.</div></div>';
+  return h;
+}
+
+/* ---------- Today's panchangam card ---------- */
+function todayCard() {
+  var pl = S.set.place; if (!pl) return '';
+  var tm = qTime(pl, ''), c = chartAt(pl, tm, S.q.sys || 'vakkiam'), pc = c.panchang, tz = tm.tz;
+  return '<div class="card"><h2>இன்றைய பஞ்சாங்கம் <span class="sub">' + esc(pl.label) + ' · ' + pad(tm.d) + '-' + pad(tm.m) + '-' + tm.y + '</span></h2>' +
+    '<div class="pt"><span>வாரம்</span><b>' + pc.vaaraName[1] + '</b></div>' +
+    '<div class="pt"><span>தமிழ் தேதி</span><b>' + esc(pc.tamilYear) + ', ' + esc(pc.tamilMonth) + '-' + pc.tamilDayApprox + '</b></div>' +
+    '<div class="pt"><span>திதி</span><b>' + (pc.paksha === 'shukla' ? 'வளர்பிறை ' : 'தேய்பிறை ') + pc.tithiName[1] + '</b></div>' +
+    '<div class="pt"><span>நட்சத்திரம்</span><b>' + nakTa(pc.nakshatra) + ' - ' + pc.pada + '</b></div>' +
+    '<div class="pt"><span>யோகம் / கரணம்</span><b>' + pc.yogaName[1] + ' / ' + pc.karana[1] + '</b></div>' +
+    (pc.sunriseMs ? '<div class="pt"><span>சூரிய உதயம் / அஸ்தமனம்</span><b>' + ftHM(pc.sunriseMs, tz) + ' / ' + (pc.sunsetMs ? ftHM(pc.sunsetMs, tz) : '-') + '</b></div>' : '') +
+    kalaRows(c) + '</div>';
+}
+
+
+S.set = loadSet();
+if (S.set.place && !S.draft.place) S.draft.place = S.set.place;
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-set]');
+  if (b) {
+    var k = b.dataset.set, v = b.dataset.val;
+    if (k === 'vargas') { var n = +v, i = S.set.vargas.indexOf(n); if (i >= 0) S.set.vargas.splice(i, 1); else S.set.vargas.push(n); }
+    else if (k === 'dashaDays') S.set.dashaDays = parseFloat(v);
+    else if (k === 'showTamilDate') S.set.showTamilDate = (v === '1');
+    else S.set[k] = v;
+    saveSet(); render(); return;
+  }
+  var pp = e.target.closest('.sg[data-pp]');
+  if (pp) {
+    var id = pp.dataset.pp, st = ppState(id), j = +pp.dataset.i, pl;
+    if (pp.dataset.src === 'list') { var p0 = A.PLACES[j]; pl = { label: [p0.name, p0.state || p0.country].filter(Boolean).join(', '), lat: p0.lat, lon: p0.lon, tz: p0.tz, zone: p0.zone || null }; }
+    else { var r = st.found[j]; pl = { label: [r.name, r.admin1, r.country_code && r.country_code !== 'IN' ? r.country : ''].filter(Boolean).join(', '), lat: r.latitude, lon: r.longitude, tz: 5.5, zone: r.timezone || null }; }
+    ppSet(id, pl); render(); return;
+  }
+  var qs = e.target.closest('[data-qsys]');
+  if (qs) { S.q.sys = qs.dataset.qsys; render(); return; }
+  var act = e.target.closest('[data-act]');
+  if (act) {
+    if (act.dataset.act === 'reset') { var keep = S.set.place; S.set = Object.assign({}, DEF_SET, { vargas: [9, 10], place: keep || defaultPlace() }); if (defaultPlace()) S.set.place = defaultPlace(); saveSet(); render(); return; }
+    if (act.dataset.act === 'calc') {
+      var g = function (id) { var el = $('#' + id); return el ? el.value : null; };
+      if (g('q_dt') !== null) S.q.dt = g('q_dt');
+      if (g('q_anum') !== null) S.q.anum = g('q_anum');
+      if (g('q_num') !== null) S.q.num = g('q_num');
+      if (g('n_name') !== null) S.q.nname = g('n_name');
+      if (g('n_date') !== null) S.q.ndate = g('n_date');
+      render(); return;
+    }
+  }
+});
+document.addEventListener('input', function (e) {
+  var id = e.target.id;
+  if (id === 'set_astName' || id === 'set_addr1' || id === 'set_addr2') { S.set[id.slice(4)] = e.target.value; saveSet(); return; }
+  if (id === 's_place' || id === 'q_place') {
+    var raw = e.target.value.trim(), cur = ppGet(id);
+    if (cur && cur.label !== raw && id === 'q_place') S.q.place = null;
+    ppRender(id);
+    var st = ppState(id); clearTimeout(st.timer);
+    if (raw.length >= 3) { var q = raw.toLowerCase(); if (st.foundQ !== q) st.timer = setTimeout(function () { ppSearch(id, raw); }, 450); } else st.net = 'idle';
+  }
+});
+document.addEventListener('focusin', function (e) { if (e.target.id === 's_place' || e.target.id === 'q_place') ppRender(e.target.id); });
 
 if (!getProf(S.cur) && S.profiles.length) S.cur = S.profiles[0].id;
 render();
