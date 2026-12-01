@@ -3420,7 +3420,7 @@ function viewMuhurtham() {
 }
 
 /* ---------- 21. Thanishta panchami (Panchaka) ---------- */
-function viewThanishta() {
+function _viewThanishta0() {
   var pl = qPlace(), T = LORE.thanishta || {}, h = heroH('🌟 தனிஷ்டா பஞ்சமி', 'பஞ்சக காலம் - சந்திரன் கும்பம், மீன ராசியில் இருக்கும் நேரம்.') + monthCard();
   if (!pl) return h + needPlace();
   var mo = S.q.month || todayIST().slice(0, 7), r = monthRange(pl, mo);
@@ -3430,6 +3430,29 @@ function viewThanishta() {
   h += '<div class="card"><h2>பஞ்சக காலம் <span class="sub">' + mo + '</span></h2>' + (merged.length ? merged.map(function (s) { var wd = new Date(s.a + r.tz * 3600000).getUTCDay(); return '<div class="pt"><div>' + VAARAM_TA[wd] + ' தொடக்கம்<small>' + esc(typ(wd)) + '</small></div><b>' + fdt(s.a, r.tz) + ' → ' + fdt(s.b, r.tz) + '</b></div>'; }).join('') : '<div class="note">இந்த மாதத்தில் பஞ்சகம் இல்லை.</div>') + '</div>';
   if (T.rule) h += '<div class="card"><h2>விளக்கம்</h2><div class="note">' + esc(T.rule) + '</div>' + (T.types || []).map(function (x) { return '<div class="li"><b>' + esc(x.day) + ' - ' + esc(x.name) + '</b><span>' + esc(x.d) + '</span></div>'; }).join('') +
     ((T.avoid || []).length ? '<h2 style="margin-top:14px">தவிர்க்க</h2>' + T.avoid.map(function (a) { return '<div class="li"><span>• ' + esc(a) + '</span></div>'; }).join('') : '') + (T.parihara ? '<div class="note">பரிகாரம்: ' + esc(T.parihara) + '</div>' : '') + '</div>';
+  return h;
+}
+
+var ADAIPPU = [
+  [6, 'அவிட்டம், சதயம், பூரட்டாதி, உத்திரட்டாதி, ரேவதி', [22, 23, 24, 25, 26]],
+  [4, 'ரோகிணி', [3]],
+  [3, 'கார்த்திகை, உத்திரம்', [2, 11]],
+  [2, 'மிருகசீரிஷம், புனர்பூசம், சித்திரை, விசாகம், உத்திராடம்', [4, 6, 13, 15, 20]]
+];
+function adaippuMonths(n) { for (var i = 0; i < ADAIPPU.length; i++) if (ADAIPPU[i][2].indexOf(n) >= 0) return ADAIPPU[i][0]; return 0; }
+function addMonthsStr(ds, k) {
+  var a = ds.split('-').map(Number), t = a[1] - 1 + k, y = a[0] + Math.floor(t / 12), m = ((t % 12) + 12) % 12, dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return pad(Math.min(a[2], dim)) + '-' + pad(m + 1) + '-' + y;
+}
+function viewThanishta() {
+  var h = _viewThanishta0();
+  var all = []; ADAIPPU.forEach(function (g) { g[2].forEach(function (n) { all.push(n); }); }); all.sort(function (a, b) { return a - b; });
+  var sel = S.q.adn !== undefined && S.q.adn !== '' ? parseInt(S.q.adn, 10) : null, dt = S.q.adt || todayIST(), mo = sel === null ? 0 : adaippuMonths(sel);
+  h += '<div class="card"><h2>13 நட்சத்திர அடைப்பு காலம்</h2>' + ADAIPPU.map(function (g) { return '<div class="li"><b>' + g[0] + ' மாதம் அடைப்பு</b><span>' + esc(g[1]) + '</span></div>'; }).join('') +
+    '<div class="note">இந்த பட்டியல் நீங்கள் கொடுத்த மரபு விதிப்படி சேர்க்கப்பட்டது.</div></div>';
+  h += '<div class="card"><h2>அடைப்பு முடியும் தேதி</h2><div class="chips">' + all.map(function (n) { return '<button type="button" class="chip' + (sel === n ? ' on' : '') + '" data-qset="adn" data-val="' + n + '">' + esc(nakTa(n)) + '</button>'; }).join('') + '</div>' +
+    '<div class="fld" style="margin-top:10px"><label for="q_adt">தொடக்க தேதி <i>Date</i></label><input id="q_adt" data-q="adt" type="date" min="1900-01-01" max="2100-12-31" value="' + dt + '"></div>' +
+    (mo ? '<div class="pt"><div>' + esc(nakTa(sel)) + '<small>' + mo + ' மாதம் அடைப்பு</small></div><b>' + addMonthsStr(dt, mo) + ' வரை</b></div>' : '<div class="note">நட்சத்திரத்தை தொடுங்கள்.</div>') + '</div>';
   return h;
 }
 
