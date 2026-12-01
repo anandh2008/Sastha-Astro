@@ -2901,6 +2901,16 @@ function viewKari() {
 }
 
 /* ---------- 18. Vastu nal ---------- */
+var VASTU_T = {
+  '2024-04-23': ['கா.மணி 08.00-09.30', 'கா.மணி 08.54-09.30'],
+  '2024-06-03': ['கா.மணி 09.12-10.42', 'கா.மணி 10.06-10.42'],
+  '2024-07-27': ['கா.மணி 06.48-08.18', 'கா.மணி 07.42-08.18'],
+  '2024-08-22': ['பி.மணி 02.24-03.54', 'பி.மணி 03.18-03.54'],
+  '2024-10-28': ['கா.மணி 06.48-08.18', 'கா.மணி 07.42-08.18'],
+  '2024-11-23': ['கா.மணி 10.00-11.30', 'கா.மணி 10.54-11.30'],
+  '2025-01-25': ['கா.மணி 09.12-10.42', 'கா.மணி 10.06-10.42'],
+  '2025-03-06': ['கா.மணி 09.12-10.42', 'கா.மணி 10.06-10.42']
+};
 function viewVastu() {
   var pl = qPlace(), yr = parseInt(S.q.vyear, 10) || new Date().getFullYear(), V = LORE.vastu || {};
   var h = heroH('🏡 வாஸ்து நாட்கள்', 'வாஸ்து புருஷன் விழிக்கும் நாட்கள்.') +
@@ -2911,8 +2921,8 @@ function viewVastu() {
     var c = chartAt(pl, qTime(pl, ds + 'T12:00'), S.q.sys || 'vakkiam'), pc = c.panchang, v = V[pc.tamilMonth];
     if (v && pc.tamilDayApprox === v.day) rows.push({ ds: ds, tm: pc.tamilMonth, v: v, wd: new Date(ds + 'T00:00:00Z').getUTCDay() });
   }
-  h += '<div class="card"><h2>' + yr + ' வாஸ்து நாட்கள்</h2>' + (rows.length ? '<div class="tbl-scroll"><table><tr><th>தேதி</th><th>கிழமை</th><th>தமிழ் தேதி</th></tr>' + rows.map(function (r) { return '<tr><td>' + r.ds.split('-').reverse().join('-') + '</td><td>' + VAARAM_TA[r.wd] + '</td><td>' + esc(r.tm) + ' ' + r.v.day + '</td></tr>'; }).join('') + '</table></div>' : '<div class="note">தகவல் இல்லை.</div>') +
-    (V.சித்திரை ? '<div class="note">' + esc(V.சித்திரை.time) + '. ' + esc(V.சித்திரை.d) + '</div>' : '') + (LORE.vastu_note ? '<div class="note">' + esc(LORE.vastu_note) + '</div>' : '') + '</div>';
+  h += '<div class="card"><h2>' + yr + ' வாஸ்து நாட்கள்</h2>' + (rows.length ? '<div class="tbl-scroll"><table><tr><th>தேதி</th><th>கிழமை</th><th>தமிழ் தேதி</th><th>எழும் நேரம்</th><th>நல்ல நேரம்</th></tr>' + rows.map(function (r) { var vt = VASTU_T[r.ds]; return '<tr><td>' + r.ds.split('-').reverse().join('-') + '</td><td>' + VAARAM_TA[r.wd] + '</td><td>' + esc(r.tm) + ' ' + r.v.day + '</td><td>' + (vt ? vt[0] : '—') + '</td><td>' + (vt ? '<b>' + vt[1] + '</b>' : '—') + '</td></tr>'; }).join('') + '</table></div>' : '<div class="note">தகவல் இல்லை.</div>') +
+    (rows.some(function (r) { return VASTU_T[r.ds]; }) ? '<div class="note">நல்ல நேரம் = வாஸ்து புருஷன் எழும் நேரத்தின் கடைசி 36 நிமிடம் (நீங்கள் கொடுத்த புத்தக அட்டவணைப்படி). நேரம் இல்லாத தேதிகளுக்கு (—) அந்த ஆண்டு பஞ்சாங்கத்தில் பார்க்கவும்.</div>' : '') + (V.சித்திரை ? '<div class="note">' + esc(V.சித்திரை.time) + '. ' + esc(V.சித்திரை.d) + '</div>' : '') + (LORE.vastu_note ? '<div class="note">' + esc(LORE.vastu_note) + '</div>' : '') + '</div>';
   return h;
 }
 
