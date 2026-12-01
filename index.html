@@ -3205,8 +3205,126 @@ function buildPalan(cp, sex) {
   var sset = [md.lord].concat(per.ad ? [per.ad.lord] : []);
   add('பரிகாரம்', 'நடப்பு தசா புத்திக்கான பரிகார ஸ்தலம்', 'பரிகாரம் பரிகார ஸ்தலம் கோவில் temple remedy தசா parihara', 'நடப்பு தசை ' + pn(md.lord) + (per.ad ? ', புத்தி ' + pn(per.ad.lord) : '') + ':\n' + bl(sset.filter(function (x, i, a) { return a.indexOf(x) === i; }).map(temple)) + '\nகுறிப்பு: பரிகாரம் மன நிம்மதிக்கும் நம்பிக்கைக்கும் உரியது; முயற்சியோடு சேர்த்து செய்வது சிறப்பு.');
   add('பரிகாரம்', 'கோசாரத்துக்கான பரிகார ஸ்தலம்', 'கோசார பரிகாரம் ஸ்தலம் சனிப்பெயர்ச்சி குருப்பெயர்ச்சி ஏழரை temple gochara remedy', 'தற்போதைய கோசாரத்தில் கவனம் தேவைப்படும் கிரகங்கள்:\n' + (badG.length ? bl(badG.map(function (id) { return temple(id); })) : '• முக்கிய கிரகங்கள் சுப இடத்தில் உள்ளன; தனி பரிகாரம் அவசியமில்லை.') + (tr_.saturn && /sadesati|ashtama|kantaka/.test(tr_.saturn.key) ? '\nசனி நிலை: ' + tr_.saturn.ta + ' - சனிக்கிழமை வழிபாடு, உதவி செய்தல் நன்மை தரும்.' : ''));
+  extraPalan(F, c, per, tz0, now, add);
   return items;
 }
+var AVT = {
+  sun: { sun: [1, 2, 4, 7, 8, 9, 10, 11], moon: [3, 6, 10, 11], mars: [1, 2, 4, 7, 8, 9, 10, 11], mercury: [3, 5, 6, 9, 10, 11, 12], jupiter: [5, 6, 9, 11], venus: [6, 7, 12], saturn: [1, 2, 4, 7, 8, 9, 10, 11], lagna: [3, 4, 6, 10, 11, 12] },
+  moon: { sun: [3, 6, 7, 8, 10, 11], moon: [1, 3, 6, 7, 10, 11], mars: [2, 3, 5, 6, 9, 10, 11], mercury: [1, 3, 4, 5, 7, 8, 10, 11], jupiter: [1, 4, 7, 8, 10, 11, 12], venus: [3, 4, 5, 7, 9, 10, 11], saturn: [3, 5, 6, 11], lagna: [3, 6, 10, 11] },
+  mars: { sun: [3, 5, 6, 10, 11], moon: [3, 6, 11], mars: [1, 2, 4, 7, 8, 10, 11], mercury: [3, 5, 6, 11], jupiter: [6, 10, 11, 12], venus: [6, 8, 11, 12], saturn: [1, 4, 7, 8, 9, 10, 11], lagna: [1, 3, 6, 10, 11] },
+  mercury: { sun: [5, 6, 9, 11, 12], moon: [2, 4, 6, 8, 10, 11], mars: [1, 2, 4, 7, 8, 9, 10, 11], mercury: [1, 3, 5, 6, 9, 10, 11, 12], jupiter: [6, 8, 11, 12], venus: [1, 2, 3, 4, 5, 8, 9, 11], saturn: [1, 2, 4, 7, 8, 9, 10, 11], lagna: [1, 2, 4, 6, 8, 10, 11] },
+  jupiter: { sun: [1, 2, 3, 4, 7, 8, 9, 10, 11], moon: [2, 5, 7, 9, 11], mars: [1, 2, 4, 7, 8, 10, 11], mercury: [1, 2, 4, 5, 6, 9, 10, 11], jupiter: [1, 2, 3, 4, 7, 8, 10, 11], venus: [2, 5, 6, 9, 10, 11], saturn: [3, 5, 6, 12], lagna: [1, 2, 4, 5, 6, 7, 9, 10, 11] },
+  venus: { sun: [8, 11, 12], moon: [1, 2, 3, 4, 5, 8, 9, 11, 12], mars: [3, 5, 6, 9, 11, 12], mercury: [3, 5, 6, 9, 11], jupiter: [5, 8, 9, 10, 11], venus: [1, 2, 3, 4, 5, 8, 9, 10, 11], saturn: [3, 4, 5, 8, 9, 10, 11], lagna: [1, 2, 3, 4, 5, 8, 9, 11] },
+  saturn: { sun: [1, 2, 4, 7, 8, 10, 11], moon: [3, 6, 11], mars: [3, 5, 6, 10, 11, 12], mercury: [6, 8, 9, 10, 11, 12], jupiter: [5, 6, 11, 12], venus: [6, 11, 12], saturn: [3, 5, 6, 11], lagna: [1, 3, 4, 6, 10, 11] }
+};
+var AV7 = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
+var HORAP = { sun: 'தலைமை குணம், தன்மானம், அதிகாரம்/பதவி மீது நாட்டம்; தந்தை வழி ஆதரவு.', moon: 'உணர்ச்சி, கற்பனை, பாசம், மக்களுடன் எளிதில் பழகும் தன்மை; தாய் வழி ஆதரவு.', mars: 'துணிவு, வேகம், போட்டி மனப்பான்மை; முயற்சியில் சுறுசுறுப்பு.', mercury: 'அறிவு, பேச்சுத் திறன், கணக்கு/வணிகத் திறன், கற்றுக்கொள்ளும் ஆர்வம்.', jupiter: 'நற்குணம், ஞானம், பிறருக்கு வழிகாட்டும் தன்மை; பெரியோர் ஆசி.', venus: 'கலை ரசனை, இனிமையான பேச்சு, வசதியான வாழ்க்கை விருப்பம்.', saturn: 'பொறுமை, கடின உழைப்பு; தாமதமாக வந்தாலும் நிலையான வெற்றி.' };
+var ASTA = { moon: 12, mars: 17, mercury: 14, jupiter: 11, venus: 10, saturn: 15 };
+function avCalc(F) {
+  var c = F.c, bav = {}, sav = new Array(12).fill(0), pos = { lagna: F.L };
+  AV7.forEach(function (id) { pos[id] = F.P[id].rasi; });
+  AV7.forEach(function (id) {
+    var b = new Array(12).fill(0);
+    Object.keys(AVT[id]).forEach(function (src) { AVT[id][src].forEach(function (h) { b[(pos[src] + h - 1) % 12]++; }); });
+    bav[id] = b; b.forEach(function (v, i) { sav[i] += v; });
+  });
+  return { bav: bav, sav: sav };
+}
+function isAsta(F, id) {
+  if (!ASTA[id]) return false;
+  var d = Math.abs(F.P[id].lon - F.P.sun.lon); d = d > 180 ? 360 - d : d;
+  var lim = ASTA[id]; if (F.P[id].retro) { if (id === 'mercury') lim = 12; if (id === 'venus') lim = 8; }
+  return d < lim;
+}
+function savGrid(F, av) {
+  var h = '<div class="jbox" style="grid-template-rows:repeat(4,66px)">';
+  for (var r = 0; r < 4; r++) for (var q = 0; q < 4; q++) {
+    var ri = GRID[r][q];
+    if (ri < 0) { if (r === 1 && q === 1) h += '<div class="jmid">சர்வ அஷ்டவர்க்கம்<br>மொத்தம் ' + av.sav.reduce(function (a, b) { return a + b; }, 0) + '</div>'; continue; }
+    var its = F.c.rasiCells[ri].map(function (id) {
+      if (id === 'lagna') return '<span class="jl">லக்</span>';
+      var t = A.PL[id].sh; if (F.P[id].retro && id !== 'rahu' && id !== 'ketu') t = '(' + t + ')'; if (isAsta(F, id)) t += '*';
+      return '<span>' + esc(t) + '</span>';
+    }).join('');
+    h += '<div class="jcell" style="position:relative">' + its + '<b style="position:absolute;right:4px;bottom:2px;color:#0b6b3a;font-size:14px">' + av.sav[ri] + '</b></div>';
+  }
+  return h + '</div>';
+}
+function avTable(F, av) {
+  var hd = '<tr><th></th>'; for (var i = 0; i < 12; i++) hd += '<th>' + (i + 1) + '</th>'; hd += '<th>Σ</th></tr>';
+  var rows = AV7.map(function (id) {
+    var t = '<tr><td><b>' + esc(A.PL[id].sh) + '</b></td>';
+    for (var i = 0; i < 12; i++) t += '<td>' + av.bav[id][(F.L + i) % 12] + '</td>';
+    return t + '<td><b>' + av.bav[id].reduce(function (a, b) { return a + b; }, 0) + '</b></td></tr>';
+  }).join('');
+  var st = '<tr><td><b>சர்வ</b></td>'; for (var j = 0; j < 12; j++) st += '<td><b>' + av.sav[(F.L + j) % 12] + '</b></td>'; st += '<td><b>' + av.sav.reduce(function (a, b) { return a + b; }, 0) + '</b></td></tr>';
+  return '<div class="tbl-scroll"><table style="font-size:11px;text-align:center">' + hd + rows + st + '</table></div>';
+}
+function extraPalan(F, c, per, tz0, now, add) {
+  var P = F.P, pc = c.panchang, a = [];
+  /* hora */
+  var wd = new Date(Date.UTC(c.input.year, c.input.month - 1, c.input.day)).getUTCDay(), t = c.utcMs, sr = pc.sunriseMs, ss = pc.sunsetMs, k, night = false;
+  if (t < sr) { wd = (wd + 6) % 7; var pss = ss - 864e5; k = 12 + Math.floor((t - pss) / ((sr - pss) / 12)); night = true; }
+  else if (t < ss) k = Math.floor((t - sr) / ((ss - sr) / 12));
+  else { k = 12 + Math.floor((t - ss) / ((sr + 864e5 - ss) / 12)); night = true; }
+  k = Math.max(0, Math.min(23, k));
+  var hl = HORA_SEQ[(HORA_SEQ.indexOf(WEEK_LORD[wd]) + k) % 7];
+  add('பிறப்பு விவரம்', 'ஓரை - பிறந்த நேர ஓரையும் அதன் பலனும்', 'ஓரை horai hora பிறந்த நேரம் ஓரை பலன்',
+    'பலன்: நீங்கள் பிறந்த நேரம் ' + (night ? 'இரவு' : 'பகல்') + ' ' + ((k % 12) + 1) + 'ம் ஓரை; ஓரை அதிபதி ' + pn(hl) + ' (' + VAARAM_TA[wd] + ' கிழமை).\n' + bl([
+      'குணம்: ' + HORAP[hl],
+      'இந்த கிரகம் உங்கள் ஜாதகத்தில் ' + hs(F, hl) + ' - ' + grade(strength(F, hl)) + '.',
+      'ஓரை அதிபதி வலுவாக இருந்தால் மேற்கண்ட குணங்கள் வெளிப்படையாக இருக்கும்; பலவீனமாக இருந்தால் முயற்சியால் வளர்த்துக்கொள்ள வேண்டும்.']) + '\nகுறிப்பு: ஓரை கணக்கு சூரிய உதயம் முதல் (பகல் 12, இரவு 12 சம பாகங்கள்).');
+  /* indu lagna */
+  var KALA = { sun: 30, moon: 16, mars: 6, mercury: 8, jupiter: 10, venus: 12, saturn: 1 };
+  var l9a = F.lord(9), l9b = A.RASI_LORD[(c.moonRasi + 8) % 12], sum = KALA[l9a] + KALA[l9b], rem = sum % 12 || 12, ir = (c.moonRasi + rem - 1) % 12, ih = ((ir - F.L + 12) % 12) + 1;
+  var ip = c.planets.filter(function (p) { return p.rasi === ir; }).map(function (p) { return p.id; }), iasp = c.planets.filter(function (p) { if (p.rasi === ir || p.id === 'rahu' || p.id === 'ketu') return false; var d = ((ir - p.rasi + 12) % 12) + 1; return d === 7 || (p.id === 'mars' && (d === 4 || d === 8)) || (p.id === 'jupiter' && (d === 5 || d === 9)) || (p.id === 'saturn' && (d === 3 || d === 10)); }).map(function (p) { return p.id; });
+  var il = A.RASI_LORD[ir], isc = (GOODH.indexOf(ih) >= 0 ? 1 : (ih === 3 ? 0 : -1)) + strength(F, il) * 0.5 + ip.filter(function (x) { return BEN.indexOf(x) >= 0; }).length * 0.5 - ip.filter(function (x) { return MAL.indexOf(x) >= 0; }).length * 0.3 + iasp.filter(function (x) { return BEN.indexOf(x) >= 0; }).length * 0.3;
+  add('செல்வம்', 'இந்து லக்னம் - அதன் பலன்', 'இந்து லக்னம் indu lagna செல்வம் தன நிலை wealth',
+    'பலன்: இந்து லக்னம் ' + A.RASI[ir][1] + ' (ஜென்ம லக்னத்திலிருந்து ' + ih + 'ம் வீடு). செல்வ வளம் - ' + (isc >= 1.5 ? 'சிறப்பாக' : (isc >= 0.3 ? 'நல்ல நிலையில்' : 'முயற்சியால் படிப்படியாக')) + ' அமையும்.\nகணக்கு:\n' + bl(['லக்னத்திலிருந்து 9ம் அதிபதி ' + pn(l9a) + ' (' + KALA[l9a] + '), சந்திரனிலிருந்து 9ம் அதிபதி ' + pn(l9b) + ' (' + KALA[l9b] + ') → கூட்டுத்தொகை ' + sum + ', 12ஆல் வகுக்க மீதி ' + rem + '; சந்திர ராசியிலிருந்து எண்ண ' + A.RASI[ir][1] + '.']) + '\nகாரணம்:\n' + bl(['இந்து லக்ன அதிபதி ' + hs(F, il) + ' - ' + grade(strength(F, il)), ip.length ? 'அங்குள்ள கிரகங்கள்: ' + listPn(ip) : 'அந்த ராசியில் கிரகம் இல்லை', iasp.length ? 'பார்வை: ' + listPn(iasp) : 'தனி பார்வை இல்லை', ih + 'ம் வீடு ' + (GOODH.indexOf(ih) >= 0 ? 'சுப வீடு' : (ih === 3 ? 'நடுத்தர வீடு' : 'மறைவு (6, 8, 12) வீடு'))]) + '\nகுறிப்பு: இந்து லக்னம் செல்வ நிலையை பார்க்கும் துணை முறை; சுப கிரகம் தொடர்பு இருந்தால் வளம் கூடும்.');
+  /* mudakku */
+  var sn = P.sun.nak, mn = ((10 - sn) % 27 + 27) % 27, ms = Math.floor(mn * 360 / 27 / 30), me = Math.floor((mn + 1) * 360 / 27 / 30 - 1e-6), mh = [ms].concat(me !== ms ? [me] : []).map(function (r) { return ((r - F.L + 12) % 12) + 1; });
+  var inM = c.planets.filter(function (p) { return p.nak === mn; }).map(function (p) { return p.id; });
+  add('பிறப்பு விவரம்', 'முடக்கு நட்சத்திரம் - அதன் பலன்', 'முடக்கு நட்சத்திரம் mudakku முடக்கு புள்ளி தடை',
+    'பலன்: உங்கள் முடக்கு நட்சத்திரம் ' + nakTa(mn) + ' (அதிபதி ' + pn(A.DASHA_ORDER[mn % 9]) + ').\nகணக்கு: சூரியன் நிற்கும் நட்சத்திரம் ' + nakTa(sn) + ' - மூலம்/பூராடம் அச்சை வைத்து எதிர்புறம் எண்ணி ' + nakTa(mn) + ' வருகிறது.\n' + bl([
+      'இந்த நட்சத்திரம் உங்கள் ஜாதகத்தில் ' + mh.join(', ') + 'ம் வீட்டில் வருகிறது (' + mh.map(function (x) { return HTH[x]; }).join(' / ') + ').',
+      inM.length ? 'இந்த நட்சத்திரத்தில் நிற்கும் கிரகம்: ' + listPn(inM) + ' - இவை தங்கள் காரகத்துவத்தை முழுமையாக தர தாமதம் / தடை ஏற்படலாம் என்பது இந்த முறையின் கருத்து.' : 'இந்த நட்சத்திரத்தில் எந்த கிரகமும் நிற்கவில்லை; எனவே தனிப்பட்ட பாதிப்பு குறைவு.']) + '\nகுறிப்பு: முடக்கு முறை தமிழ் பஞ்சாங்க மரபு; பள்ளிகளுக்கு ஏற்ப விதிகள் மாறுபடும். தடை உணரும்போது விநாயகர் வழிபாடு, முதியோருக்கு உதவுதல் பரிகாரமாக சொல்லப்படுகிறது.');
+  /* kubera */
+  var av = avCalc(F), tot = av.sav.reduce(function (x, y) { return x + y; }, 0);
+  var wh = [2, 5, 9, 10, 11].map(function (h) { return [h, av.sav[(F.L + h - 1) % 12]]; }).sort(function (x, y) { return y[1] - x[1]; });
+  add('செல்வம்', 'குபேர புள்ளி நட்சத்திரம் - அதன் பலன்', 'குபேர புள்ளி kubera pulli குபேர நட்சத்திரம் செல்வம்',
+    'குறிப்பு: "குபேர புள்ளி நட்சத்திரம்" கணக்கிடும் உறுதியான விதியை நம்பகமான ஆதாரத்தில் என்னால் கண்டறிய முடியவில்லை; யூகித்து தவறான பலன் தருவதை தவிர்க்கிறேன்.\nஅதற்கு பதிலாக ஜாதகத்தின் செல்வ வீடுகள் அஷ்டவர்க்க புள்ளிகளுடன்:\n' + bl(wh.map(function (x) { return x[0] + 'ம் வீடு (' + A.RASI[(F.L + x[0] - 1) % 12][1] + '): ' + x[1] + ' புள்ளி' + (x[1] >= 28 ? ' - வலுவானது' : (x[1] < 25 ? ' - பலவீனம்' : '')); })) + '\nஉங்களிடம் குபேர புள்ளி கணக்கு விதி இருந்தால் அனுப்புங்கள்; அதை அப்படியே சேர்த்து விடுகிறேன்.');
+  /* yogi */
+  var yp = (P.sun.lon + P.moon.lon + 93 + 20 / 60) % 360, yn = Math.floor(yp / (360 / 27)), yl = A.DASHA_ORDER[yn % 9], ap = (yp + 186 + 40 / 60) % 360, an = Math.floor(ap / (360 / 27)), al = A.DASHA_ORDER[an % 9], sy = A.RASI_LORD[Math.floor(yp / 30)];
+  var yper = listPeriods(F, now, tz0, function (m, d) { return d.lord === yl || m.lord === yl; }, 12, 3), aper = listPeriods(F, now, tz0, function (m, d) { return d.lord === al; }, 12, 3);
+  add('பிறப்பு விவரம்', 'யோகி - அவயோகி (யோகி கிரகம், அவயோகி கிரகம்)', 'யோகி அவயோகி yogi avayogi சகாயோகி துணை யோகி',
+    'பலன்: யோகி கிரகம் ' + pn(yl) + '; அவயோகி கிரகம் ' + pn(al) + '; சகாயோகி ' + pn(sy) + '.\nகணக்கு: சூரியன் + சந்திரன் + 93°20′ = யோகி புள்ளி (' + A.RASI[Math.floor(yp / 30)][1] + ' ராசி, ' + nakTa(yn) + ' நட்சத்திரம்). அதன் அதிபதி யோகி. அதிலிருந்து 186°40′ கூட்ட ' + nakTa(an) + ' (அவயோகி).\n' + bl([
+      'யோகி ' + pn(yl) + ': ' + hs(F, yl) + ' - ' + grade(strength(F, yl)) + '. இந்த கிரகம் செல்வ வளர்ச்சிக்கு துணை நிற்கும்; அதன் தசை/புத்தி, கிழமை, வழிபாடு நன்மை தரும்.',
+      'அவயோகி ' + pn(al) + ': ' + hs(F, al) + ' - ' + grade(strength(F, al)) + '. இந்த கிரகம் தொடர்பான விஷயங்களில் தடை/தாமதம் வரலாம்; அதன் காலங்களில் கூடுதல் கவனம் நல்லது.',
+      'சகாயோகி ' + pn(sy) + ' (யோகி புள்ளி ராசி அதிபதி) - யோகி கிரகத்திற்கு உதவுபவர்.']) + '\nயோகி காலங்கள்:\n' + (yper.length ? bl(yper) : '• அடுத்த 12 ஆண்டுகளில் இல்லை') + '\nஅவயோகி புத்தி காலங்கள்:\n' + (aper.length ? bl(aper) : '• அடுத்த 12 ஆண்டுகளில் இல்லை') + '\nபரிகாரம்: யோகி - ' + temple(yl) + '. அவயோகி - ' + temple(al) + '.\nகுறிப்பு: இது துணை முறை; முழு பலனை லக்னம், தசா, கிரக பலத்துடன் சேர்த்து பார்க்க வேண்டும்.');
+  /* ashtakavarga */
+  var hl2 = [], good = [1, 2, 4, 5, 7, 9, 10, 11];
+  for (var h = 1; h <= 12; h++) {
+    var v = av.sav[(F.L + h - 1) % 12], tx;
+    if ([6, 8, 12].indexOf(h) >= 0) tx = v <= 25 ? 'குறைவான புள்ளி - நல்லது (தடைகள் குறைவு)' : (v >= 30 ? 'அதிக புள்ளி - இந்த வீடு தொடர்பான சவால் கூடுதல்' : 'நடுத்தரம்');
+    else tx = v >= 30 ? 'மிக வலுவானது' : (v >= 28 ? 'வலுவானது' : (v >= 25 ? 'நடுத்தரம்' : 'பலவீனம் - கூடுதல் முயற்சி தேவை'));
+    hl2.push(h + 'ம் வீடு (' + HTH[h] + '): ' + v + ' - ' + tx);
+  }
+  var s11 = av.sav[(F.L + 10) % 12], s12 = av.sav[(F.L + 11) % 12], s10 = av.sav[(F.L + 9) % 12], s1 = av.sav[F.L];
+  var best = [1, 2, 4, 5, 7, 9, 10, 11].map(function (h) { return [h, av.sav[(F.L + h - 1) % 12]]; }).sort(function (x, y) { return y[1] - x[1]; });
+  var pl7 = AV7.map(function (id) {
+    var p = P[id], b = av.bav[id][p.rasi], fl = [];
+    if (p.retro) fl.push('வக்ரம்: பலன் தாமதம்/உள்முகமாக'); if (isAsta(F, id)) fl.push('அஸ்தங்கம்: பலம் குறைவு');
+    return pn(id) + ' ' + A.RASI[p.rasi][1] + ' (' + p.house + 'ம் வீடு): ' + b + '/8 புள்ளி - ' + (b >= 5 ? 'வலுவானது' : (b === 4 ? 'நடுத்தரம்' : 'பலவீனம்')) + (fl.length ? ' [' + fl.join('; ') + ']' : '');
+  });
+  add('அஷ்டவர்க்கம்', 'சர்வ அஷ்டவர்க்கம் - ஜாதகக் கட்டத்துடன் பலன்', 'அஷ்டவர்க்கம் சர்வ அஷ்டவர்க்கம் ashtakavarga sarvashtakavarga bindu புள்ளி வக்கிரம் அஸ்தங்கம்',
+    { t: 'பலன்: சர்வ அஷ்டவர்க்க மொத்தம் ' + tot + (tot === 337 ? ' (சரியான கூட்டுத்தொகை)' : '') + '. சராசரி ஒரு ராசிக்கு 28.\nகட்டத்தில் ராசிக்குள் பச்சை எண் = சர்வ அஷ்டவர்க்க புள்ளி; (கிரகம்) = வக்ரம்; கிரகம்* = அஸ்தங்கம்.',
+      h: '', g: savGrid(F, av), after: '\nவீடு வாரியாக பலன்:\n' + bl(hl2) + '\nமுக்கிய அவதானிப்புகள்:\n' + bl([
+        '11ம் வீடு (' + s11 + ') ' + (s11 >= s12 ? '12ம் வீட்டை (' + s12 + ') விட அதிகம் - வரவு செலவை விட அதிகம்.' : '12ம் வீட்டை (' + s12 + ') விட குறைவு - செலவு கட்டுப்பாடு, சேமிப்பு திட்டம் அவசியம்.'),
+        '10ம் வீடு (' + s10 + ') ' + (s10 >= 28 ? 'தொழிலில் நல்ல முன்னேற்ற வாய்ப்பு.' : 'தொழிலில் நிலைத்தன்மைக்கு முயற்சி தேவை.'),
+        'லக்ன புள்ளி ' + s1 + ' ' + (s1 >= 28 ? '- உடல்/தன்னம்பிக்கை வலுவு.' : '- உடல்நலம், தன்னம்பிக்கையில் கவனம்.'),
+        'மிக வலுவான சுப வீடு: ' + best[0][0] + 'ம் வீடு (' + best[0][1] + ')' + '; குறைவானது: ' + best[best.length - 1][0] + 'ம் வீடு (' + best[best.length - 1][1] + ').']) + '\nகிரகங்கள் நிற்கும் ராசியில் அவர்களின் தனி அஷ்டவர்க்க புள்ளி (பிந்து):\n' + bl(pl7) + '\nகிரக வாரியாக அஷ்டவர்க்க அட்டவணை (வீடு 1-12 லக்னத்திலிருந்து):', tbl: avTable(F, av) });
+}
+
 function viewPalan() {
   var h = heroH('📜 ஜாதகா பலன்', 'திறந்துள்ள ஜாதகத்திற்கு உங்கள் கேள்வியைத் தேடுங்கள்.');
   var cp = getProf(S.cur);
@@ -3222,7 +3340,8 @@ function viewPalan() {
     var s = (it.q + ' ' + it.kw + ' ' + it.cat).toLowerCase(), m = words.length && words.every(function (w) { return s.indexOf(w) >= 0; });
     if (m) shown++;
     var a = typeof it.a === 'string' ? { t: it.a, h: '' } : it.a;
-    return '<details class="qa" data-s="' + esc(s) + '"' + (m ? '' : ' style="display:none"') + '><summary>' + esc(it.q) + '</summary><div class="ans">' + esc(a.t).replace(/\n/g, '<br>') + (a.h || '') + '</div></details>';
+    var extra = a.g ? a.g + esc(a.after).replace(/\n/g, '<br>') + a.tbl : (a.h || '');
+    return '<details class="qa" data-s="' + esc(s) + '"' + (m ? '' : ' style="display:none"') + '><summary>' + esc(it.q) + '</summary><div class="ans">' + esc(a.t).replace(/\n/g, '<br>') + extra + '</div></details>';
   }).join('') + '</div>';
   h += '<div id="pq_none" class="card" style="' + (words.length && !shown ? '' : 'display:none') + '"><div class="note">இந்த தலைப்பில் பதில் கிடைக்கவில்லை. வேறு வார்த்தையில் தேடுங்கள் (எ.கா: திருமணம், வேலை, வீடு).</div></div>';
   h += '<div id="pq_hint" class="card" style="' + (words.length ? 'display:none' : '') + '"><div class="note">மேலே கேள்வியை தட்டச்சு செய்யுங்கள் அல்லது ஒரு தலைப்பை தொடுங்கள்; அந்த கேள்விக்கான பலன் மட்டும் இங்கே வரும்.</div></div>';
