@@ -743,6 +743,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
   // Real Vakkiam printouts follow the traditional (vakya / Surya Siddhanta) planets, which differ from the
   // modern Drik positions by up to ~10 deg (Saturn, Mercury). Structure = SS revolutions + epicycles
   // (manda + sighra, 4-step method). Epoch phase and apogee of each planet are fitted on 8 real
+  // Re-fitted on 28 real printouts (Tenkasi 1950-2026): per planet epoch, ucca, mean-motion drift, manda & sighra scale; leave-one-out error ~14'(Jup) 26'(Sat) 31-39'(Mar/Mer/Ven)
   // Vakkiam printouts (Tenkasi, 1999-2026): Moon within ~5', Jupiter/Mars/Mercury/Saturn within ~0.5-1.4 deg
   // (Drik was off by 2-10 deg). Printed values come from vakya tables, so small residuals remain.
   const SSP = {
@@ -751,7 +752,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     ucca: { mars: 130.0333, mercury: 220.45, jupiter: 171.2667, venus: 79.8333, saturn: 236.6167 },
     man: { moon: [32, 31 + 40 / 60], mars: [75, 72], mercury: [30, 28], jupiter: [33, 32], venus: [12, 11], saturn: [49, 48] },
     sig: { mars: [235, 232], mercury: [133, 132], jupiter: [70, 72], venus: [262, 260], saturn: [39, 40] },
-    fit: { moon: [215.6164, 193.1635], mars: [73.840, -10.626], jupiter: [356.680, 10.698], saturn: [287.515, 1.757], mercury: [29.782, -12.681], venus: [204.215, 18.604] }
+    fit: { moon: [215.6164, 193.1635], mars: [-42850.48709808705, -11.179530869737402, 132.3099235256634, 1.0935908425852503, 1.0], jupiter: [21743.371412374738, 8.922839259757076, -65.92246408952496, 1.1097086623038754, 0.9445590001244724], saturn: [293.5331582775707, 0.24060464240373625, -0.015725521770455646, 1.1617259913725033, 0.9297213124527666], mercury: [27.005812989872584, -10.478443676923778, 0.0035859744229755474, 0.87363356673314, 1.0], venus: [204.16859613548627, 9.748741952102634, 0.001658188645100259, 0.8497703153769292, 1.0] }
   };
   function ssMeanLon(rev, A) {
     // 0.9 mahayuga (Krita+Treta+Dvapara) elapsed at Kali epoch, plus the days since
@@ -759,11 +760,11 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     return norm(360 * (f % 1));
   }
   function ssManda(pl, an) {
-    const c0 = SSP.man[pl][0], c1 = SSP.man[pl][1], s = sind(an);
+    const k = (SSP.fit[pl] && SSP.fit[pl][3]) || 1, c0 = SSP.man[pl][0] * k, c1 = SSP.man[pl][1] * k, s = sind(an);
     return Math.asin(((c0 - (c0 - c1) * Math.abs(s)) / 360) * s) * R2D;
   }
   function ssSighra(pl, th) {
-    const c0 = SSP.sig[pl][0], c1 = SSP.sig[pl][1], s = sind(th), r = (c0 - (c0 - c1) * Math.abs(s)) / 360;
+    const k = (SSP.fit[pl] && SSP.fit[pl][4]) || 1, c0 = SSP.sig[pl][0] * k, c1 = SSP.sig[pl][1] * k, s = sind(th), r = (c0 - (c0 - c1) * Math.abs(s)) / 360;
     return Math.atan2(r * s, 1 + r * cosd(th)) * R2D;
   }
   function ssPlanets(jdUT) {
@@ -772,7 +773,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     out.moon = norm(mm - ssManda('moon', mm - ap));
     ['mars', 'jupiter', 'saturn', 'mercury', 'venus'].forEach((pl) => {
       const inner = pl === 'mercury' || pl === 'venus';
-      const own = norm(ssMeanLon(SSP.rev[pl], A) + SSP.fit[pl][0]);
+      const own = norm(ssMeanLon(SSP.rev[pl] + (SSP.fit[pl][2] || 0), A) + SSP.fit[pl][0]);
       const mp = inner ? msun : own, sg = inner ? own : msun, u = SSP.ucca[pl] + SSP.fit[pl][1];
       const l1 = mp - 0.5 * ssManda(pl, mp - u);
       const l2 = l1 + 0.5 * ssSighra(pl, sg - l1);
@@ -825,6 +826,58 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     const eps = obliquity(jde);
     const th = norm(gmst(jdUT) + lon);
     return norm(Math.atan2(cosd(th), -(sind(th) * cosd(eps) + Math.tan(lat * D2R) * sind(eps))) * R2D);
+  }
+
+  // ---- Vakkiam table lagna ------------------------------------------------------------------
+  const RISE_CACHE = {};
+  function riseDurations(lat, lon, jde0) {
+    const key = lat.toFixed(3);
+    if (RISE_CACHE[key]) return RISE_CACHE[key];
+    const f = (t) => ascendant(jde0 + t, jde0 + t, lat, lon);   // t in days (UT ~ TT here, only for shape)
+    const cross = [];
+    let prev = f(0), prevSign = Math.floor(prev / 30);
+    for (let i = 1; i <= 1500; i++) {
+      const t = i / 1440, a = f(t), sg = Math.floor(a / 30);
+      if (sg !== prevSign) {
+        let lo = (i - 1) / 1440, hi = t;
+        const target = 30 * (((prevSign + 1) % 12));
+        for (let k = 0; k < 40; k++) {
+          const mid = (lo + hi) / 2, am = f(mid);
+          const d = ((am - target + 540) % 360) - 180;
+          if (d >= 0) hi = mid; else lo = mid;
+        }
+        cross.push({ sign: (prevSign + 1) % 12, t: (lo + hi) / 2 });
+      }
+      prevSign = sg;
+    }
+    const dur = new Array(12).fill(0);
+    for (let i = 0; i + 1 < cross.length; i++) {
+      if (((cross[i].sign + 1) % 12) === cross[i + 1].sign) dur[cross[i].sign] = (cross[i + 1].t - cross[i].t) * 24 * 2.5;
+    }
+    if (dur.some((d) => !(d > 1 && d < 12))) return null;
+    RISE_CACHE[key] = dur;
+    return dur;
+  }
+  function vakkiamTableLagna(inp, tz, utcMs, jde, sunTrop) {
+    const dur = riseDurations(inp.lat, inp.lon, jde);
+    if (!dur) return null;
+    let sr = sunriseMs(inp.year, inp.month, inp.day, inp.lat, inp.lon, tz, 0);
+    if (sr === null) return null;
+    sr -= 13000;                                   // printed sunrise is ~13 s earlier than this sunrise
+    let hrs = (utcMs - sr) / 3600000;
+    if (hrs < 0) {                                 // before sunrise: use the previous day's sunrise
+      const pd = new Date(Date.UTC(inp.year, inp.month - 1, inp.day - 1));
+      const sr0 = sunriseMs(pd.getUTCFullYear(), pd.getUTCMonth() + 1, pd.getUTCDate(), inp.lat, inp.lon, tz, 0);
+      if (sr0 === null) return null;
+      hrs = (utcMs - (sr0 - 13000)) / 3600000;
+    }
+    let L = norm(sunTrop - (0.9856 / 24) * hrs), N = hrs * 2.5, guard = 0;
+    while (N > 0 && guard++ < 400) {
+      L = norm(L);
+      const sg = Math.floor(L / 30), rem = ((30 - (L - 30 * sg)) / 30) * dur[sg];
+      if (N >= rem) { N -= rem; L = 30 * (sg + 1); } else { L += (N / dur[sg]) * 30; N = 0; }
+    }
+    return norm(L);
   }
 
   // Sunrise (local) in UT ms for the local civil date of utcMs+tz
@@ -975,7 +1028,43 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     return out;
   }
 
-  function vimshottari(moonSid, birthMs, yearDays) {
+  // Vakkiam software method (verified on 20 printouts, end dates within +-3 days): years are split into
+  // years/months/days on a 360-day year with 30-day months, then added to the birth DATE as calendar y/m/d.
+  function ymd360(v) {
+    let y = Math.floor(v + 1e-9), r = (v - y) * 360, m = Math.floor(r / 30 + 1e-9), d = Math.round(r - 30 * m);
+    if (d >= 30) { d -= 30; m++; }
+    if (m >= 12) { m -= 12; y++; }
+    return [y, m, d];
+  }
+  function vimshottariCal(moonSid, birthMs, tzH) {
+    const off = (tzH === undefined ? 5.5 : tzH) * 3600000;
+    const loc = new Date(birthMs + off);
+    const b0 = Date.UTC(loc.getUTCFullYear(), loc.getUTCMonth(), loc.getUTCDate());
+    const add = (ms, sg, y, m, d) => { const t = new Date(ms); return Date.UTC(t.getUTCFullYear() + sg * y, t.getUTCMonth() + sg * m, t.getUTCDate() + sg * d); };
+    const nakLen = 360 / 27, nak = Math.floor(moonSid / nakLen), frac = (moonSid - nak * nakLen) / nakLen;
+    const startIdx = nak % 9, first = DASHA_ORDER[startIdx];
+    const b = ymd360((1 - frac) * DASHA_YEARS[first]);
+    const dEnd = add(b0, 1, b[0], b[1], b[2]);
+    let t = add(dEnd, -1, DASHA_YEARS[first], 0, 0);
+    const mahadashas = [];
+    for (let k = 0; k < 9; k++) {
+      const L = DASHA_ORDER[(startIdx + k) % 9], end = add(t, 1, DASHA_YEARS[L], 0, 0);
+      const md = { lord: L, years: DASHA_YEARS[L], start: t - off, end: end - off, antardashas: [] };
+      let cum = 0, prev = t;
+      for (let j = 0; j < 9; j++) {
+        const B = DASHA_ORDER[(DASHA_ORDER.indexOf(L) + j) % 9];
+        cum += (DASHA_YEARS[L] * DASHA_YEARS[B]) / 120;
+        const c = ymd360(cum), e = j === 8 ? end : add(t, 1, c[0], c[1], c[2]);
+        md.antardashas.push({ lord: B, start: prev - off, end: e - off });
+        prev = e;
+      }
+      mahadashas.push(md);
+      t = end;
+    }
+    return { startLord: first, balanceYears: (1 - frac) * DASHA_YEARS[first], mahadashas };
+  }
+  function vimshottari(moonSid, birthMs, yearDays, tzH) {
+    if (yearDays === 360) return vimshottariCal(moonSid, birthMs, tzH);
     const yms = (yearDays || 365.25) * 86400000;
     const nakLen = 360 / 27;
     const nak = Math.floor(moonSid / nakLen);
@@ -1086,7 +1175,15 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
 
     // Vakkiam printouts show the lagna ~15' lower than the exact (drik) lagna (median of 8 samples, spread +-10')
     const LAG_OFF = sys === 'thirukanitham' ? 0 : 0.2475;
-    const lagnaLon = norm(ascendant(jd, jde, inp.lat, inp.lon) - ay - LAG_OFF);
+    let lagnaLon = norm(ascendant(jd, jde, inp.lat, inp.lon) - ay - LAG_OFF);
+    if (sys !== 'thirukanitham' && Math.abs(inp.lat) < 60) {
+      // Vakkiam lagna table method (verified on 28 printouts: 20' -> ~11' RMS): lagna at sunrise = Sun,
+      // then it advances through the sign rising-times (nazhigai) of the place.
+      try {
+        const tl = vakkiamTableLagna(inp, tz, utcMs, jde, planets[0].lon + ay);
+        if (tl !== null) lagnaLon = norm(tl - ay);
+      } catch (e) { /* keep drik lagna */ }
+    }
     const lagna = describe(lagnaLon);
 
     planets.forEach((p) => { p.house = ((p.rasi - lagna.rasi + 12) % 12) + 1; });
@@ -1120,7 +1217,10 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     const karana = KARANA_FIX[kIdx] || KARANA_REP[(kIdx - 1) % 7];
 
     const loc = new Date(localMs);
-    const sr = sunriseMs(inp.year, inp.month, inp.day, inp.lat, inp.lon, tz, h0);
+    // Vakkiam printouts show sunrise ~13 s and sunset ~15 s earlier than this solar calculation
+    const SRO = sys === 'thirukanitham' ? 0 : 13000, SSO = sys === 'thirukanitham' ? 0 : 15000;
+    const shiftT = (v, o) => (v === null ? null : v - o);
+    const sr = shiftT(sunriseMs(inp.year, inp.month, inp.day, inp.lat, inp.lon, tz, h0), SRO);
     let wd = loc.getUTCDay();
     let beforeSunrise = false;
     if (sr !== null && utcMs < sr) { wd = (wd + 6) % 7; beforeSunrise = true; }
@@ -1158,8 +1258,8 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     let maandiLon = norm(lagnaLon + ((DAY_GHATI[wd] || 14) / 30) * 180); // fallback (polar)
     (function () {
       const addDay = (n) => { const dt = new Date(Date.UTC(inp.year, inp.month - 1, inp.day + n)); return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()]; };
-      const SR = (n) => { const a = addDay(n); return sunriseMs(a[0], a[1], a[2], inp.lat, inp.lon, tz, h0); };
-      const SS = (n) => { const a = addDay(n); return sunsetMs(a[0], a[1], a[2], inp.lat, inp.lon, tz, h0); };
+      const SR = (n) => { const a = addDay(n); return shiftT(sunriseMs(a[0], a[1], a[2], inp.lat, inp.lon, tz, h0), SRO); };
+      const SS = (n) => { const a = addDay(n); return shiftT(sunsetMs(a[0], a[1], a[2], inp.lat, inp.lon, tz, h0), SSO); };
       let t = null;
       const sr0 = SR(0), ss0 = SS(0);
       if (sr0 === null || ss0 === null) return;
@@ -1228,7 +1328,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     const day1Of = (S) => {
       const loc = new Date(S + tz * 3600000);
       const y = loc.getUTCFullYear(), m = loc.getUTCMonth() + 1, d = loc.getUTCDate();
-      const ssT = sunsetMs(y, m, d, inp.lat, inp.lon, tz, h0);
+      const ssT = shiftT(sunsetMs(y, m, d, inp.lat, inp.lon, tz, h0), SSO);
       return dayNum(y, m, d) + ((ssT !== null && S > ssT) ? 1 : 0);
     };
     // Use the rasi the Sun is in one day later, so a birth earlier on the sankranti day itself
@@ -1257,7 +1357,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
       'சே, சோ, த, தி','து, ச, ஞ, த','தே, தோ, ச, சி'
     ];
 
-    const dasha = vimshottari(moon.lon, utcMs, inp.dashaDays);
+    const dasha = vimshottari(moon.lon, utcMs, inp.dashaDays, tz);
 
     return {
       input: Object.assign({}, inp, { tz, system: sys }),
@@ -1270,7 +1370,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
         tamilYear,
         tamilDayApprox,
         tamilMonth: TAMIL_MONTH[rM],
-        sunsetMs: sunsetMs(inp.year, inp.month, inp.day, inp.lat, inp.lon, tz, h0),
+        sunsetMs: shiftT(sunsetMs(inp.year, inp.month, inp.day, inp.lat, inp.lon, tz, h0), SSO),
         nakLetters: NAK_LETTERS[moon.nak] || 'அ, இ, உ, எ'
       }),
       bhavaShifts, bhavaShiftList, bhavaTable, vargaCells,
@@ -2261,7 +2361,7 @@ var DEF_SET = {
   astName: 'ஸ்ரீ தர்மசாஸ்தா ஜோதிட இல்லம்',
   addr1: 'அருள் வாக்கு ஜோதிடர் முரு. தர்மராஜா .DA',
   addr2: '117,அணைக்கரைதெரு\nதென்காசி\n9443184336 9600563601',
-  place: null, lang: 'ta', ayan: 'lahiri', bhava: 'sripathi', dashaDays: 365.2462, node: 'mean',
+  place: null, lang: 'ta', ayan: 'lahiri', bhava: 'sripathi', dashaDays: 360, dashaV2: 1, node: 'mean',
   vargas: [9, 10], showTamilDate: true
 };
 function defaultPlace() {
@@ -2272,6 +2372,7 @@ function defaultPlace() {
 function loadSet() {
   var s = lsGet('jg_settings', {}) || {}, o = {};
   Object.keys(DEF_SET).forEach(function (k) { o[k] = (s[k] === undefined || s[k] === null) ? DEF_SET[k] : s[k]; });
+  if (!s.dashaV2) { o.dashaDays = 360; o.dashaV2 = 1; }   // one-time switch to the Vakkiam dasha method
   if (!o.place) o.place = defaultPlace();
   if (!Array.isArray(o.vargas)) o.vargas = DEF_SET.vargas.slice();
   return o;
@@ -2457,7 +2558,7 @@ function viewSettings() {
     segHTML('bhava', [['sripathi', 'Sripathi'], ['placidus', 'Placidus'], ['equal', '30 deg equal']], s.bhava) +
 
     '<div class="sec">' + tr('dashaDays') + '</div>' +
-    segHTML('dashaDays', [['365.2462', '365.2462 Days/year'], ['360', '360 Days/year']], String(s.dashaDays)) +
+    segHTML('dashaDays', [['365.2462', '365.2462 Days/year'], ['360', '360 (வாக்கியம்)']], String(s.dashaDays)) +
 
     '<div class="sec">' + tr('node') + '</div>' +
     segHTML('node', [['mean', tr('mean')], ['true', tr('tru')]], s.node) +
