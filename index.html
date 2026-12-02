@@ -479,6 +479,12 @@ details.qa summary::after{content:"＋";position:absolute;right:14px;top:12px;co
 details.qa[open] summary::after{content:"－"}
 details.qa[open]{border-color:#0f766e}
 details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
+.vrow{border:1px solid var(--line,#e2e6ef);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.vh{display:flex;flex-direction:column;gap:2px}.vh b{font-size:15px}.vh span{font-size:13px;color:#555}
+.vt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.vt>div{background:#f4f6fb;border-radius:8px;padding:6px 8px}.vt>div.g{background:#e7f6ec}
+.vt i{display:block;font-style:normal;font-size:11px;color:#667}.vt em{display:block;font-style:normal;font-weight:700;font-size:13px}
+.vn{margin-top:6px;font-size:12px;color:#8a6d00;background:#fff8e1;border-radius:8px;padding:6px 8px}
 </style>
 <script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Horoscope");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
 </head>
@@ -1059,7 +1065,8 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     const utcMs = localMs - tz * 3600000;
     const jd = msToJD(utcMs);
     const jde = jd + deltaT(yearFrac(utcMs)) / 86400;
-    const kpAdj = inp.ayanamsaType === 'kp' ? KP_DIFF : 0;
+    const kpAdj = -(AYAN_OFF[inp.ayanamsaType] || 0);   // selected ayanamsa = Lahiri + offset
+    const ayOff = -kpAdj;
     const ay = (sys === 'thirukanitham' ? lahiriAyanamsa(jde) : vakkiamAyanamsa(jde)) - kpAdj;
     const rawTrop = tropical(jde);
     const trop = sys === 'thirukanitham' ? rawTrop : vakkiamAdjust(rawTrop, jde, jd, ay);
@@ -1068,7 +1075,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     if (sys !== 'thirukanitham') Object.assign(spd, ssSpeeds(jd));
 
     const planets = PLANETS.map((p) => {
-      const lon = norm(trop[p.id] - ay);
+      const lon = norm(trop[p.id] - ay - (sys === 'thirukanitham' || p.id === 'rahu' || p.id === 'ketu' ? 0 : ayOff));
       const d = describe(lon);
       d.id = p.id; d.speed = spd[p.id];
       d.retro = p.id === 'sun' || p.id === 'moon' ? false : spd[p.id] < 0;
@@ -1208,7 +1215,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
       const j = msToJD(ms);
       const je = j + deltaT(yearFrac(ms)) / 86400;
       if (sys === 'thirukanitham') return norm(norm(sunTrue(je).lon - 0.00569) - (lahiriAyanamsa(je) - kpAdj));
-      return norm(ssSunSidereal(j) + 8.5 / 60);
+      return norm(ssSunSidereal(j) + 8.5 / 60 - ayOff);
     };
     const dayNum = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 86400000);
     const panchDay = dayNum(inp.year, inp.month, inp.day) - (beforeSunrise ? 1 : 0);
@@ -1487,6 +1494,8 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
    * ---------------------------------------------------------------- */
   // Krishnamurti ayanamsa is about 5'49" less than Lahiri today (approximation, +/- 1')
   const KP_DIFF = 0.0969;
+  // selected ayanamsa minus Lahiri (degrees, approximate constant offsets near the present era)
+  const AYAN_OFF = { lahiri: 0, kp: -0.0969, raman: -1.3975, fagan: 0.8842, yukteshwar: -1.3860 };
 
   // True (osculating) ascending lunar node: mean node + Meeus periodic terms
   function trueNode(jde) {
@@ -1610,7 +1619,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     calcChart, transit, porutham, currentPeriod, vimshottari, subPeriods,
     // low level (exposed for tests)
     julianDay, deltaT, moonLongitude, sunTrue, planetLon, meanNode, tropical, lahiriAyanamsa, gmst, ascendant, sunriseMs, sunsetMs, describe,
-    trueNode, computeBhava, vargaSign, VARGAS, KP_DIFF,
+    trueNode, computeBhava, vargaSign, VARGAS, KP_DIFF, AYAN_OFF,
     // data
     RASI, RASI_TRAIT, RASI_LORD, NAK, PLANETS, PL, DASHA_ORDER, DASHA_YEARS, DASHA_THEME, WEEKDAY, PLACES,
     GANA, GANA_NAME, YONI, YONI_TA, TAMIL_MONTH,
@@ -2002,7 +2011,7 @@ function viewChart() {
         '<tr><td class="lbl">பட்சம் &amp; திதி</td><td class="col">:</td><td class="val">' + (pc.paksha === 'shukla' ? 'வளர்பிறை/' : 'தேய்பிறை/') + esc(pc.tithiName[1]) + '</td></tr>' +
         '<tr><td class="lbl">யோகம்/கரணம்</td><td class="col">:</td><td class="val">' + esc(pc.yogaName[1]) + '/' + esc(pc.karana[1]) + '</td></tr>' +
         '<tr><td class="lbl">சூரிய உதயம்</td><td class="col">:</td><td class="val">' + esc(srStr) + '/' + esc(ssStr) + '</td></tr>' +
-        '<tr><td class="lbl">அயனாம்ஸம்</td><td class="col">:</td><td class="val">' + esc(sysLabel + (S.set.ayan === 'kp' ? ' (KP)' : '')) + '</td></tr>' +
+        '<tr><td class="lbl">அயனாம்ஸம்</td><td class="col">:</td><td class="val">' + esc(sysLabel + (S.set.ayan && S.set.ayan !== 'lahiri' && AYAN_NAMES[S.set.ayan] ? ' (' + AYAN_NAMES[S.set.ayan] + ')' : '')) + '</td></tr>' +
       '</table>' +
       '<table>' +
         '<tr><td class="lbl">பிறந்த தேதி</td><td class="col">:</td><td class="val">' + p.d + '/' + p.m + '/' + p.y + ' ' + esc(pc.vaaraName[1]) + '</td></tr>' +
@@ -2247,6 +2256,7 @@ document.addEventListener('keydown', function (e) {
 document.addEventListener('focusin', function (e) { if (e.target.id === 'f_place') renderSugg(); });
 
 /* ====================== Settings, menu & extra features ====================== */
+var AYAN_NAMES = { lahiri: 'Lahiri', kp: 'Krishnamurthi', raman: 'Raman', fagan: 'Fagan-Bradley', yukteshwar: 'Yukteshwar' };
 var DEF_SET = {
   astName: 'ஸ்ரீ தர்மசாஸ்தா ஜோதிட இல்லம்',
   addr1: 'அருள் வாக்கு ஜோதிடர் முரு. தர்மராஜா .DA',
@@ -2269,7 +2279,7 @@ function loadSet() {
 function saveSet() { lsSet('jg_settings', S.set); }
 function calcOpts() {
   return {
-    ayanamsaType: S.set.ayan === 'kp' ? 'kp' : 'lahiri', bhava: S.set.bhava,
+    ayanamsaType: AYAN_NAMES[S.set.ayan] ? S.set.ayan : 'lahiri', bhava: S.set.bhava,
     dashaDays: +S.set.dashaDays || 365.2462, node: S.set.node,
     vargas: S.set.vargas.slice().sort(function (a, b) { return a - b; })
   };
@@ -2440,8 +2450,8 @@ function viewSettings() {
     '<div class="hint">மொழி மெனு / அமைப்புகள் திரைக்கு பொருந்தும்; ஜாதக தாள் பாரம்பரிய தமிழிலேயே இருக்கும்.</div>' +
 
     '<div class="sec">' + tr('ayanamsa') + '</div>' +
-    segHTML('ayan', [['lahiri', 'Lahiri'], ['kp', 'Krishnamurthi']], s.ayan) +
-    '<div class="hint">Krishnamurthi அயனாம்சம் ≈ Lahiri − 5′49″ (தோராயம், ±1′).</div>' +
+    segHTML('ayan', [['lahiri', 'Lahiri'], ['kp', 'KP'], ['raman', 'Raman'], ['fagan', 'Fagan'], ['yukteshwar', 'Yukteshwar']], s.ayan) +
+    '<div class="hint">அயனாம்சம் மாற்றினால் கிரக/லக்ன டிகிரிகள் மாறும் (ஜாதகம் மாறும்). Lahiri = இயல்பு (வாக்கிய அளவீடு). Lahiri-யிலிருந்து தோராய வேறுபாடு: KP −5′49″, Raman −1°24′, Fagan-Bradley +0°53′, Yukteshwar −1°23′ (தோராயம்; சில மென்பொருளில் சில வினாடிகள் மாறலாம்). ஒப்பிட மட்டும் பயன்படுத்தவும்.</div>' +
 
     '<div class="sec">' + tr('bhavaStyle') + '</div>' +
     segHTML('bhava', [['sripathi', 'Sripathi'], ['placidus', 'Placidus'], ['equal', '30 deg equal']], s.bhava) +
@@ -2629,7 +2639,7 @@ function viewKP() {
   h += '<div class="card"><h2>கே.பி எண் ' + num + ' <span class="sub">' + pad(tm.d) + '-' + pad(tm.m) + '-' + tm.y + ' · ' + ftime12(tm.h, tm.mi) + '</span></h2>' +
     '<div class="pt"><span>பிரசன்ன லக்னம்</span><b>' + rasiTa(L.sign) + ' ' + dms(asc % 30) + '</b></div>' +
     '<div class="pt"><span>ராசி / நட்சத்திரம் / உப அதிபதி</span><b>' + plTa(L.signLord) + ' / ' + plTa(L.star) + ' / ' + plTa(L.sub) + '</b></div>' +
-    '<div class="pt"><span>அயனாம்சம்</span><b>' + (S.set.ayan === 'kp' ? 'Krishnamurthi' : 'Lahiri') + ' · ' + (S.set.node === 'true' ? 'True' : 'Mean') + ' node</b></div>' +
+    '<div class="pt"><span>அயனாம்சம்</span><b>' + (AYAN_NAMES[S.set.ayan] || 'Lahiri') + ' · ' + (S.set.node === 'true' ? 'True' : 'Mean') + ' node</b></div>' +
     '<div class="jsheet-charts" style="margin-top:14px">' + jsheetBoxHTML(cells, 'கே.பி') + '</div></div>';
   h += '<div class="card"><h2>பாவ முனைகள் <span class="sub">Cusps' + (bh.style !== 'placidus' ? ' · ' + esc(bh.style) : ' · Placidus') + '</span></h2><div class="tbl-scroll"><table><tr><th>பாவம்</th><th>ராசி</th><th>ராசி அதி.</th><th>நட்.அதி.</th><th>உப அதி.</th></tr>' + cuspRows + '</table></div></div>';
   h += '<div class="card"><h2>கிரகங்கள் <span class="sub">Planets</span></h2><div class="tbl-scroll"><table><tr><th>கிரகம்</th><th>ராசி</th><th>ராசி அதி.</th><th>நட்.அதி.</th><th>உப அதி.</th><th>பாவம்</th></tr>' + plRows + '</table></div>' +
@@ -2902,14 +2912,14 @@ function viewKari() {
 
 /* ---------- 18. Vastu nal ---------- */
 var VASTU_T = {
-  '2024-04-23': ['கா.மணி 08.00-09.30', 'கா.மணி 08.54-09.30'],
-  '2024-06-03': ['கா.மணி 09.12-10.42', 'கா.மணி 10.06-10.42'],
-  '2024-07-27': ['கா.மணி 06.48-08.18', 'கா.மணி 07.42-08.18'],
-  '2024-08-22': ['பி.மணி 02.24-03.54', 'பி.மணி 03.18-03.54'],
-  '2024-10-28': ['கா.மணி 06.48-08.18', 'கா.மணி 07.42-08.18'],
-  '2024-11-23': ['கா.மணி 10.00-11.30', 'கா.மணி 10.54-11.30'],
-  '2025-01-25': ['கா.மணி 09.12-10.42', 'கா.மணி 10.06-10.42'],
-  '2025-03-06': ['கா.மணி 09.12-10.42', 'கா.மணி 10.06-10.42']
+  'சித்திரை': ['கா.மணி 08.00-09.30', 'கா.மணி 08.54-09.30'],
+  'வைகாசி': ['கா.மணி 09.12-10.42', 'கா.மணி 10.06-10.42'],
+  'ஆடி': ['கா.மணி 06.48-08.18', 'கா.மணி 07.42-08.18'],
+  'ஆவணி': ['பி.மணி 02.24-03.54', 'பி.மணி 03.18-03.54'],
+  'ஐப்பசி': ['கா.மணி 06.48-08.18', 'கா.மணி 07.42-08.18'],
+  'கார்த்திகை': ['கா.மணி 10.00-11.30', 'கா.மணி 10.54-11.30'],
+  'தை': ['கா.மணி 09.12-10.42', 'கா.மணி 10.06-10.42'],
+  'மாசி': ['கா.மணி 09.12-10.42', 'கா.மணி 10.06-10.42']
 };
 function viewVastu() {
   var pl = qPlace(), yr = parseInt(S.q.vyear, 10) || new Date().getFullYear(), V = LORE.vastu || {};
@@ -2921,8 +2931,12 @@ function viewVastu() {
     var c = chartAt(pl, qTime(pl, ds + 'T12:00'), S.q.sys || 'vakkiam'), pc = c.panchang, v = V[pc.tamilMonth];
     if (v && pc.tamilDayApprox === v.day) rows.push({ ds: ds, tm: pc.tamilMonth, v: v, wd: new Date(ds + 'T00:00:00Z').getUTCDay() });
   }
-  h += '<div class="card"><h2>' + yr + ' வாஸ்து நாட்கள்</h2>' + (rows.length ? '<div class="tbl-scroll"><table><tr><th>தேதி</th><th>கிழமை</th><th>தமிழ் தேதி</th><th>எழும் நேரம்</th><th>நல்ல நேரம்</th></tr>' + rows.map(function (r) { var vt = VASTU_T[r.ds]; return '<tr><td>' + r.ds.split('-').reverse().join('-') + '</td><td>' + VAARAM_TA[r.wd] + '</td><td>' + esc(r.tm) + ' ' + r.v.day + '</td><td>' + (vt ? vt[0] : '—') + '</td><td>' + (vt ? '<b>' + vt[1] + '</b>' : '—') + '</td></tr>'; }).join('') + '</table></div>' : '<div class="note">தகவல் இல்லை.</div>') +
-    (rows.some(function (r) { return VASTU_T[r.ds]; }) ? '<div class="note">நல்ல நேரம் = வாஸ்து புருஷன் எழும் நேரத்தின் கடைசி 36 நிமிடம் (நீங்கள் கொடுத்த புத்தக அட்டவணைப்படி). நேரம் இல்லாத தேதிகளுக்கு (—) அந்த ஆண்டு பஞ்சாங்கத்தில் பார்க்கவும்.</div>' : '') + (V.சித்திரை ? '<div class="note">' + esc(V.சித்திரை.time) + '. ' + esc(V.சித்திரை.d) + '</div>' : '') + (LORE.vastu_note ? '<div class="note">' + esc(LORE.vastu_note) + '</div>' : '') + '</div>';
+  h += '<div class="card"><h2>' + yr + ' வாஸ்து நாட்கள்</h2>' + (rows.length ? rows.map(function (r) {
+    var vt = VASTU_T[r.tm];
+    return '<div class="vrow"><div class="vh"><b>' + r.ds.split('-').reverse().join('-') + '</b><span>' + VAARAM_TA[r.wd] + ' · ' + esc(r.tm) + ' ' + r.v.day + '</span></div>' +
+      (vt ? '<div class="vt"><div><i>எழும் நேரம்</i><em>' + vt[0] + '</em></div><div class="g"><i>நல்ல நேரம்</i><em>' + vt[1] + '</em></div></div>' : '<div class="vn">நேரம்: புத்தக அட்டவணையில் இல்லை - அந்த ஆண்டு பஞ்சாங்கத்தில் பார்க்கவும்</div>') + '</div>';
+  }).join('') : '<div class="note">தகவல் இல்லை.</div>') +
+    (rows.some(function (r) { return VASTU_T[r.tm]; }) ? '<div class="note">வாஸ்து நாளும் நேரமும் ஒவ்வொரு ஆண்டும் ஒரே தமிழ் தேதியில் ஒரே நேரத்தில் வரும் (நீங்கள் கொடுத்த புத்தக அட்டவணைப்படி). நல்ல நேரம் = எழும் நேரத்தின் கடைசி 36 நிமிடம்.</div>' : '') + (V.சித்திரை ? '<div class="note">' + esc(V.சித்திரை.time) + '. ' + esc(V.சித்திரை.d) + '</div>' : '') + (LORE.vastu_note ? '<div class="note">' + esc(LORE.vastu_note) + '</div>' : '') + '</div>';
   return h;
 }
 
