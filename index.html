@@ -743,7 +743,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
   // Real Vakkiam printouts follow the traditional (vakya / Surya Siddhanta) planets, which differ from the
   // modern Drik positions by up to ~10 deg (Saturn, Mercury). Structure = SS revolutions + epicycles
   // (manda + sighra, 4-step method). Epoch phase and apogee of each planet are fitted on 8 real
-  // Re-fitted on 28 real printouts (Tenkasi 1950-2026): per planet epoch, ucca, mean-motion drift, manda & sighra scale; leave-one-out error ~14'(Jup) 26'(Sat) 31-39'(Mar/Mer/Ven)
+  // Re-fitted on 48 real printouts (Tenkasi 1950-2026): per planet epoch, ucca, mean-motion drift, manda & sighra scale; leave-one-out error ~14'(Jup) 26'(Sat) 31-39'(Mar/Mer/Ven)
   // Vakkiam printouts (Tenkasi, 1999-2026): Moon within ~5', Jupiter/Mars/Mercury/Saturn within ~0.5-1.4 deg
   // (Drik was off by 2-10 deg). Printed values come from vakya tables, so small residuals remain.
   const SSP = {
@@ -752,7 +752,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     ucca: { mars: 130.0333, mercury: 220.45, jupiter: 171.2667, venus: 79.8333, saturn: 236.6167 },
     man: { moon: [32, 31 + 40 / 60], mars: [75, 72], mercury: [30, 28], jupiter: [33, 32], venus: [12, 11], saturn: [49, 48] },
     sig: { mars: [235, 232], mercury: [133, 132], jupiter: [70, 72], venus: [262, 260], saturn: [39, 40] },
-    fit: { moon: [215.6164, 193.1635], mars: [-42850.48709808705, -11.179530869737402, 132.3099235256634, 1.0935908425852503, 1.0], jupiter: [21743.371412374738, 8.922839259757076, -65.92246408952496, 1.1097086623038754, 0.9445590001244724], saturn: [293.5331582775707, 0.24060464240373625, -0.015725521770455646, 1.1617259913725033, 0.9297213124527666], mercury: [27.005812989872584, -10.478443676923778, 0.0035859744229755474, 0.87363356673314, 1.0], venus: [204.16859613548627, 9.748741952102634, 0.001658188645100259, 0.8497703153769292, 1.0] }
+    fit: { moon: [215.6164, 193.1635], mars: [-44176.61138584988, -11.588511016040187, 136.3974309962074, 1.0868271281159, 1.0], jupiter: [22389.889122479366, 8.408850132442886, -67.91565425934877, 1.1129017441781213, 0.9383902298497321], saturn: [286.9326855180839, -1.0704218170884165, 0.004824668306198445, 1.1658170522816955, 0.9013684832487956], mercury: [27.31745871755987, -10.32672012244861, 0.003377357524048026, 0.862752467655133, 1.0], venus: [204.08032072654032, 9.988547932188219, 0.0017923558683665512, 0.8660484702933761, 1.0] }
   };
   function ssMeanLon(rev, A) {
     // 0.9 mahayuga (Krita+Treta+Dvapara) elapsed at Kali epoch, plus the days since
