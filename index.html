@@ -767,10 +767,23 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     const k = (SSP.fit[pl] && SSP.fit[pl][4]) || 1, c0 = SSP.sig[pl][0] * k, c1 = SSP.sig[pl][1] * k, s = sind(th), r = (c0 - (c0 - c1) * Math.abs(s)) / 360;
     return Math.atan2(r * s, 1 + r * cosd(th)) * R2D;
   }
+  // Periodic correction of the Vakya tables (arc-minutes), fitted on 48 printouts. Saturn: 3rd harmonic of its mean longitude
+  // (leave-one-out error 23' -> 7'). 'O' = mean longitude of planet, 'S' = sighra anomaly.
+  const HARM = { saturn: { c0: -4.04558394996298, t: [[1, 'O', -8.179906844157596, 4.679355505864336], [2, 'O', -0.600485656484243, 2.250875231204404], [3, 'O', 32.51277621453541, 4.8948852416373265]] }, mercury: { c0: -6.252427116211157, t: [[3, 'S', 17.138987534528066, 2.8000598933255487]] }, venus: { c0: 8.339555681211028, t: [[1, 'S', -20.74710828924599, -0.4876343900468179]] } };
+  function harmCorr(pl, own, S) {
+    const h = HARM[pl]; if (!h) return 0;
+    let c = h.c0;
+    h.t.forEach((q) => { const th = (q[1] === 'O' ? own : S) * Math.PI / 180 * q[0]; c += q[2] * Math.sin(th) + q[3] * Math.cos(th); });
+    return c / 60;
+  }
   function ssPlanets(jdUT) {
     const A = jdUT + SSP.UJJ / 360 - SSP.KALI, msun = ssMeanLon(SSP.rev.sun, A), out = {};
     const mm = norm(ssMeanLon(SSP.rev.moon, A) + SSP.fit.moon[0]), ap = norm(ssMeanLon(SSP.rev.mapog, A) + SSP.fit.moon[1]);
-    out.moon = norm(mm - ssManda('moon', mm - ap));
+    {
+      // periodic correction of the Vakya Moon (arc-minutes), fitted on 48 printouts (Moon error 5.5' -> 1.8' leave-one-out)
+      const r = Math.PI / 180, ms = msun * r, mk = (mm - ap) * r;
+      out.moon = norm(mm - ssManda('moon', mm - ap) + (1.4215541631327957 + 3.644157113032961 * Math.sin(2 * ms) + 4.435880059256232 * Math.cos(2 * ms) + 3.746455209343473 * Math.sin(mk) + 1.2679157986274736 * Math.cos(mk) - 1.0135762894064484 * Math.sin(ms) + 2.5600981449024256 * Math.cos(ms)) / 60);
+    }
     ['mars', 'jupiter', 'saturn', 'mercury', 'venus'].forEach((pl) => {
       const inner = pl === 'mercury' || pl === 'venus';
       const own = norm(ssMeanLon(SSP.rev[pl] + (SSP.fit[pl][2] || 0), A) + SSP.fit[pl][0]);
@@ -778,9 +791,21 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
       const l1 = mp - 0.5 * ssManda(pl, mp - u);
       const l2 = l1 + 0.5 * ssSighra(pl, sg - l1);
       const l3 = mp - ssManda(pl, l2 - u);
-      out[pl] = norm(l3 + ssSighra(pl, sg - l3));
+      out[pl] = norm(l3 + ssSighra(pl, sg - l3) + harmCorr(pl, own, sg - mp));
     });
     return out;
+  }
+  // Vakkiam printouts show a planet as retrograde while its sighra anomaly is within +-T of 180 deg
+  // (T fitted on 40 printouts: Mars 16, Mercury 33, Venus 13, Jupiter 62.5 -> 0-1 errors vs 3-5 with the speed test)
+  const RETRO_T = { mars: 16, mercury: 33, venus: 13, jupiter: 62.5 };
+  function ssRetro(jdUT) {
+    const A = jdUT + SSP.UJJ / 360 - SSP.KALI, msun = ssMeanLon(SSP.rev.sun, A), o = {};
+    Object.keys(RETRO_T).forEach((pl) => {
+      const own = norm(ssMeanLon(SSP.rev[pl] + (SSP.fit[pl][2] || 0), A) + SSP.fit[pl][0]);
+      const S = (pl === 'mercury' || pl === 'venus') ? norm(own - msun) : norm(msun - own);
+      o[pl] = Math.abs(S - 180) < RETRO_T[pl];
+    });
+    return o;
   }
   function ssSpeeds(jdUT) {
     const a = ssPlanets(jdUT + 0.05), b = ssPlanets(jdUT - 0.05), o = {};
@@ -1162,12 +1187,13 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
     if (inp.node === 'true') { const tn = trueNode(jde); trop.rahu = tn; trop.ketu = norm(tn + 180); }
     const spd = speeds(jde);
     if (sys !== 'thirukanitham') Object.assign(spd, ssSpeeds(jd));
+    const ssR = sys !== 'thirukanitham' ? ssRetro(jd) : null;
 
     const planets = PLANETS.map((p) => {
       const lon = norm(trop[p.id] - ay - (sys === 'thirukanitham' || p.id === 'rahu' || p.id === 'ketu' ? 0 : ayOff));
       const d = describe(lon);
       d.id = p.id; d.speed = spd[p.id];
-      d.retro = p.id === 'sun' || p.id === 'moon' ? false : spd[p.id] < 0;
+      d.retro = p.id === 'sun' || p.id === 'moon' ? false : (ssR && ssR[p.id] !== undefined ? ssR[p.id] : spd[p.id] < 0);
       d.dignity = dignity(p.id, d.rasi);
       return d;
     });
