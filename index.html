@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="author" content="G.M.Dharmaraja">
-<title>Sastha Horoscope</title>
+<title>Sastha Astro</title>
 <style>
 :root{
   --bg:#f6f7f9;
@@ -351,7 +351,7 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   border-bottom:1.5px solid #222;padding-bottom:6px;margin-bottom:4px;
 }
-.jsheet-header img{width:60px;height:64px;object-fit:contain;flex-shrink:0}
+.jsheet-header img{width:88px;height:94px;object-fit:contain;flex-shrink:0}
 .jsheet-title{text-align:center;flex:1;min-width:0}
 .jsheet-title h1{margin:0;font-size:clamp(13.5px, 3.8vw, 18.5px);font-weight:800;color:#0b6b28;letter-spacing:.1px;line-height:1.25;word-break:break-word}
 .jsheet-title .astro-name{font-size:clamp(11px, 3vw, 13px);font-weight:700;color:#a8201a;margin-top:2px;word-break:break-word}
@@ -417,7 +417,7 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
 
 @media (max-width:600px){
   .jsheet{padding:10px 10px 14px;font-size:11px}
-  .jsheet-header img{width:40px;height:44px}
+  .jsheet-header img{width:62px;height:66px}
   .jsheet-sloka{text-align:left;font-size:9.5px}
   .jsheet-meta{grid-template-columns:1fr;gap:4px}
   .jsheet-meta table{border-bottom:1px dashed #cbd5e1;padding-bottom:4px}
@@ -485,17 +485,31 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
 .vt>div{background:#f4f6fb;border-radius:8px;padding:6px 8px}.vt>div.g{background:#e7f6ec}
 .vt i{display:block;font-style:normal;font-size:11px;color:#667}.vt em{display:block;font-style:normal;font-weight:700;font-size:13px}
 .vn{margin-top:6px;font-size:12px;color:#8a6d00;background:#fff8e1;border-radius:8px;padding:6px 8px}
+
+.peyar-print{display:none}
+@media print{
+  body.print-peyar #app > *:not(.peyar-print){display:none !important}
+  body.print-peyar .peyar-print{display:block !important}
+  .jsheet-header img{width:92px !important;height:98px !important}
+  .pp-t{width:100%;border-collapse:collapse;font-size:10.5px}
+  .pp-t th,.pp-t td{border:1px solid #444;padding:3px 5px;text-align:center}
+  .pp-t th{background:#f1ead2}
+  .pp-t td.l{text-align:left}
+  .pp-info{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin:6px 0 8px;font-size:12px}
+  .pp-info b{color:#0b6b28}
+  .pp-note{font-size:9.5px;color:#333;margin-top:6px}
+}
 </style>
-<script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Horoscope");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
+<script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Astro");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
 </head>
 <body>
 <header>
   <div class="hd">
     <div class="brand">
-      <div class="logo"><img src="data:image/jpeg;base64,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" alt="Sastha Horoscope" width="40" height="40"></div>
+      <div class="logo"><img src="data:image/jpeg;base64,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" alt="Sastha Astro" width="40" height="40"></div>
       <div class="brand-text">
-        <h1>Sastha Horoscope</h1>
-        <small>வாக்கியப் பஞ்சாங்கம் · Vedic Horoscope Portal</small>
+        <h1>Sastha Astro</h1>
+        <small>வாக்கியப் பஞ்சாங்கம் · Sastha Astro · Vedic Portal</small>
       </div>
     </div>
     <div class="top-nav" id="top_nav"></div>
@@ -2308,16 +2322,16 @@ var IC = {
   today: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
   match: '<svg viewBox="0 0 24 24"><path d="M20.8 5.6a5.2 5.2 0 00-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 00-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 000-7.4z"/></svg>'
 };
-var MORE_SET = ['more','match','prasna','jamam','kp','numero','settings','nazhigai','chandra','kanavu','pvizhum','psollum','manai','thara','macha','dhana','vilakku','rahu','gowri','horai','kari','vastu','pancha','jsearch','thanishta','calendar','palan','age','muhurtham'];
+var MORE_SET = ['more','match','prasna','jamam','kp','numero','settings','nazhigai','chandra','kanavu','pvizhum','psollum','manai','thara','macha','dhana','vilakku','rahu','gowri','horai','kari','vastu','pancha','jsearch','thanishta','calendar','palan','age','muhurtham','prasava','peyar'];
 IC.more = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
 var TABS = [['input', 'Birth'], ['chart', 'ஜாதகம்'], ['dasha', 'தசா'], ['today', 'பஞ்சாங்கம்'], ['more', 'மேலும்']];
 var VIEWS = {
   input: viewInput,
-  chart: function () { var h = viewChart(), p = getProf(S.cur); return p ? h + extraCharts(chartOf(p)) : h; },
+  chart: function () { var h = viewChart(), p = getProf(S.cur); return p ? h + borderCard(chartOf(p)) + extraCharts(chartOf(p)) : h; },
   dasha: viewDasha,
   today: function () { return todayCard() + viewToday(); },
   match: viewMatch, more: viewMore, settings: viewSettings, numero: viewNumero, prasna: viewPrasna, jamam: viewJamam, kp: viewKP,
-  nazhigai: viewNazhigai, chandra: viewChandra, kanavu: viewKanavu, pvizhum: viewPVizhum, psollum: viewPSollum, manai: viewManai, thara: viewThara, macha: viewMacha, dhana: viewDhana, vilakku: viewVilakku, rahu: viewRahu, gowri: viewGowri, horai: viewHorai, kari: viewKari, vastu: viewVastu, pancha: viewPancha, jsearch: viewJSearch, thanishta: viewThanishta, calendar: viewCalendar, palan: viewPalan, age: viewAge, muhurtham: viewMuhurtham
+  nazhigai: viewNazhigai, chandra: viewChandra, kanavu: viewKanavu, pvizhum: viewPVizhum, psollum: viewPSollum, manai: viewManai, thara: viewThara, macha: viewMacha, dhana: viewDhana, vilakku: viewVilakku, rahu: viewRahu, gowri: viewGowri, horai: viewHorai, kari: viewKari, vastu: viewVastu, pancha: viewPancha, jsearch: viewJSearch, thanishta: viewThanishta, calendar: viewCalendar, palan: viewPalan, prasava: viewPrasava, peyar: viewPeyar, age: viewAge, muhurtham: viewMuhurtham
 };
 function render() {
   var navHTML = TABS.map(function (t) {
@@ -2356,6 +2370,19 @@ document.addEventListener('click', function (e) {
     return;
   }
   if (!e.target.closest('#fl_place') && $('#sugg')) $('#sugg').hidden = true;
+  if (e.target.closest('#b_share2')) {
+    var tx = S._peyarShare || '';
+    if (navigator.share) { navigator.share({ title: 'Sastha Astro - குழந்தை பெயர்கள்', text: tx }).catch(function () {}); }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(tx).then(function () { alert('பெயர் பட்டியல் copy ஆனது; WhatsApp-ல் paste செய்யலாம்.'); }); }
+    return;
+  }
+  if (e.target.closest('#b_pdf2')) {
+    var ot2 = document.title; document.title = 'Peyar_Suggestion_Sastha';
+    document.body.classList.add('print-peyar');
+    window.print();
+    setTimeout(function () { document.title = ot2; document.body.classList.remove('print-peyar'); }, 1500);
+    return;
+  }
   var t = e.target.closest('[data-tab],[data-open],[data-del],#b_calc,#b_pdf');
   if (!t) return;
   if (t.id === 'b_pdf') {
@@ -2854,7 +2881,7 @@ function todayCard() {
 var LORE = {"kanavu":[{"t":"பாம்பு கடிப்பது","d":"எதிரி அல்லது பகையால் தொல்லை; சிலர் செல்வ வரவு என்பர்","g":"கலப்பு"},{"t":"பாம்பு துரத்துவது","d":"மனக்கவலை, எதிரிகளால் அச்சம்","g":"தீமை"},{"t":"பாம்பைக் கொல்வது","d":"எதிரிகளை வெல்லுதல்","g":"நன்மை"},{"t":"நாகம் படமெடுத்தல்","d":"தெய்வ அருள்; குலதெய்வ வழிபாடு தேவை என்பர்","g":"கலப்பு"},{"t":"தண்ணீர் தெளிந்தது","d":"மனத் தெளிவு, நல்ல செய்தி","g":"நன்மை"},{"t":"கலங்கிய நீர்","d":"குழப்பம், கவலை","g":"தீமை"},{"t":"வெள்ளம் வருவது","d":"திடீர் மாற்றம், சிரமம்","g":"தீமை"},{"t":"நீரில் மூழ்குவது","d":"கவலை, பொறுப்புச் சுமை","g":"தீமை"},{"t":"ஆற்றில் நீந்துவது","d":"தடைகளை வெல்லுதல்","g":"நன்மை"},{"t":"மழை பெய்வது","d":"செழிப்பு, மகிழ்ச்சி","g":"நன்மை"},{"t":"கடலைக் காண்பது","d":"பெரிய வாய்ப்பு, மனவிரிவு","g":"நன்மை"},{"t":"கிணற்றில் நீர் இறைப்பது","d":"செல்வம் சேரும்","g":"நன்மை"},{"t":"பறப்பது","d":"வெற்றி, மனச்சுதந்திரம்","g":"நன்மை"},{"t":"உயரத்திலிருந்து விழுவது","d":"அச்சம், முயற்சியில் தடை","g":"தீமை"},{"t":"மலை ஏறுவது","d":"உயர்வு, முயற்சியில் வெற்றி","g":"நன்மை"},{"t":"பல் விழுவது","d":"உறவினர் கவலை அல்லது செலவு","g":"தீமை"},{"t":"பல் பிடுங்குவது","d":"வருத்தமான செய்தி","g":"தீமை"},{"t":"புதிய பல் முளைப்பது","d":"புதிய தொடக்கம்","g":"நன்மை"},{"t":"திருமணம் நடப்பது","d":"பொதுவாக சுப செய்தி; சிலர் மாற்றம் என்பர்","g":"கலப்பு"},{"t":"தனக்குத் திருமணம் ஆகாமல் பிறர் திருமணம் காண்பது","d":"விழா அல்லது சுப நிகழ்ச்சி அழைப்பு","g":"நன்மை"},{"t":"மரணம் காண்பது","d":"நீண்ட ஆயுள், பெரிய மாற்றம்","g":"கலப்பு"},{"t":"உறவினர் இறப்பைக் காண்பது","d":"அவர்களுக்கு நீண்ட ஆயுள் என்பர்","g":"கலப்பு"},{"t":"இறந்தவர் பேசுவது","d":"முன்னோர் நினைவு; வழிபாடு தேவை","g":"கலப்பு"},{"t":"பணம் கிடைப்பது","d":"செலவு வரலாம் என்பர்","g":"கலப்பு"},{"t":"பணம் இழப்பது","d":"எதிர்பாராத வரவு என்பர்","g":"கலப்பு"},{"t":"தங்கம் காண்பது","d":"மதிப்பும் செல்வமும்","g":"நன்மை"},{"t":"நகை அணிவது","d":"புகழ், மகிழ்ச்சி","g":"நன்மை"},{"t":"நெருப்பைக் காண்பது","d":"ஆற்றல், சில சமயம் கோபம்","g":"கலப்பு"},{"t":"வீடு தீப்பிடிப்பது","d":"கவலை; பின்னர் மாற்றம்","g":"தீமை"},{"t":"விளக்கு எரிவது","d":"நல்வாழ்வு, ஒளி","g":"நன்மை"},{"t":"விளக்கு அணைவது","d":"தடைகள், கவலை","g":"தீமை"},{"t":"பூக்களைக் காண்பது","d":"மகிழ்ச்சி, நல்ல செய்தி","g":"நன்மை"},{"t":"தாமரைப் பூ","d":"தெய்வ அருள், செல்வம்","g":"நன்மை"},{"t":"மல்லிகைப் பூ","d":"மன அமைதி, காதல்","g":"நன்மை"},{"t":"வாடிய பூ","d":"ஏமாற்றம்","g":"தீமை"},{"t":"கோவிலுக்குச் செல்வது","d":"மன அமைதி, நல்ல பலன்","g":"நன்மை"},{"t":"கோவில் மணி ஒலிப்பது","d":"சுப செய்தி","g":"நன்மை"},{"t":"தெய்வத்தைக் காண்பது","d":"அருளும் பாதுகாப்பும்","g":"நன்மை"},{"t":"பசுவைக் காண்பது","d":"செழிப்பு, நன்மை","g":"நன்மை"},{"t":"யானையைக் காண்பது","d":"மதிப்பு, செல்வம்","g":"நன்மை"},{"t":"யானை துரத்துவது","d":"பெரிய தடை, அச்சம்","g":"தீமை"},{"t":"குதிரை ஏறுவது","d":"முன்னேற்றம்","g":"நன்மை"},{"t":"நாய் குரைப்பது","d":"எச்சரிக்கை; பகைவர் பற்றிய கவனம்","g":"தீமை"},{"t":"நாய் கடிப்பது","d":"நண்பரால் தொல்லை என்பர்","g":"தீமை"},{"t":"பூனை குறுக்கே செல்வது","d":"தடை அல்லது தாமதம்","g":"தீமை"},{"t":"புலியைக் காண்பது","d":"எதிரியின் மீது அச்சம்; தைரியம் தேவை","g":"கலப்பு"},{"t":"சிங்கத்தைக் காண்பது","d":"மரியாதை, வலிமை","g":"நன்மை"},{"t":"குரங்கைக் காண்பது","d":"ஏமாற்றுபவர் அருகில் என்பர்","g":"தீமை"},{"t":"எலியைக் காண்பது","d":"சிறு இழப்பு, தொல்லை","g":"தீமை"},{"t":"பல்லியைக் காண்பது","d":"சிறு எச்சரிக்கை","g":"கலப்பு"},{"t":"தேள் கொட்டுவது","d":"பகைவர் தொல்லை","g":"தீமை"},{"t":"பாம்பு நீரில் செல்வது","d":"தடை நீங்கும்","g":"நன்மை"},{"t":"மீனைக் காண்பது","d":"செல்வ வரவு, குழந்தைப் பேறு என்பர்","g":"நன்மை"},{"t":"மயிலைக் காண்பது","d":"அழகு, மகிழ்ச்சி","g":"நன்மை"},{"t":"கிளி பேசுவது","d":"நல்ல செய்தி","g":"நன்மை"},{"t":"காகம் கரைவது","d":"விருந்தினர் வருகை அல்லது செய்தி","g":"கலப்பு"},{"t":"கருடனைக் காண்பது","d":"பாதுகாப்பு, வெற்றி","g":"நன்மை"},{"t":"ஆந்தையைக் காண்பது","d":"அச்சம், எச்சரிக்கை","g":"தீமை"},{"t":"தேன் கூடு","d":"இனிய வாழ்வு, செல்வம்","g":"நன்மை"},{"t":"தேனீ கொட்டுவது","d":"சிறு தொல்லை","g":"தீமை"},{"t":"பால் காண்பது","d":"செழிப்பு, தூய்மை","g":"நன்மை"},{"t":"பால் பொங்குவது","d":"வளம் பெருகும்","g":"நன்மை"},{"t":"நெய் காண்பது","d":"சுப பலன்","g":"நன்மை"},{"t":"அரிசி காண்பது","d":"உணவு வளம்","g":"நன்மை"},{"t":"உணவு உண்பது","d":"திருப்தி, சுப செய்தி","g":"நன்மை"},{"t":"பழங்கள் உண்பது","d":"மகிழ்ச்சி, ஆரோக்கியம்","g":"நன்மை"},{"t":"தேங்காய் உடைப்பது","d":"தடை நீங்கும்","g":"நன்மை"},{"t":"வாழை மரம்","d":"குடும்ப நலம்","g":"நன்மை"},{"t":"மா மரம் பழுத்தது","d":"செல்வச் செழிப்பு","g":"நன்மை"},{"t":"பயிர் வளர்வது","d":"விளைச்சல், முன்னேற்றம்","g":"நன்மை"},{"t":"பாம்பு புற்று","d":"பழைய தெய்வ வழிபாடு நினைவு","g":"கலப்பு"},{"t":"மலர் மாலை அணிவது","d":"மரியாதை, பாராட்டு","g":"நன்மை"},{"t":"குழந்தையைக் காண்பது","d":"மகிழ்ச்சி, புதிய தொடக்கம்","g":"நன்மை"},{"t":"குழந்தை பிறப்பது","d":"நல்ல செய்தி","g":"நன்மை"},{"t":"குழந்தை அழுவது","d":"கவலை","g":"தீமை"},{"t":"தாயைக் காண்பது","d":"ஆசீர்வாதம்","g":"நன்மை"},{"t":"தந்தையைக் காண்பது","d":"வழிகாட்டுதல், நலம்","g":"நன்மை"},{"t":"குருவைக் காண்பது","d":"அறிவு, ஆசி","g":"நன்மை"},{"t":"நண்பர் சண்டையிடுவது","d":"மனஸ்தாபம்","g":"தீமை"},{"t":"அழுவது","d":"மனப்பாரம் குறையும்","g":"கலப்பு"},{"t":"சிரிப்பது","d":"சிறு கவலை வரலாம் என்பர்","g":"கலப்பு"},{"t":"திருடன் புகுவது","d":"இழப்பு பற்றிய எச்சரிக்கை","g":"தீமை"},{"t":"தேர்வு எழுதுவது","d":"பொறுப்பு பற்றிய மனப்பதற்றம்","g":"கலப்பு"},{"t":"தேர்வில் தவறுவது","d":"தன்னம்பிக்கைக் குறைவு","g":"தீமை"},{"t":"வண்டி ஓட்டுவது","d":"வாழ்வில் கட்டுப்பாடு","g":"நன்மை"},{"t":"வண்டி விபத்து","d":"கவனமாக இருக்க எச்சரிக்கை","g":"தீமை"},{"t":"பயணம் செல்வது","d":"மாற்றம், புதிய வாய்ப்பு","g":"நன்மை"},{"t":"ரயில் பயணம்","d":"முன்னேற்றம்","g":"நன்மை"},{"t":"கப்பல் பயணம்","d":"தொலைவு தொடர்பான வெற்றி","g":"நன்மை"},{"t":"வீடு கட்டுவது","d":"முன்னேற்றம்","g":"நன்மை"},{"t":"வீடு இடிவது","d":"மாற்றம், கவலை","g":"தீமை"},{"t":"புதிய ஆடை அணிவது","d":"மகிழ்ச்சி, புதிய வாய்ப்பு","g":"நன்மை"},{"t":"கிழிந்த ஆடை","d":"மனக்கவலை","g":"தீமை"},{"t":"சூரியனைக் காண்பது","d":"புகழ், ஆரோக்கியம்","g":"நன்மை"},{"t":"சந்திரனைக் காண்பது","d":"மன அமைதி","g":"நன்மை"},{"t":"நட்சத்திரம் விழுவது","d":"எதிர்பாராத மாற்றம்","g":"கலப்பு"},{"t":"இரத்தம் காண்பது","d":"உறவு தொடர்பான செய்தி, செலவு","g":"கலப்பு"},{"t":"மலம் காண்பது","d":"பணவரவு என்பர்","g":"நன்மை"},{"t":"கண்ணாடியில் பார்ப்பது","d":"தன்னை அறிதல்","g":"கலப்பு"},{"t":"சிறையில் இருப்பது","d":"கட்டுப்பாடு, மனச்சுமை","g":"தீமை"},{"t":"பேய் காண்பது","d":"மன அச்சம்; தெய்வ வழிபாடு நல்லது","g":"தீமை"},{"t":"தேர் அல்லது திருவிழா காண்பது","d":"சுப நிகழ்வு","g":"நன்மை"},{"t":"பிச்சை எடுப்பது","d":"எதிர்பாராத உதவி என்பர்","g":"கலப்பு"},{"t":"தானம் கொடுப்பது","d":"புண்ணியம், நல்வாழ்வு","g":"நன்மை"}],"palli_vizhum":{"male":[{"part":"உச்சந்தலை","d":"மரண பயம்; கோவில் குளத்தில் கால் கழுவி வழிபடலாம்"},{"part":"தலை","d":"சண்டை அல்லது கவலை"},{"part":"முடி","d":"உடல்நலக் குறைவு"},{"part":"நெற்றி","d":"பிரிவு அல்லது மனக்கவலை"},{"part":"முகம்","d":"பண ஆதாயம்"},{"part":"இடது கண்","d":"நல்ல செய்தி"},{"part":"வலது கண்","d":"முயற்சியில் தடை"},{"part":"மூக்கு","d":"கவலை அல்லது உடல்நலக் குறைவு"},{"part":"இடது காது","d":"பண வரவு"},{"part":"வலது காது","d":"பொருளாதார உயர்வு"},{"part":"மேல் உதடு","d":"வீட்டில் கருத்து வேறுபாடு"},{"part":"கீழ் உதடு","d":"பணம் பெருகும்"},{"part":"இரு உதடுகள்","d":"கவலை தரும் செய்தி"},{"part":"வாய்","d":"உடல்நலக் குறைவு"},{"part":"கழுத்து","d":"எதிரிகளால் தொல்லை"},{"part":"இடது தோள்","d":"ஆபரணம் அல்லது நன்மை"},{"part":"வலது தோள்","d":"சிறு கருத்து வேறுபாடு"},{"part":"மார்பு","d":"நன்மை, மகிழ்ச்சி"},{"part":"வயிறு","d":"உணவு, விருந்து வாய்ப்பு"},{"part":"இடது பக்க முதுகு","d":"வெற்றி கிடைக்கும்"},{"part":"முதுகு","d":"இழப்பு பற்றிய எச்சரிக்கை"},{"part":"மணிக்கட்டு","d":"வீடு தொடர்பான வேலை"},{"part":"இடது கை","d":"அவமானம் அல்லது மன அழுத்தம்"},{"part":"வலது கை","d":"பிரச்சினை"},{"part":"விரல்கள்","d":"நண்பர் சந்திப்பு, ஆபரணம் பெறுதல்"},{"part":"தொடை","d":"மகிழ்ச்சியான சூழல்"},{"part":"முழங்கால்","d":"அன்பும் பாசமும்"},{"part":"கணுக்கால்","d":"சிறு தொல்லை"},{"part":"பாதம்","d":"நன்மை"},{"part":"குதிகால்","d":"பயணம்"},{"part":"கால்","d":"முயற்சியில் தடை"},{"part":"கால் விரல்கள்","d":"உடல்நலம் கவனிக்க வேண்டும்"}],"female":[{"part":"தலை","d":"மரண பயம்"},{"part":"நெற்றி","d":"உடல்நலக் குறைவு"},{"part":"இடது கண்","d":"விரும்பியவரின் அன்பு"},{"part":"வலது கண்","d":"மன அழுத்தம்"},{"part":"வலது கன்னம்","d":"ஆண் குழந்தை பாக்கியம் என்பர்"},{"part":"வலது காது","d":"பொருளாதார உயர்வு"},{"part":"இடது காது","d":"வருமானம்"},{"part":"மேல் உதடு","d":"அவமானம்"},{"part":"கீழ் உதடு","d":"புதிய பொருள் வாங்குதல்"},{"part":"முதுகு","d":"கவலை தரும் செய்தி"},{"part":"வலது கை","d":"பொருளாதாரத் தடை"},{"part":"இடது கை","d":"மனவருத்தம்"},{"part":"வலது கை நகம்","d":"இழப்பு"},{"part":"இடது கை நகம்","d":"செலவு அதிகரிப்பு"},{"part":"விரல்கள்","d":"புதிய நகை, ஆடை சேர்க்கை"},{"part":"வலது தோள்","d":"துணையுடன் கருத்து வேறுபாடு"},{"part":"இடது தோள்","d":"உறவு சிறக்கும்"},{"part":"மார்பு","d":"நன்மை"},{"part":"தொடை","d":"மகிழ்ச்சி"},{"part":"முழங்கால்","d":"பிறரின் அன்பு"},{"part":"மூட்டு","d":"பிரச்சினை பற்றிய எச்சரிக்கை"},{"part":"கெண்டைக்கால்","d":"விருந்தினர் வருகை"},{"part":"கால்","d":"முயற்சியில் தடை"},{"part":"கால் விரல்கள்","d":"ஆண் குழந்தை பாக்கியம் என்பர்"}],"note":"தீய பலன் என்று கருதப்பட்டால் நீராடி இஷ்ட தெய்வத்தை வழிபடலாம். காஞ்சிபுரம் வரதராஜப் பெருமாள் கோவிலில் உள்ள பொன், வெள்ளிப் பல்லி உருவங்களைத் தொட்டு வணங்குவது பரிகாரமாகக் கூறப்படுகிறது (திருச்சி ரங்கநாதர் கோவிலிலும் உண்டு என்பர்)."},"palli_sollum":{"direction":[{"t":"கிழக்கு","d":"ஆதாயம், நல்ல செய்தி"},{"t":"தென்கிழக்கு","d":"செல்வ ஆதாயம் அல்லது அக்னி பயம் (நூல்களில் வேறுபாடு)"},{"t":"தெற்கு","d":"கவலை அல்லது உறவினர் வருகை (வேறுபாடு)"},{"t":"தென்மேற்கு","d":"நோய், தொல்லை"},{"t":"மேற்கு","d":"மகிழ்ச்சி அல்லது வெற்றி (வேறுபாடு)"},{"t":"வடமேற்கு","d":"நல்ல செய்தி"},{"t":"வடக்கு","d":"பொருள் ஆதாயம் அல்லது இழப்பு (வேறுபாடு)"},{"t":"வடகிழக்கு","d":"வெற்றி, சுப காரியம்"}],"day":[{"t":"ஞாயிறு","d":"கிழக்கு பயம்; தெற்கு நல்லது; மேற்கு சண்டை; வடக்கு ஆதாயம்"},{"t":"திங்கள்","d":"கிழக்கு செல்வ ஆதாயம்; தெற்கு பகை; மேற்கு அதிகாரி ஆதரவு; வடக்கு புதிய ஆடை; வடகிழக்கு திருமணம்"},{"t":"செவ்வாய்","d":"கிழக்கு செழிப்பு; தெற்கு துக்கம்; மேற்கு வெற்றி; வடக்கு எதிரி பயம்; வடகிழக்கு வாகன ஆதாயம்"},{"t":"புதன்","d":"கிழக்கு மகிழ்ச்சி; தெற்கு நோய்; மேற்கு பயம்; வடக்கு மகிழ்ச்சி; வடகிழக்கு வெற்றி"},{"t":"வியாழன்","d":"கிழக்கு பேரிடர்; தெற்கு செல்வ ஆதாயம்; மேற்கு, வடக்கு இழப்பு; வடமேற்கு நல்ல செய்தி; வடகிழக்கு நல்ல உணவு"},{"t":"வெள்ளி","d":"கிழக்கு நல்ல செய்தி; தெற்கு உறவினர் வருகை; மேற்கு மகிழ்ச்சி; வடகிழக்கு எதிரி மீது வெற்றி"},{"t":"சனி","d":"கிழக்கு நல்ல சொற்கள்; தென்கிழக்கு செல்வ ஆதாயம்; தெற்கு அதிகாரிகள் வருகை; தென்மேற்கு நோய்; மேற்கு புதிய ஆடை; வடகிழக்கு திருட்டு பயம்"}],"time":[],"note":"எட்டுத் திசை அட்டவணை நூல்களுக்கு நூல் வேறுபடுகிறது (குறைந்த நம்பகத்தன்மை). கிழமை அட்டவணை ஒரு தளத்தில் மட்டுமே கிடைத்தது. நேரம் வாரியான பலன்கள் நம்பகமாகக் கிடைக்கவில்லை, எனவே காலியாக விடப்பட்டுள்ளது. இவை நம்பிக்கை சார்ந்த தகவல்கள்."},"macha":{"male":[{"part":"நெற்றி","d":"அறிவு, மதிப்பு, செல்வம்"},{"part":"புருவம்","d":"பயணம் அதிகம், சிறந்த குடும்ப வாழ்வு"},{"part":"புருவ நடுவில்","d":"தன்னம்பிக்கை, சிறப்பு"},{"part":"வலது கண்","d":"கலைத்திறன், வெற்றி"},{"part":"இடது கண்","d":"செலவு அதிகம், உணர்ச்சி மிகுதி"},{"part":"மூக்கு நுனி","d":"நல்ல அதிர்ஷ்டம், பயணம்"},{"part":"மூக்கு","d":"முயற்சியால் முன்னேற்றம்"},{"part":"வலது கன்னம்","d":"செல்வமும் மதிப்பும்"},{"part":"இடது கன்னம்","d":"செலவு அதிகம்"},{"part":"வலது காது","d":"நீண்ட ஆயுள், புகழ்"},{"part":"இடது காது","d":"சிறு தடைகள்"},{"part":"மேல் உதடு","d":"காதல், இனிய பேச்சு"},{"part":"கீழ் உதடு","d":"பிடிவாதம், உணர்ச்சி மிகுதி"},{"part":"வாய்","d":"உணவு வசதி, செழிப்பு"},{"part":"நாக்கு","d":"பேச்சுத்திறன், கலை"},{"part":"தாடை","d":"உறுதி, தன்னம்பிக்கை"},{"part":"கழுத்து","d":"செல்வம், வசதி வாழ்வு"},{"part":"வலது தோள்","d":"தைரியம், உயர்வு"},{"part":"இடது தோள்","d":"பொறுப்புச் சுமை"},{"part":"மார்பு வலது","d":"நல்ல வாழ்க்கைத் துணை"},{"part":"மார்பு இடது","d":"உணர்ச்சி மிகுதி"},{"part":"வயிறு","d":"உணவு விருப்பம், வசதி"},{"part":"தொப்புள்","d":"செல்வம், சுகம்"},{"part":"முதுகு","d":"உழைப்பால் உயர்வு"},{"part":"வலது கை","d":"திறமை, செல்வம்"},{"part":"இடது கை","d":"செலவு, பிறருக்கு உதவுதல்"},{"part":"உள்ளங்கை","d":"முயற்சியால் செல்வம்"},{"part":"விரல்","d":"கலைத்திறன்"},{"part":"வலது தொடை","d":"சுகம், நிலபுலம்"},{"part":"இடது தொடை","d":"போராட்டம் பின் வெற்றி"},{"part":"வலது கால்","d":"பயணம், உழைப்பு"},{"part":"இடது கால்","d":"செலவு, அலைச்சல்"},{"part":"பாதம்","d":"வெளிநாடு தொடர்பு, பயணம்"}],"female":[{"part":"நெற்றி","d":"சிறந்த குடும்ப வாழ்வு, மதிப்பு"},{"part":"புருவம்","d":"நல்ல கணவர், குடும்ப மகிழ்ச்சி"},{"part":"வலது கண்","d":"கலைத்திறன், அதிர்ஷ்டம்"},{"part":"இடது கண்","d":"உணர்ச்சி மிகுதி"},{"part":"மூக்கு","d":"தன்மானம், கோபம்"},{"part":"மூக்கு நுனி","d":"அதிர்ஷ்டம்"},{"part":"வலது கன்னம்","d":"அழகும் செல்வமும்"},{"part":"இடது கன்னம்","d":"செலவு அதிகம்"},{"part":"வலது காது","d":"நீண்ட ஆயுள், புகழ்"},{"part":"இடது காது","d":"சிறு தடைகள்"},{"part":"மேல் உதடு","d":"இனிய பேச்சு, அன்பு"},{"part":"கீழ் உதடு","d":"பிடிவாதம்"},{"part":"வாய்","d":"செழிப்பு"},{"part":"நாக்கு","d":"பேச்சுத்திறன்"},{"part":"தாடை","d":"உறுதி"},{"part":"கழுத்து","d":"செல்வம், சுகம்"},{"part":"வலது தோள்","d":"தைரியம்"},{"part":"இடது தோள்","d":"பொறுப்பு"},{"part":"மார்பு வலது","d":"மகிழ்ச்சியான வாழ்வு"},{"part":"மார்பு இடது","d":"உணர்ச்சி மிகுதி"},{"part":"வயிறு","d":"சுகம், உணவு வசதி"},{"part":"தொப்புள்","d":"செல்வம், குழந்தை பாக்கியம்"},{"part":"முதுகு","d":"உழைப்பால் உயர்வு"},{"part":"வலது கை","d":"திறமை, செல்வம்"},{"part":"இடது கை","d":"செலவு"},{"part":"உள்ளங்கை","d":"முயற்சியால் செல்வம்"},{"part":"விரல்","d":"கலைத்திறன்"},{"part":"வலது தொடை","d":"சுகம்"},{"part":"இடது தொடை","d":"போராட்டம் பின் வெற்றி"},{"part":"வலது கால்","d":"பயணம்"},{"part":"இடது கால்","d":"அலைச்சல்"},{"part":"பாதம்","d":"பயணம், வெளியூர் தொடர்பு"}]},"dhana":[{"t":"அன்னதானம்","d":"பசி தீர்த்தல்; பாவம் குறைந்து புண்ணியம் சேரும்; எல்லா தானத்திலும் சிறந்தது","g":""},{"t":"வஸ்திர தானம்","d":"ஆடை வறுமை நீங்கும்; ஆயுள், நல்வாழ்வு","g":""},{"t":"நெய் தானம்","d":"ஆரோக்கியம், குலம் தழைக்கும்","g":""},{"t":"எள் தானம்","d":"சனி தோஷ பாதிப்பு குறையும்; முன்னோர் மகிழ்ச்சி","g":"சனி / அமாவாசை"},{"t":"தங்க தானம்","d":"பாவ நிவர்த்தி, செல்வச் செழிப்பு","g":""},{"t":"பசு தானம்","d":"புண்ணியம் அதிகம்; தலைமுறை நலம்","g":""},{"t":"கல்வி தானம்","d":"அறிவு பெருகும்; புகழ்","g":"குரு"},{"t":"தீப தானம்","d":"இருள் நீங்கி வாழ்வில் ஒளி","g":"கார்த்திகை"},{"t":"நீர் தானம்","d":"தாகம் தீர்த்தல்; கோடையில் சிறந்த புண்ணியம்","g":"தண்ணீர் பந்தல்"},{"t":"பூமி தானம்","d":"நிலச் செல்வம், நிலைத்த புண்ணியம்","g":""},{"t":"தானிய தானம்","d":"உணவுப் பஞ்சம் அணுகாது","g":""},{"t":"குடை தானம்","d":"வெயில் மழையிலிருந்து காப்பு; நல்வாழ்வு","g":""},{"t":"செருப்பு தானம்","d":"கால் நோய் தொந்தரவு குறையும் என்பர்","g":"சனி"},{"t":"போர்வை தானம்","d":"குளிரில் உதவி; புண்ணியம்","g":"சனி"},{"t":"பழ தானம்","d":"ஆரோக்கியம், மகிழ்ச்சி","g":""},{"t":"பால் தானம்","d":"குடும்ப நலம், மன அமைதி","g":"சந்திரன்"},{"t":"தயிர் தானம்","d":"உறவில் இனிமை","g":""},{"t":"வெல்ல தானம்","d":"இனிய வாழ்வு","g":""},{"t":"உப்பு தானம்","d":"கடன் தொல்லை குறையும் என்பர்","g":""},{"t":"தேங்காய் தானம்","d":"தடை நீங்கும்; சுப காரியம்","g":""},{"t":"மருந்து தானம்","d":"நோய் நிவாரணம்; ஆயுள் நலம்","g":""},{"t":"புத்தக தானம்","d":"கல்விச் சிறப்பு","g":"புதன்"},{"t":"பாத்திர தானம்","d":"வீட்டில் பற்றாக்குறை நீங்கும்","g":""},{"t":"மாங்கல்ய / மஞ்சள் குங்கும தானம்","d":"சுமங்கலி பாக்கியம், குடும்ப நலம்","g":"வெள்ளி"},{"t":"வெற்றிலைப் பாக்கு தானம்","d":"மங்கலம்; தாம்பூல தானம் நல்லது","g":""},{"t":"கோ-கிராஸம் (பசுவுக்குப் புல்)","d":"பாவம் குறையும்; தினசரி புண்ணியம்","g":""},{"t":"பறவை உணவு தானம்","d":"உயிர் இரக்கம்; மன அமைதி","g":""},{"t":"தானம் கொடுக்கும் பொது விதி","d":"அமாவாசை, கிரகண நாள், பிறந்த நாளில் தானம் சிறப்பு என்பர்","g":""},{"t":"கிரக தானம் - சூரியன்","d":"கோதுமை, செம்பு, சிவப்பு ஆடை (ஞாயிறு)","g":"ஞாயிறு"},{"t":"கிரக தானம் - சந்திரன்","d":"பச்சரிசி, வெள்ளை ஆடை, பால் (திங்கள்)","g":"திங்கள்"},{"t":"கிரக தானம் - செவ்வாய்","d":"துவரம் பருப்பு, சிவப்பு ஆடை (செவ்வாய்)","g":"செவ்வாய்"},{"t":"கிரக தானம் - புதன்","d":"பாசிப் பயறு, பச்சை ஆடை (புதன்)","g":"புதன்"},{"t":"கிரக தானம் - குரு","d":"கடலைப் பருப்பு, மஞ்சள் ஆடை (வியாழன்)","g":"வியாழன்"},{"t":"கிரக தானம் - சுக்கிரன்","d":"மொச்சை, வெள்ளை ஆடை (வெள்ளி)","g":"வெள்ளி"},{"t":"கிரக தானம் - சனி","d":"எள், இரும்புப் பொருள், கருப்பு ஆடை (சனி)","g":"சனி"},{"t":"கிரக தானம் - ராகு","d":"உளுந்து, கருநீல ஆடை","g":"ராகு"},{"t":"கிரக தானம் - கேது","d":"கொள்ளு, பல வண்ண ஆடை","g":"கேது"}],"vilakku":[{"t":"நல்லெண்ணெய்","d":"தோஷம் நீங்கும்; சனி, பைரவர் வழிபாட்டிற்கு ஏற்றது"},{"t":"பசு நெய்","d":"மிகச் சிறந்தது; செல்வம், மன அமைதி, குடும்ப நலம்"},{"t":"விளக்கெண்ணெய்","d":"புகழ், மகிழ்ச்சி, பக்தி என்பர்"},{"t":"இலுப்பை எண்ணெய்","d":"தெய்வ அருள், குலதெய்வ வழிபாட்டிற்கு உகந்தது"},{"t":"தேங்காய் எண்ணெய்","d":"விநாயகருக்கு உகந்தது; தடை நீங்கும்"},{"t":"வேப்பெண்ணெய்","d":"வீட்டில் செழிப்பு, நோய் தடுப்பு என்பர்"},{"t":"கடலை எண்ணெய்","d":"தவிர்க்கச் சொல்வர் (பலன் குறையும் என்பர்)"},{"t":"பஞ்ச தீப எண்ணெய்","d":"ஐந்து எண்ணெய் கலவை; செல்வம், நலம், வெற்றி"},{"t":"பஞ்சுத் திரி","d":"பொதுவான திரி; குடும்ப நலம்"},{"t":"வாழைத்தண்டுத் திரி","d":"முன்னோர் சாபம் குறையும் என்பர்"},{"t":"தாமரைத் தண்டுத் திரி","d":"பூர்வ பாவ நிவர்த்தி, செல்வம்"},{"t":"மஞ்சள் துணித் திரி","d":"அம்மன் அருள், திருமணத் தடை நீங்கும்"},{"t":"சிவப்பு / சிவந்த துணித் திரி","d":"அம்மன் வழிபாடு; தடை நீக்கம்"},{"t":"வெள்ளை துணித் திரி","d":"மன அமைதி, தெய்வ அருள்"},{"t":"எருக்கம் பட்டைத் திரி","d":"விநாயகர் அருள், தடை நீங்கும்"},{"t":"கிழக்கு நோக்கி","d":"துன்பம் நீங்கி நலம், பொது சிறப்பு"},{"t":"மேற்கு நோக்கி","d":"கடன், பகை, தோஷம் நீங்கும் என்பர்"},{"t":"வடக்கு நோக்கி","d":"திருமணம், செல்வம், சுப காரியம்"},{"t":"தெற்கு நோக்கி","d":"தவிர்ப்பர்; பாதகம் என்பர்"},{"t":"ஒரு முகம்","d":"மத்திம பலன்"},{"t":"இரு முகம்","d":"குடும்ப ஒற்றுமை"},{"t":"மூன்று முகம்","d":"புத்திர பாக்கியம்"},{"t":"ஐந்து முகம்","d":"செல்வம், அனைத்து நலன்"},{"t":"ஞாயிறு விளக்கு","d":"சூரிய வழிபாடு; ஆரோக்கியம்"},{"t":"திங்கள் விளக்கு","d":"சிவ வழிபாடு; மன அமைதி"},{"t":"செவ்வாய் விளக்கு","d":"முருகன், அம்மன்; தடை நீங்கும்"},{"t":"புதன் விளக்கு","d":"பெருமாள் வழிபாடு; கல்வி"},{"t":"வியாழன் விளக்கு","d":"குரு, தட்சிணாமூர்த்தி; அறிவு, செல்வம்"},{"t":"வெள்ளி விளக்கு","d":"லட்சுமி கடாட்சம்; செல்வம்"},{"t":"சனி விளக்கு","d":"சனி தோஷம் குறையும்; எள் எண்ணெய்"},{"t":"காலை (பிரம்ம முகூர்த்தம்)","d":"மன அமைதி, நலம்"},{"t":"மாலை (சந்தி நேரம்)","d":"லட்சுமி வாசம், வீட்டில் செழிப்பு"},{"t":"அகல் / மண் விளக்கு","d":"எளிய, சிறந்த பலன்"},{"t":"வெள்ளி / பித்தளை விளக்கு","d":"செல்வம், நிலைத்த பலன்"},{"t":"எலுமிச்சை விளக்கு (ராகு காலம்)","d":"துர்க்கை வழிபாடு; தடை நீங்கும்"},{"t":"தீபம் தள்ளுதல் / மலை ஏறுதல்","d":"தடை நீங்கும்"},{"t":"குறிப்பு","d":"நல்லெண்ணெய், நெய், இலுப்பை, விளக்கெண்ணெய், தேங்காய் எண்ணெய் பற்றி இணையத் தளங்கள் ஒத்துப்போகின்றன; திசை, திரி விவரங்கள் மரபு வழி சொற்கள், தளங்களில் வேறுபடலாம்."}],"gowri":{"day":{"0":["உத்தி","அமிர்தம்","ரோகம்","லாபம்","தனம்","சுகம்","சோரம்","விஷம்"],"1":["அமிர்தம்","விஷம்","ரோகம்","லாபம்","தனம்","சுகம்","சோரம்","உத்தி"],"2":["ரோகம்","லாபம்","தனம்","சுகம்","சோரம்","உத்தி","விஷம்","அமிர்தம்"],"3":["லாபம்","தனம்","சுகம்","சோரம்","விஷம்","உத்தி","அமிர்தம்","ரோகம்"],"4":["தனம்","சுகம்","சோரம்","உத்தி","அமிர்தம்","விஷம்","ரோகம்","லாபம்"],"5":["சுகம்","சோரம்","உத்தி","விஷம்","அமிர்தம்","ரோகம்","லாபம்","தனம்"],"6":["சோரம்","உத்தி","விஷம்","அமிர்தம்","ரோகம்","லாபம்","தனம்","சுகம்"]},"night":{"0":["தனம்","சுகம்","சோரம்","விஷம்","உத்தி","அமிர்தம்","ரோகம்","லாபம்"],"1":["சுகம்","சோரம்","உத்தி","அமிர்தம்","விஷம்","ரோகம்","லாபம்","தனம்"],"2":["சோரம்","உத்தி","விஷம்","அமிர்தம்","ரோகம்","லாபம்","தனம்","சுகம்"],"3":["உத்தி","அமிர்தம்","ரோகம்","லாபம்","தனம்","சுகம்","சோரம்","விஷம்"],"4":["அமிர்தம்","விஷம்","ரோகம்","லாபம்","தனம்","சுகம்","சோரம்","உத்தி"],"5":["ரோகம்","லாபம்","தனம்","சுகம்","சோரம்","உத்தி","விஷம்","அமிர்தம்"],"6":["லாபம்","தனம்","சுகம்","சோரம்","உத்தி","விஷம்","அமிர்தம்","ரோகம்"]},"meaning":{"உத்தி":{"d":"உத்தி - உத்தியோகம், அலுவல் தொடங்க நல்லது","good":true},"அமிர்தம்":{"d":"அமிர்தம் - மிகச் சிறந்த நேரம், எல்லா சுப காரியத்துக்கும் ஏற்றது","good":true},"ரோகம்":{"d":"ரோகம் - நோய்/துன்பம் தரும் நேரம், சுப காரியம் தவிர்க்கவும்","good":false},"லாபம்":{"d":"லாபம் - ஆதாயம் தரும் நேரம், வணிகம்/முதலீட்டுக்கு நல்லது","good":true},"தனம்":{"d":"தனம் - செல்வம் சேரும் நேரம், பணம் தொடர்பான செயலுக்கு நல்லது","good":true},"சுகம்":{"d":"சுகம் - சுகமும் நலமும் தரும் நேரம், சுப காரியத்துக்கு நல்லது","good":true},"சோரம்":{"d":"சோரம் - இழப்பு/திருட்டு நேரம், சுப காரியம் தவிர்க்கவும்","good":false},"விஷம்":{"d":"விஷம் - தீய பலன் தரும் நேரம், தவிர்க்கவும்","good":false}}},"pancha":{"birds":{"வல்லூறு":{"d":"வல்லூறு (கழுகு) - முதல் பறவை; அஸ்வினி முதல் மிருகசீரிடம் வரை சுக்ல பட்சத்தில்"},"ஆந்தை":{"d":"ஆந்தை - இரண்டாம் பறவை; இரவில் விழிக்கும் பறவை"},"காகம்":{"d":"காகம் - மூன்றாம் பறவை; இரு பட்சத்திலும் உத்திரம் முதல் விசாகம் வரை"},"கோழி":{"d":"கோழி - நான்காம் பறவை; அனுஷம் முதல் உத்திராடம் வரை சுக்ல பட்சத்தில்"},"மயில்":{"d":"மயில் - ஐந்தாம் பறவை; திருவோணம் முதல் ரேவதி வரை சுக்ல பட்சத்தில்"}},"bird_by_nakshatra":{"shukla":["வல்லூறு","வல்லூறு","வல்லூறு","வல்லூறு","வல்லூறு","ஆந்தை","ஆந்தை","ஆந்தை","ஆந்தை","ஆந்தை","ஆந்தை","காகம்","காகம்","காகம்","காகம்","காகம்","கோழி","கோழி","கோழி","கோழி","கோழி","மயில்","மயில்","மயில்","மயில்","மயில்","மயில்"],"krishna":["மயில்","மயில்","மயில்","மயில்","மயில்","கோழி","கோழி","கோழி","கோழி","கோழி","கோழி","காகம்","காகம்","காகம்","காகம்","காகம்","ஆந்தை","ஆந்தை","ஆந்தை","ஆந்தை","ஆந்தை","வல்லூறு","வல்லூறு","வல்லூறு","வல்லூறு","வல்லூறு","வல்லூறு"]},"activities":{"ஊண்":{"d":"உணவு உண்ணும் நிலை - நடுத்தர நன்மை","good":true},"நடை":{"d":"நடக்கும் நிலை - சாதாரண பலன்","good":true},"அரசு":{"d":"ஆட்சி செய்யும் நிலை - மிகச் சிறந்த நிலை, வெற்றி தரும்","good":true},"துயில்":{"d":"தூங்கும் நிலை - சோம்பல், பலன் குறைவு","good":false},"சாவு":{"d":"சாகும் நிலை - மிக மோசம், புதிய செயல் தவிர்க்கவும்","good":false}},"notes":["timetable: நம்பகமான முழு அட்டவணை (கிழமை/பட்சம்/5 சாமம்) எந்த மூலத்திலும் கிடைக்கவில்லை, அதனால் விடப்பட்டது","gowri: திங்கள், செவ்வாய், புதன், வியாழன் - 2 மூலங்களில் சரிபார்க்கப்பட்டது; ஞாயிறு, வெள்ளி, சனி - astroved அட்டவணையில் மட்டும் (பாரம்பரிய வரிசையுடன் ஒத்துப்போகிறது)","gowri: அமிர்தம் = அமுதம் (சில தளங்களில் அமுதம்); உத்தி = உத்தியோகம்","pancha: நட்சத்திர-பறவை பிரிவில் மூலங்கள் மாறுபடுகின்றன (5/6/5/5/6 vs 5/5/5/5/7 vs 5/6/5/6/5); பெரும்பான்மை முறை (5,6,5,5,6) எடுக்கப்பட்டது","pancha: கிருஷ்ண பட்சம் (தேய்பிறை) - வல்லூறு-மயில், ஆந்தை-கோழி இடம் மாறும்; காகம் மாறாது - இது hindu-blog மூலத்தில் மட்டும் முழுமையாக உள்ளது (மற்றொன்று மாற்றம் இருப்பதாக மட்டும் கூறுகிறது)","pancha: krishna பட்டியலில் கோழி 6 (ஆர்த்ரா-பூரம்) , ஆந்தை 5 (அனுஷம்-உத்திராடம்) - shukla-வின் மாறுபாடு"]},"manaiyadi":[{"adi":6,"d":"நன்மை","good":true},{"adi":7,"d":"ஏழ்மை","good":false},{"adi":8,"d":"இராஜ்ஜிய யோகம்","good":true},{"adi":9,"d":"மிகவும் தீயது","good":false},{"adi":10,"d":"பால் சோறு உண்டு","good":true},{"adi":11,"d":"வளம், புத்திர சம்பத்து","good":true},{"adi":12,"d":"ஏழ்மை, குழந்தை குறைவு","good":false},{"adi":13,"d":"நோய், எதிரி உண்டு","good":false},{"adi":14,"d":"நித்தம் பகை, நஷ்டம்","good":false},{"adi":15,"d":"நிலை பாதிப்பு","good":false},{"adi":16,"d":"செல்வம் உண்டு","good":true},{"adi":17,"d":"அரச அந்தஸ்து","good":true},{"adi":18,"d":"நஷ்டம்","good":false},{"adi":19,"d":"மனைவி, மக்கள் இழப்பு","good":false},{"adi":20,"d":"மகிழ்ச்சி, வளம்","good":true},{"adi":21,"d":"நன்மை","good":true},{"adi":22,"d":"எதிரி அஞ்சுவான்","good":true},{"adi":23,"d":"தீராத நோய்","good":false},{"adi":24,"d":"மனைவிக்கு கண்டம்","good":false},{"adi":25,"d":"தெய்வ அருள் இல்லை","good":false},{"adi":26,"d":"இந்திரன் போல வாழ்வு","good":true},{"adi":27,"d":"வளம், செல்வம்","good":true},{"adi":28,"d":"ஐஸ்வர்யம்","good":true},{"adi":29,"d":"சுற்றம் பெருகும்","good":true},{"adi":30,"d":"லட்சுமி கடாட்சம்","good":true},{"adi":31,"d":"சிவ கடாட்சம், நன்மை","good":true},{"adi":32,"d":"இறையருள் பெற்று வாழ்வு","good":true},{"adi":33,"d":"நன்மை உண்டு","good":true},{"adi":34,"d":"வீட்டை விட்டு விரட்டும்","good":false},{"adi":35,"d":"ஜீவனம் உண்டு","good":true},{"adi":36,"d":"அரச அந்தஸ்து","good":true},{"adi":37,"d":"இன்பமும் லாபமும்","good":true},{"adi":38,"d":"நினைத்த காரியம் கைகூடாது","good":false},{"adi":39,"d":"ஆக்கம், வளர்ச்சி","good":true},{"adi":40,"d":"எதிரிகளால் பாதிப்பு","good":false},{"adi":41,"d":"குபேர சம்பத்து","good":true},{"adi":42,"d":"லட்சுமி கடாட்சம்","good":true},{"adi":43,"d":"நன்மை இல்லை","good":false},{"adi":44,"d":"கண் பாதிப்பு","good":false},{"adi":45,"d":"நல்ல மக்கட்பேறு","good":true},{"adi":46,"d":"வீட்டை இழப்பர்","good":false},{"adi":47,"d":"தொடர்ந்த ஏழ்மை","good":false},{"adi":48,"d":"நெருப்பு கண்டம்","good":false},{"adi":49,"d":"தீய ஆவிகள் பாதிப்பு","good":false},{"adi":50,"d":"நன்மை உண்டு","good":true},{"adi":51,"d":"வழக்கு ஏற்படும்","good":false},{"adi":52,"d":"தானியம் பெருகும்","good":true},{"adi":53,"d":"வீண் செலவு","good":false},{"adi":54,"d":"லாபம்","good":true},{"adi":55,"d":"பந்து விரோதம்","good":false},{"adi":56,"d":"புத்திர உற்பத்தி","good":true},{"adi":57,"d":"புத்திரர் குறைவு","good":false},{"adi":58,"d":"விரோதம் வளரும்","good":false},{"adi":59,"d":"சுப தரிசனம்","good":true},{"adi":60,"d":"பொருள் விருத்தி","good":true},{"adi":61,"d":"பகை ஏற்படும்","good":false},{"adi":62,"d":"வறுமை உண்டாகும்","good":false},{"adi":63,"d":"இருப்பு குறையும்","good":false},{"adi":64,"d":"வெகு சம்பத்து","good":true},{"adi":65,"d":"பெண் நாசம்","good":false},{"adi":66,"d":"புத்திர பாக்கியம்","good":true},{"adi":67,"d":"பயம் உண்டாகும்","good":false},{"adi":68,"d":"திரவிய லாபம்","good":true},{"adi":69,"d":"அக்னி கண்டம்","good":false},{"adi":70,"d":"அன்னியருக்குப் பலன்","good":true},{"adi":71,"d":"பிரியம்","good":true},{"adi":72,"d":"வெகு பாக்கியம்","good":true},{"adi":73,"d":"வாகன பிராப்தி","good":true},{"adi":74,"d":"பிரபல விருத்தி","good":true},{"adi":75,"d":"சுகம் உண்டு","good":true},{"adi":76,"d":"புத்திர குறைவு","good":false},{"adi":77,"d":"அமோக வாழ்வு","good":true},{"adi":78,"d":"புத்திர தோஷம்","good":false},{"adi":79,"d":"கால்நடை விருத்தி","good":true},{"adi":80,"d":"லட்சுமி வாசம்","good":true},{"adi":81,"d":"இடி விழும் அபாயம்","good":false},{"adi":82,"d":"ரோஷம், கோபம்","good":false},{"adi":83,"d":"மரண பயம்","good":false},{"adi":84,"d":"வருவாய் பெருகி சௌக்கியம்","good":true},{"adi":85,"d":"ஸ்ரீமான்","good":true},{"adi":86,"d":"ஹிம்சை அதிகம்","good":false},{"adi":87,"d":"தண்டனை உண்டு","good":false},{"adi":88,"d":"சௌக்கியம்","good":true},{"adi":89,"d":"பல வீடு கட்டுவான்","good":true},{"adi":90,"d":"போக பாக்கியம்","good":true},{"adi":91,"d":"சிறந்த கல்வி","good":true},{"adi":92,"d":"ஐஸ்வர்யம்","good":true},{"adi":93,"d":"தேசாந்திர வாழ்க்கை","good":false},{"adi":94,"d":"அன்னிய தேசம் செல்வான்","good":true},{"adi":95,"d":"தனவான்","good":true},{"adi":96,"d":"வேறு பிரதேசம் செல்வான்","good":true},{"adi":97,"d":"கப்பல் வியாபாரம்","good":true},{"adi":98,"d":"வேறு நாடு செல்வான்","good":true},{"adi":99,"d":"இராஜ்ஜியம் ஆள்வான்","good":true},{"adi":100,"d":"க்ஷேமத்துடன் வாழ்வு","good":true},{"adi":101,"d":"பெரும் செல்வம் சேரும்","good":true,"low":true},{"adi":102,"d":"நண்பர் உதவி கிடைக்கும்","good":true,"low":true},{"adi":103,"d":"தண்டனை ஏற்படும்","good":false,"low":true},{"adi":104,"d":"தொழிலில் லாபம் இல்லை","good":false,"low":true},{"adi":105,"d":"பெண் குழந்தைக்கு நோய்","good":false,"low":true},{"adi":106,"d":"செல்வம் பெருகும்","good":true,"low":true},{"adi":107,"d":"பெரும் செல்வம் சேரும்","good":true,"low":true},{"adi":108,"d":"இறையருள் நிறைந்த வீடு","good":true,"low":true}],"manaiyadi_note":"நீளம், அகலம் இரண்டும் நல்ல எண்ணில் வர வேண்டும். அறையின் உள் அளவை எடுக்க வேண்டும் (சுவர் தடிமன் தனியே). கெட்ட எண் வந்தால் சில அங்குலம் கூட்டி/குறைத்து நல்ல எண்ணுக்கு மாற்றலாம். நீளம்:அகலம் 1:2 க்கு மிகக்கூடாது. 101 முதல் 108 வரை ஒரே மூலம்; கவனமாக உறுதி செய்யவும்.","kari":{"சித்திரை":[6,15],"வைகாசி":[7,16,17],"ஆனி":[1,6],"ஆடி":[2,10,20],"ஆவணி":[2,9,28],"புரட்டாசி":[16,29],"ஐப்பசி":[6,20],"கார்த்திகை":[1,10,17],"மார்கழி":[6,9,11],"தை":[1,2,3,11,17],"மாசி":[15,16,17],"பங்குனி":[6,15,19]},"kari_note":"கரி நாட்களில் திருமணம், கிரகப்பிரவேசம், புது முயற்சி, முக்கிய முடிவு, பயணம் தவிர்க்கவும். இந்நாளில் மரணம் நேர்ந்தால் பரிகாரம் செய்வர். புரட்டாசி 16,29 (ஒரு மூலத்தில் 16,19). இது தமிழக, கேரள மரபு; வட்டாரத்தால் மாறும்.","vastu":{"சித்திரை":{"day":10,"nak":null,"time":"1½ நாழிகை (சுமார் 36 நிமிடம்); காலை நேரம் ஆண்டுதோறும் மாறும்","d":"வாஸ்து புருஷன் விழிக்கும் நாள்; பூமி பூஜைக்கு உகந்தது"},"வைகாசி":{"day":21,"nak":null,"time":"1½ நாழிகை (சுமார் 36 நிமிடம்); காலை நேரம் ஆண்டுதோறும் மாறும்","d":"வாஸ்து புருஷன் விழிக்கும் நாள்; பூமி பூஜைக்கு உகந்தது"},"ஆடி":{"day":11,"nak":null,"time":"1½ நாழிகை (சுமார் 36 நிமிடம்); காலை நேரம் ஆண்டுதோறும் மாறும்","d":"வாஸ்து புருஷன் விழிக்கும் நாள்; பூமி பூஜைக்கு உகந்தது"},"ஆவணி":{"day":6,"nak":null,"time":"1½ நாழிகை (சுமார் 36 நிமிடம்); காலை நேரம் ஆண்டுதோறும் மாறும்","d":"வாஸ்து புருஷன் விழிக்கும் நாள்; பூமி பூஜைக்கு உகந்தது"},"ஐப்பசி":{"day":11,"nak":null,"time":"1½ நாழிகை (சுமார் 36 நிமிடம்); காலை நேரம் ஆண்டுதோறும் மாறும்","d":"வாஸ்து புருஷன் விழிக்கும் நாள்; பூமி பூஜைக்கு உகந்தது"},"கார்த்திகை":{"day":8,"nak":null,"time":"1½ நாழிகை (சுமார் 36 நிமிடம்); காலை நேரம் ஆண்டுதோறும் மாறும்","d":"வாஸ்து புருஷன் விழிக்கும் நாள்; பூமி பூஜைக்கு உகந்தது"},"தை":{"day":12,"nak":null,"time":"1½ நாழிகை (சுமார் 36 நிமிடம்); காலை நேரம் ஆண்டுதோறும் மாறும்","d":"வாஸ்து புருஷன் விழிக்கும் நாள்; பூமி பூஜைக்கு உகந்தது"},"மாசி":{"day":22,"nak":null,"time":"1½ நாழிகை (சுமார் 36 நிமிடம்); காலை நேரம் ஆண்டுதோறும் மாறும்","d":"வாஸ்து புருஷன் விழிக்கும் நாள்; பூமி பூஜைக்கு உகந்தது"}},"vastu_note":"பூமி பூஜை, மனை/கட்டுமானம் தொடக்கம், கிரகப்பிரவேசம், புதுப்பித்தல், கடை திறப்பு ஆகியவற்றுக்கு உகந்தது. ஆங்கில தேதி ஆண்டுதோறும் மாறும்; தமிழ் மாத தேதி நிலையானது. பிற மாதங்களில் வாஸ்து நாள் இல்லை (மார்கழி, பங்குனி, ஆனி, புரட்டாசி). நட்சத்திரம் மூலங்களில் இல்லை.","thanishta":{"rule":"சந்திரன் அவிட்டம் 3ஆம் பாதம் முதல் ரேவதி வரை (கும்ப, மீன ராசி) சஞ்சரிக்கும் சுமார் 5 நாட்கள் பஞ்சகம். அவிட்டம் பாதி, சதயம், பூரட்டாதி, உத்திரட்டாதி, ரேவதி நட்சத்திரங்கள். சந்திரன் ரேவதியை விட்டு அசுவினியில் நுழைந்ததும் முடியும்.","types":[{"day":"ஞாயிறு","name":"ரோக பஞ்சகம்","d":"உடல்நலக் குறைவு; யாகம், கடின உழைப்பு தவிர்க்கவும்"},{"day":"திங்கள்","name":"ராஜ பஞ்சகம்","d":"அரசு சார்ந்த காரியம், புது வேலை தவிர்க்கவும்"},{"day":"செவ்வாய்","name":"அக்னி பஞ்சகம்","d":"தீ விபத்து அச்சம்; கட்டுமானம், கிரகப்பிரவேசம் தவிர்க்கவும்"},{"day":"புதன்","name":"தோஷமில்லை","d":"புதன் அன்று தொடங்கும் பஞ்சகம் தோஷமற்றது என்பர்"},{"day":"வியாழன்","name":"தோஷமில்லை","d":"வியாழன் அன்று தொடங்கும் பஞ்சகம் தோஷமற்றது என்பர்"},{"day":"வெள்ளி","name":"சோர பஞ்சகம்","d":"திருட்டு, பண இழப்பு அச்சம்; நீண்ட பயணம் தவிர்க்கவும்"},{"day":"சனி","name":"மிருத்யு பஞ்சகம்","d":"துன்பம், விபத்து அச்சம்; சுபகாரியம் தவிர்க்கவும்"}],"avoid":["தெற்கு திசைப் பயணம்","கூரை போடுதல், பழுது பார்த்தல்","புதிய கட்டில் செய்தல்","விறகு, மரம் சேகரித்தல்","பஞ்சகத்தில் தகனம் (தனி பரிகாரம் தேவை)","திருமணம், கிரகப்பிரவேசம் போன்ற சுபகாரியம்"],"parihara":"தகனத்தில் குசம்/அருகம்புல்லால் ஐந்து பிம்பம் செய்து சேர்த்து எரிப்பர். தெற்கு பயணத்துக்கு அனுமனை வழிபடவும். சிவ, விஷ்ணு மந்திரம், தானம் செய்யவும். வேறு மூலத்தில் மத்யம பஞ்சகம் என்ற பெயரும் வருகிறது; வார நாள் குறிக்கப்படவில்லை."},"ashtami_note":"அஷ்டமி, நவமி ரிக்த (தாழ்ந்த) திதிகள்; புது முயற்சி, சுபகாரியம் தவிர்ப்பர். கோகுலாஷ்டமி, பைரவாஷ்டமி, ராமநவமி, நவராத்திரி அஷ்டமி/நவமி (ஆயுத பூஜை) போன்ற தெய்வ வழிபாட்டு நாட்கள் விதிவிலக்கு. (இந்த குறிப்பு பொது மரபு; தனி மூலம் சரிபார்க்கப்படவில்லை.)"};
 var VAARAM_TA = ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி'];
 var MORE_ITEMS = [
-  { g: 'ஜோதிட கணக்கீடு', list: [['palan', '📜', 'ஜாதகா பலன்'], ['age', '🎂', 'வயது கணக்கீடு'], ['muhurtham', '💍', 'சுப முகூர்த்த நாட்கள்'], ['match', '💞', 'திருமணப் பொருத்தம்'], ['numero', '🔢', 'எண் கணிதம்'], ['nazhigai', '🕰', 'நாழிகை converter'], ['chandra', '🌙', 'சந்திராஷ்டமம் Calculator']] },
+  { g: 'ஜோதிட கணக்கீடு', list: [['palan', '📜', 'ஜாதகா பலன்'], ['prasava', '👶', 'குழந்தை பிறக்கும் நல்ல நேரம்'], ['peyar', '🍼', 'குழந்தை பெயர் சூட்டு'], ['age', '🎂', 'வயது கணக்கீடு'], ['muhurtham', '💍', 'சுப முகூர்த்த நாட்கள்'], ['match', '💞', 'திருமணப் பொருத்தம்'], ['numero', '🔢', 'எண் கணிதம்'], ['nazhigai', '🕰', 'நாழிகை converter'], ['chandra', '🌙', 'சந்திராஷ்டமம் Calculator']] },
   { g: 'முக்கிய பலன்கள்', list: [['kanavu', '💭', 'கனவு பலன்கள்'], ['pvizhum', '🦎', 'பல்லி விழும் பலன்கள்'], ['psollum', '🔔', 'பல்லி சொல்லும் பலன்கள்'], ['manai', '🏠', 'மனையடி சாஸ்திரம்'], ['thara', '⭐', 'தாரா பலன்கள்'], ['macha', '🔍', 'மச்ச பலன்கள்'], ['dhana', '🎁', 'தான பலன்கள்'], ['vilakku', '🪔', 'விளக்கு ஏற்றும் பலன்கள்']] },
   { g: 'ஆன்மிக தகவல்கள்', list: [['today', '📅', 'இன்றைய பஞ்சாங்கம்'], ['rahu', '⏱', 'இராகு, குளிகை, எமகண்டம்'], ['gowri', '🌿', 'கௌரி பஞ்சாங்கம்'], ['horai', '🪐', 'கிரக ஓரைகளின் காலம்'], ['kari', '⚠', 'கரி நாட்கள், அஷ்டமி, நவமி, தசமி'], ['vastu', '🏡', 'வாஸ்து நாட்கள்'], ['pancha', '🐦', 'பஞ்ச பட்சி சாஸ்திரம்'], ['jsearch', '🔎', 'ஜோதிட தேடல்'], ['thanishta', '🌟', 'தனிஷ்டா பஞ்சமி'], ['calendar', '🗓', 'மாத பஞ்சாங்கம்']] },
   { g: 'மேலும் கருவிகள்', list: [['prasna', '🔮', 'பிரசன்னம்'], ['jamam', '🧭', 'ஜாமக்கோள்'], ['kp', '🧮', 'கே.பி பிரசன்னம்'], ['settings', '⚙', 'அமைப்புகள்']] }
@@ -3536,6 +3563,533 @@ function extraPalan(F, c, per, tz0, now, add) {
         'மிக வலுவான சுப வீடு: ' + best[0][0] + 'ம் வீடு (' + best[0][1] + ')' + '; குறைவானது: ' + best[best.length - 1][0] + 'ம் வீடு (' + best[best.length - 1][1] + ').']) + '\nகிரகங்கள் நிற்கும் ராசியில் அவர்களின் தனி அஷ்டவர்க்க புள்ளி (பிந்து):\n' + bl(pl7) + '\nகிரக வாரியாக அஷ்டவர்க்க அட்டவணை (வீடு 1-12 லக்னத்திலிருந்து):', tbl: avTable(F, av) });
 }
 
+/* ---------- ஷட்பலம் & பாவ பலம் (Parashara method, BPHS ch.27-28) ---------- */
+var SB_P = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
+var SB_DEB = { sun: 190, moon: 213, mars: 118, mercury: 345, jupiter: 275, venus: 177, saturn: 20 };
+var SB_OWN = { sun: [4], moon: [3], mars: [0, 7], mercury: [2, 5], jupiter: [8, 11], venus: [1, 6], saturn: [9, 10] };
+var SB_MT = { sun: [4, 0, 20], moon: [1, 4, 30], mars: [0, 0, 12], mercury: [5, 16, 20], jupiter: [8, 0, 10], venus: [6, 0, 15], saturn: [10, 0, 20] };
+var SB_FR = { sun: ['moon', 'mars', 'jupiter'], moon: ['sun', 'mercury'], mars: ['sun', 'moon', 'jupiter'], mercury: ['sun', 'venus'], jupiter: ['sun', 'moon', 'mars'], venus: ['mercury', 'saturn'], saturn: ['mercury', 'venus'] };
+var SB_EN = { sun: ['venus', 'saturn'], moon: [], mars: ['mercury'], mercury: ['moon'], jupiter: ['mercury', 'venus'], venus: ['sun', 'moon'], saturn: ['sun', 'moon', 'mars'] };
+var SB_LORD = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];
+var SB_NAIS = { sun: 60, moon: 51.43, venus: 42.85, jupiter: 34.28, mercury: 25.71, mars: 17.14, saturn: 8.57 };
+var SB_MIN = { sun: 6.5, moon: 6, mars: 5, mercury: 7, jupiter: 6.5, venus: 5.5, saturn: 5 };
+var SB_WDL = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
+var SB_HORA = ['sun', 'venus', 'mercury', 'moon', 'saturn', 'jupiter', 'mars'];
+// mean heliocentric longitudes (deg, J2000 + rate per Julian century) – used only for Cheshta Bala
+var SB_MEAN = { mercury: [252.25084, 149472.67411175], venus: [181.97973, 58517.81538729], mars: [355.45332, 19140.30268499], jupiter: [34.40438, 3034.74612775], saturn: [49.94432, 1222.49362201] };
+
+function sbN(x) { x = x % 360; return x < 0 ? x + 360 : x; }
+function sbDiff(a, b) { var d = Math.abs(sbN(a) - sbN(b)); return d > 180 ? 360 - d : d; }
+function sbRel(p, q, lonP, lonQ) {            // compound relationship of p toward planet q: 0..5 -> adhisatru..adhimitra
+  var nat = SB_FR[p].indexOf(q) >= 0 ? 1 : SB_EN[p].indexOf(q) >= 0 ? -1 : 0;
+  var h = (Math.floor(sbN(lonQ) / 30) - Math.floor(sbN(lonP) / 30) + 12) % 12;
+  var tmp = [1, 2, 3, 9, 10, 11].indexOf(h) >= 0 ? 1 : -1;
+  return nat + tmp;                            // 2 adhimitra, 1 mitra, 0 sama, -1 satru, -2 adhisatru
+}
+var SB_REL_PTS = { '2': 22.5, '1': 15, '0': 7.5, '-1': 3.75, '-2': 1.875 };
+function sbAspect(src, d) {                    // aspect strength (virupa) of planet src on a point d degrees ahead of it
+  d = sbN(d);
+  var h = Math.floor(d / 30) + 1;
+  if (src === 'mars' && (h === 4 || h === 8)) return 60;
+  if (src === 'jupiter' && (h === 5 || h === 9)) return 60;
+  if (src === 'saturn' && (h === 3 || h === 10)) return 60;
+  if (d < 30) return 0;
+  if (d < 60) return (d - 30) / 2;
+  if (d < 90) return (d - 60) + 15;
+  if (d < 120) return (120 - d) / 2 + 30;
+  if (d < 150) return 150 - d;
+  if (d < 180) return (d - 150) * 2;
+  if (d < 300) return (300 - d) / 2;
+  return 0;
+}
+function sbWeekdayAtJ(jde, tz) { return new Date((jde - 2440587.5) * 86400000 + tz * 3600000).getUTCDay(); }
+function sbSankranti(A, jde, ay, tz, mesha) {  // weekday of the last solar sign ingress (or last Mesha ingress)
+  var sid = function (j) { return sbN(A.sunTrue(j).lon - ay); };
+  var L = sid(jde), tgt = mesha ? 0 : Math.floor(L / 30) * 30;
+  var f = function (j) { var d = sbN(sid(j) - tgt); return d > 180 ? d - 360 : d; };   // >=0 after the ingress
+  var hi = jde, lo = jde;
+  for (var k = 0; k < 800 && f(lo) >= 0; k++) lo -= 0.5;
+  for (var i = 0; i < 40; i++) { var mid = (lo + hi) / 2; if (f(mid) >= 0) hi = mid; else lo = mid; }
+  return sbWeekdayAtJ((lo + hi) / 2, tz);
+}
+
+function shadbalaOf(A, c) {
+  var tz = c.input.tz != null ? c.input.tz : 5.5, ay = c.ayanamsa, jde = c.jde;
+  var L = {}; SB_P.forEach(function (p) { L[p] = c.byId[p].lon; });
+  var lagLon = c.lagna.lon, lagSign = Math.floor(lagLon / 30);
+  var trop = function (p) { return sbN(L[p] + ay); };
+  var out = {};
+  // --- time facts
+  var ms = c.utcMs, sr = c.panchang.sunriseMs, ss = c.panchang.sunsetMs;
+  if (ms < sr) { sr -= 86400000; ss -= 86400000; }          // born before sunrise: previous day's sunrise/sunset
+  var isDay = ms >= sr && ms < ss;
+  var noon = (sr + ss) / 2, dt = ((ms - noon) / 3600000) % 24; if (dt > 12) dt -= 24; if (dt < -12) dt += 24;
+  var hoursFromNoon = Math.abs(dt);
+  var elong = sbN(L.moon - L.sun), dEl = elong > 180 ? 360 - elong : elong;
+  var wd = c.panchang.vaara;                                // 0 = Sunday (Vedic weekday)
+  var wdLord = SB_WDL[wd];
+  var sinceSr = (ms - sr) / 3600000, horaLord = SB_HORA[(SB_HORA.indexOf(wdLord) + Math.floor(sinceSr)) % 7];
+  var abdaLord = SB_WDL[sbSankranti(A, jde, ay, tz, true)], masaLord = SB_WDL[sbSankranti(A, jde, ay, tz, false)];
+  // tribhaga
+  var part, tri;
+  if (isDay) { part = Math.min(2, Math.floor((ms - sr) / ((ss - sr) / 3))); tri = ['mercury', 'sun', 'saturn'][part]; }
+  else { var ns = ms >= ss ? ss : ss - 86400000, ne = ns + (86400000 - (ss - sr)); part = Math.min(2, Math.floor((ms - ns) / ((ne - ns) / 3))); tri = ['moon', 'venus', 'mars'][part]; }
+  var beneficMoon = elong >= 84 && elong < 264;
+  var BEN = ['jupiter', 'venus', 'mercury'].concat(beneficMoon ? ['moon'] : []);
+  var T = (jde - 2451545) / 36525, meanSun = sbN(280.46646 + 36000.76983 * T);
+  SB_P.forEach(function (p) {
+    var r = {}, lon = L[p], sg = Math.floor(lon / 30), deg = lon - sg * 30;
+    // ---- Sthana
+    r.uccha = (180 - sbDiff(lon, SB_DEB[p])) / 3;
+    var sv = 0, vs = [1, 2, 3, 7, 9, 12, 30];
+    vs.forEach(function (n) {
+      var s = A.vargaSign(lon, n);
+      if (n === 1 && SB_MT[p][0] === s && deg >= SB_MT[p][1] && deg < SB_MT[p][2]) { sv += 45; return; }
+      if (SB_OWN[p].indexOf(s) >= 0) { sv += 30; return; }
+      var ql = SB_LORD[s]; if (ql === p) { sv += 30; return; }
+      sv += SB_REL_PTS[String(sbRel(p, ql, lon, L[ql]))];
+    });
+    r.sapta = sv;
+    var nsg = A.vargaSign(lon, 9), femRasi = sg % 2 === 1, femNav = nsg % 2 === 1;
+    r.ojayugma = (p === 'moon' || p === 'venus') ? (femRasi ? 15 : 0) + (femNav ? 15 : 0) : (!femRasi ? 15 : 0) + (!femNav ? 15 : 0);
+    var hh = (sg - lagSign + 12) % 12; r.kendradi = hh % 3 === 0 ? 60 : hh % 3 === 1 ? 30 : 15;
+    var dk = Math.floor(deg / 10); r.drekkana = ((p === 'sun' || p === 'mars' || p === 'jupiter') && dk === 0) || ((p === 'mercury' || p === 'saturn') && dk === 1) || ((p === 'moon' || p === 'venus') && dk === 2) ? 15 : 0;
+    r.sthana = r.uccha + r.sapta + r.ojayugma + r.kendradi + r.drekkana;
+    // ---- Dig
+    var strong = (p === 'jupiter' || p === 'mercury') ? lagLon : (p === 'sun' || p === 'mars') ? lagLon + 270 : p === 'saturn' ? lagLon + 180 : lagLon + 90;
+    r.dig = (180 - sbDiff(lon, strong)) / 3;
+    // ---- Kala
+    var nata = hoursFromNoon / 12 * 60;                      // 0 at noon .. 60 at midnight
+    r.natonata = p === 'mercury' ? 60 : (p === 'moon' || p === 'mars' || p === 'saturn') ? nata : 60 - nata;
+    var sub = dEl / 3;
+    r.paksha = ['moon', 'mercury', 'jupiter', 'venus'].indexOf(p) >= 0 ? sub : 60 - sub;
+    r.tribhaga = p === 'jupiter' ? 60 : (tri === p ? 60 : 0);
+    r.abda = abdaLord === p ? 15 : 0; r.masa = masaLord === p ? 30 : 0; r.vara = wdLord === p ? 45 : 0; r.hora = horaLord === p ? 60 : 0;
+    var dec = Math.asin(Math.sin(23.4393 * Math.PI / 180) * Math.sin(trop(p) * Math.PI / 180)) * 180 / Math.PI;
+    var ay1 = (p === 'moon' || p === 'saturn') ? (24 - dec) / 48 * 60 : (24 + dec) / 48 * 60;
+    ay1 = Math.max(0, Math.min(60, ay1)); r.ayana = p === 'sun' ? ay1 * 2 : ay1; r.dec = dec;
+    r.kala = r.natonata + (p === 'moon' ? r.paksha * 2 : r.paksha) + r.tribhaga + r.abda + r.masa + r.vara + r.hora + r.ayana;
+    // ---- Cheshta
+    if (p === 'sun') r.cheshta = r.ayana;
+    else if (p === 'moon') r.cheshta = r.paksha;
+    else {
+      var mean = sbN(SB_MEAN[p][0] + SB_MEAN[p][1] * T), sig, mp;
+      if (p === 'mercury' || p === 'venus') { sig = mean; mp = meanSun; } else { sig = meanSun; mp = mean; }
+      var tp = trop(p), avg = Math.atan2(Math.sin(mp * Math.PI / 180) + Math.sin(tp * Math.PI / 180), Math.cos(mp * Math.PI / 180) + Math.cos(tp * Math.PI / 180)) * 180 / Math.PI;
+      r.cheshta = sbDiff(sig, avg) / 3;
+    }
+    r.naisargika = SB_NAIS[p];
+    out[p] = r;
+  });
+  // ---- Drik
+  SB_P.forEach(function (q) {
+    var s = 0;
+    SB_P.forEach(function (p) { if (p === q) return; var v = sbAspect(p, L[q] - L[p]); s += (BEN.indexOf(p) >= 0 ? v : -v); });
+    out[q].drik = s / 4;
+    var o = out[q];
+    o.total = o.sthana + o.dig + o.kala + o.cheshta + o.naisargika + o.drik;
+    o.rupas = o.total / 60; o.min = SB_MIN[q]; o.ratio = o.rupas / o.min;
+  });
+  var order = SB_P.slice().sort(function (a, b) { return out[b].ratio - out[a].ratio; });
+  order.forEach(function (p, i) { out[p].rank = i + 1; });
+  // ---- Bhava Bala
+  var bh = [];
+  var DIGSTRONG = function (sign, half) {       // 0 lagna, 9 tenth, 3 fourth, 6 seventh (house offset of strongest point)
+    if ([2, 5, 6, 10].indexOf(sign) >= 0 || (sign === 8 && half === 0)) return 0;     // human signs
+    if ([0, 1, 4].indexOf(sign) >= 0 || (sign === 8 && half === 1) || (sign === 9 && half === 0)) return 9;   // quadruped
+    if (sign === 3 || sign === 11 || (sign === 9 && half === 1)) return 3;            // water
+    return 6;                                                                         // scorpio (keeta)
+  };
+  for (var i = 0; i < 12; i++) {
+    var mid = sbN(lagLon + 30 * i), sg = Math.floor(mid / 30), half = (mid - sg * 30) >= 15 ? 1 : 0, lord = SB_LORD[sg];
+    var adhi = out[lord].total;
+    var sp = sbN(lagLon + 30 * DIGSTRONG(sg, half) / 1), digb = (180 - sbDiff(mid, sp)) / 3;
+    var dr = 0;
+    SB_P.forEach(function (p) { var v = sbAspect(p, mid - L[p]); var inHouse = Math.floor(sbN(L[p] - lagLon) / 30) === i; if (inHouse) return; dr += (BEN.indexOf(p) >= 0 ? v : -v); });
+    dr = dr / 4;
+    bh.push({ n: i + 1, sign: sg, lord: lord, adhipati: adhi, dig: digb, drishti: dr, total: adhi + digb + dr, rupas: (adhi + digb + dr) / 60 });
+  }
+  var bo = bh.slice().sort(function (a, b) { return b.total - a.total; });
+  bo.forEach(function (b, k) { b.rank = k + 1; });
+  return { p: out, bhava: bh, tri: tri, horaLord: horaLord, wdLord: wdLord, abdaLord: abdaLord, masaLord: masaLord };
+}
+
+
+var BH_NAME = ['தனு (லக்னம்)', 'தனம்', 'சகோதரம்', 'சுகம்', 'புத்திரம்', 'சத்ரு/ருணம்', 'களத்திரம்', 'ஆயுள்', 'பாக்கியம்', 'கர்மம்', 'லாபம்', 'விரயம்'];
+var BH_MEAN = ['உடல், தோற்றம், இயல்பு', 'பணம், குடும்பம், பேச்சு', 'முயற்சி, இளைய சகோதரம்', 'வீடு, தாய், சுகம்', 'குழந்தை, அறிவு, பூர்வ புண்ணியம்', 'நோய், கடன், எதிரி', 'திருமணம், துணை, கூட்டாளி', 'ஆயுள், திடீர் மாற்றம்', 'பாக்கியம், தந்தை, குரு', 'தொழில், பதவி', 'லாபம், நட்பு', 'செலவு, வெளிநாடு, தூக்கம்'];
+function sbLabel(r) { return r < 1 ? 'குறைவு' : r < 1.5 ? 'போதுமானது' : r < 2 ? 'வலிமை' : 'மிகுந்த வலிமை'; }
+function sbCls(r) { return r < 1 ? 'bd' : 'gd'; }
+function shadbalaHTML(c) {
+  var r; try { r = shadbalaOf(A, c); } catch (e) { return ''; }
+  var f = function (x, n) { return x.toFixed(n === undefined ? 0 : n); };
+  var rows = SB_P.map(function (p) {
+    var o = r.p[p];
+    return '<tr><td><b>' + esc(A.PL[p].ta) + '</b></td><td>' + f(o.sthana) + '</td><td>' + f(o.dig) + '</td><td>' + f(o.kala) + '</td><td>' + f(o.cheshta) + '</td><td>' + f(o.naisargika) + '</td><td>' + f(o.drik, 1) + '</td><td><b>' + f(o.rupas, 2) + '</b></td><td>' + o.min + '</td><td class="' + sbCls(o.ratio) + '">' + f(o.ratio, 2) + '</td><td class="' + sbCls(o.ratio) + '">' + sbLabel(o.ratio) + ' #' + o.rank + '</td></tr>';
+  }).join('');
+  var ord = SB_P.slice().sort(function (a, b) { return r.p[b].ratio - r.p[a].ratio; });
+  var best = ord[0], worst = ord[6], weak = SB_P.filter(function (p) { return r.p[p].ratio < 1; }).map(function (p) { return A.PL[p].ta; });
+  var h = '<div class="card"><h2>⚖ ஷட்பலம் <span class="sub">6 வகை கிரக பலம்</span></h2>' +
+    '<div class="note">ஸ்தான + திக் + கால + சேஷ்டா + நைசர்கிக + திருக் பலங்களின் கூட்டு (விருபம்; 60 விருபம் = 1 ரூபம்). "தேவை" = பராசரர் கூறும் குறைந்தபட்ச ரூபம்; விகிதம் 1-க்கு மேல் இருந்தால் கிரகம் போதிய பலம் உடையது.</div>' +
+    '<div class="tbl-scroll"><table><tr><th>கிரகம்</th><th>ஸ்தான</th><th>திக்</th><th>கால</th><th>சேஷ்டா</th><th>நைசர்.</th><th>திருக்</th><th>ரூபம்</th><th>தேவை</th><th>விகிதம்</th><th>நிலை</th></tr>' + rows + '</table></div>' +
+    '<div class="li"><b>அதிக பலம்</b><span>' + esc(A.PL[best].ta) + ' (' + f(r.p[best].rupas, 2) + ' ரூபம், விகிதம் ' + f(r.p[best].ratio, 2) + ')</span></div>' +
+    '<div class="li"><b>குறைந்த பலம்</b><span>' + esc(A.PL[worst].ta) + ' (' + f(r.p[worst].rupas, 2) + ' ரூபம், விகிதம் ' + f(r.p[worst].ratio, 2) + ')</span></div>' +
+    '<div class="li"><b>தேவையை எட்டாதவை</b><span>' + (weak.length ? esc(weak.join(', ')) : 'எல்லா கிரகங்களும் குறைந்தபட்ச பலம் பெற்றுள்ளன') + '</span></div>' +
+    '<div class="note">குறிப்பு: இது பராசர முறைப்படி (BPHS அத். 27) கணிக்கப்பட்டது. யுத்த பலம் சேர்க்கப்படவில்லை; கால பலத்தில் ஆப்த/மாஸ அதிபதி கணக்கு சங்கிராந்தி கிழமையை அடிப்படையாகக் கொண்டது. வேறு மென்பொருட்களுடன் சிறு வேறுபாடு வரலாம்.</div></div>';
+  var brows = r.bhava.map(function (b) {
+    return '<tr><td><b>' + b.n + '. ' + esc(BH_NAME[b.n - 1]) + '</b></td><td>' + esc(A.RASI[b.sign][1]) + '</td><td>' + esc(A.PL[b.lord].ta) + '</td><td>' + f(b.adhipati) + '</td><td>' + f(b.dig) + '</td><td>' + f(b.drishti, 1) + '</td><td><b>' + f(b.rupas, 2) + '</b></td><td class="' + (b.rank <= 4 ? 'gd' : b.rank >= 9 ? 'bd' : '') + '">#' + b.rank + '</td></tr>';
+  }).join('');
+  var bo = r.bhava.slice().sort(function (a, b) { return a.rank - b.rank; });
+  h += '<div class="card"><h2>🏠 பாவ பலம் <span class="sub">12 பாவங்களின் வலிமை</span></h2>' +
+    '<div class="note">பாவ பலம் = பாவாதிபதி பலம் + பாவ திக் பலம் + பாவ திருஷ்டி பலம் (சம பாவ முறை, லக்னம் பாவ மத்தியம்).</div>' +
+    '<div class="tbl-scroll"><table><tr><th>பாவம்</th><th>ராசி</th><th>அதிபதி</th><th>அதிபதி பலம்</th><th>திக்</th><th>திருஷ்டி</th><th>ரூபம்</th><th>வரிசை</th></tr>' + brows + '</table></div>' +
+    '<div class="li"><b>வலிமையான பாவங்கள்</b><span>' + bo.slice(0, 3).map(function (b) { return b.n + '-ஆம் பாவம் (' + BH_MEAN[b.n - 1] + ')'; }).join('; ') + '</span></div>' +
+    '<div class="li"><b>பலம் குறைந்த பாவங்கள்</b><span>' + bo.slice(-3).reverse().map(function (b) { return b.n + '-ஆம் பாவம் (' + BH_MEAN[b.n - 1] + ')'; }).join('; ') + '</span></div>' +
+    '<div class="note">வலிமையான பாவம் அதன் விஷயங்களில் நன்மை தர வாய்ப்பு அதிகம்; பலம் குறைந்த பாவத்துக்கு நல்ல தசா/புக்தி, குரு/சுப பார்வை உதவும். இது ஒரு துணைக் குறியீடு மட்டுமே.</div></div>';
+  return h;
+}
+
+/* ---------- 👶 குழந்தை பிறக்கும் நல்ல நேரம் ---------- */
+var GANDA_NAK = [0, 8, 9, 17, 18, 26];
+function viewPrasava() {
+  var pl = qPlace(), h = heroH('👶 குழந்தை பிறக்கும் நல்ல நேரம்', 'தேர்ந்த நாளின் லக்ன நேரங்கள் & தவிர்க்க வேண்டிய காலங்கள் (பாரம்பரிய வழிகாட்டி).') + dateCard();
+  if (!pl) return h + needPlace();
+  var di = dayInfo(pl, S.q.date || todayIST()), tz = di.tz, c = di.c, pc = c.panchang, ay = c.ayanamsa;
+  var part = (di.ss - di.sr) / 8, bad = [['இராகு காலம்', RAHU_PART[di.wd]], ['எமகண்டம்', YAMA_PART[di.wd]], ['குளிகை', GULI_PART[di.wd]]].map(function (x) { return { n: x[0], a: di.sr + part * (x[1] - 1), b: di.sr + part * x[1] }; });
+  var warn = [];
+  if (pc.tithiNo === 30) warn.push('அமாவாசை');
+  if (GANDA_NAK.indexOf(pc.nakshatra) >= 0) warn.push('கண்ட மூல நட்சத்திரம் (' + nakTa(pc.nakshatra) + ')');
+  if (/Vyatipata|Vaidhriti/.test(pc.yogaName[0])) warn.push('யோகம்: ' + pc.yogaName[1]);
+  if (/Vishti/.test(pc.karana[0])) warn.push('விஷ்டி (பத்ரா) கரணம்');
+  h += '<div class="card"><h2>' + VAARAM_TA[di.wd] + ' · ' + fdate(di.sr, tz) + '</h2>' + ptRow('திதி', esc(pc.tithiName[1]) + ' (' + (pc.paksha === 'krishna' ? 'தேய்பிறை' : 'வளர்பிறை') + ')') + ptRow('நட்சத்திரம் (உதய நேரம்)', esc(nakTa(pc.nakshatra))) + ptRow('யோகம் / கரணம்', esc(pc.yogaName[1]) + ' / ' + esc(pc.karana[1])) +
+    ptRow('தவிர்க்க வேண்டியவை', warn.length ? esc(warn.join(', ')) : 'குறிப்பிடத்தக்கவை இல்லை', warn.length ? 'bd' : 'gd') + bad.map(function (x) { return ptRow(x.n, ftHM(x.a, tz) + ' – ' + ftHM(x.b, tz), 'bd'); }).join('') +
+    ptRow('அபிஜித் முகூர்த்தம்', ftHM(di.sr + (di.ss - di.sr) / 15 * 7, tz) + ' – ' + ftHM(di.sr + (di.ss - di.sr) / 15 * 8, tz), 'gd') + '<div class="note">திதி, நட்சத்திரம், யோகம் சூரிய உதய நேரத்திற்கானவை; நாளின் இடையில் மாறலாம்.</div></div>';
+  // lagna windows
+  var jd0 = A.msToJD(di.sr), rows = [], last = -1, startMs = di.sr, ms, step = 60000;
+  var asc = function (m) { var j = A.msToJD(m); return Math.floor(((A.ascendant(j, j + 69 / 86400, pl.lat, pl.lon) - ay) % 360 + 360) % 360 / 30); };
+  for (ms = di.sr; ms <= di.nsr; ms += step) {
+    var sg = asc(ms);
+    if (sg !== last) { if (last >= 0) rows.push({ sg: last, a: startMs, b: ms }); last = sg; startMs = ms; }
+  }
+  rows.push({ sg: last, a: startMs, b: di.nsr });
+  var rt = rows.map(function (r) {
+    var ov = bad.filter(function (x) { return r.a < x.b && r.b > x.a; }).map(function (x) { return x.n; });
+    return '<tr><td><b>' + esc(A.RASI[r.sg][1]) + '</b></td><td>' + ftHM(r.a, tz) + ' – ' + ftHM(r.b, tz) + '</td><td class="' + (ov.length ? 'bd' : 'gd') + '">' + (ov.length ? esc(ov.join(', ')) + ' உடன் பொருந்தும்' : 'தடை இல்லை') + '</td></tr>';
+  }).join('');
+  h += '<div class="card"><h2>லக்ன நேரங்கள்</h2><div class="tbl-scroll"><table><tr><th>லக்னம்</th><th>நேரம்</th><th>தவிர்க்க வேண்டிய காலம்</th></tr>' + rt + '</table></div>' +
+    '<div class="note">லக்ன எல்லை நேரங்கள் வான்கணிதத்தில் (திருக்) கணிக்கப்பட்டவை; வாக்கிய அட்டவணையுடன் சில நிமிட வேறுபாடு இருக்கலாம். எந்த லக்னம் சிறந்தது என்பது பெற்றோர் ஜாதகத்தையும் அந்த நேரத்தின் கிரக நிலையையும் பொறுத்தது; உங்கள் ஜோதிடரிடம் உறுதி செய்யவும்.</div>' +
+    '<div class="note"><b>முக்கியம்:</b> பிரசவ நேரத்தை மருத்துவ ஆலோசனைப்படியே முடிவு செய்யுங்கள். தாய்–சேய் நலனுக்கு மேல் எந்த முகூர்த்தமும் இல்லை.</div></div>';
+  return h;
+}
+
+
+
+/* ---------- 👶 குழந்தை பெயர் சூட்டு (Baby naming) ---------- */
+/* நட்சத்திர பாத எழுத்துக்கள் (பொதுவான தமிழ் மரபு அட்டவணை; சில நூல்களில் சிறு வேறுபாடு உண்டு) */
+var PEYAR_SYL = [
+  ['சு','சே','சோ','லா'], ['லி','லு','லே','லோ'], ['அ','இ','உ','எ'], ['ஓ','வா','வி','வு'], ['வே','வோ','கா','கி'],
+  ['கு','ங','ஞ','ச'], ['கே','கோ','ஹா','ஹி'], ['ஹு','ஹே','ஹோ','டா'], ['டி','டு','டே','டோ'], ['மா','மி','மு','மே'],
+  ['மோ','டா','டி','டு'], ['டே','டோ','பா','பி'], ['பு','ஷ','ண','டா'], ['பே','போ','ரா','ரி'], ['ரு','ரே','ரோ','தா'],
+  ['தி','து','தே','தோ'], ['நா','நி','நு','நே'], ['நோ','யா','யி','யு'], ['யே','யோ','பா','பி'], ['பு','தா','பா','டா'],
+  ['பே','போ','ஜா','ஜி'], ['ஜு','ஜே','ஜோ','கி'], ['கா','கி','கு','கே'], ['கோ','சா','சி','சு'], ['சே','சோ','தா','தி'],
+  ['து','ஞ','ஜ','த'], ['தே','தோ','சா','சி']
+];
+/* B=ஆண், G=பெண் */
+var PEYAR_DB = ('B:அகிலன்,அருண்,அரவிந்த்,அன்பழகன்,அஸ்வின்,அபிநவ்,ஆதித்யா,ஆகாஷ்,இளங்கோ,இனியன்,இளவரசன்,உதயன்,உத்தமன்,எழிலன்,எழில்,ஓம்கார்,ஓவியன்,' +
+ 'கார்த்திக்,கண்ணன்,கதிரவன்,கமலேஷ்,கவின்,கிருஷ்ணன்,கிரண்,கீர்த்திவாசன்,குமரன்,குகன்,குணசேகரன்,குரு,கேசவ்,கோகுல்,கோபி,கோவிந்த்,கௌதம்,' +
+ 'சக்தி,சரவணன்,சந்தோஷ்,சசி,சிவா,சிவகுமார்,சீனிவாசன்,சுரேஷ்,சுந்தர்,சுதர்சன்,சுபாஷ்,சூர்யா,செல்வம்,சேரன்,சோழன்,சேகர்,சோமு,' +
+ 'தர்ஷன்,தருண்,தமிழ்,தமிழரசன்,தினேஷ்,திலீப்,திருமுருகன்,தீபக்,துர்கேஷ்,தென்றல்,தேவா,தேவன்,தோழன்,' +
+ 'நவீன்,நந்தகுமார்,நிதிஷ்,நிரஞ்சன்,நீலன்,நேசன்,நெல்லை,நோவா,' +
+ 'பரத்,பாலா,பாலாஜி,பிரகாஷ்,பிரவீன்,பிரதீப்,புகழ்,புவன்,பூபதி,பெருமாள்,பேரரசு,போஸ்,' +
+ 'மகிழன்,மணிகண்டன்,மதன்,மாறன்,மாதவன்,மித்ரன்,முகிலன்,முருகன்,முத்து,மோகன்,மகேஷ்,' +
+ 'யாழினியன்,யுவன்,யோகேஷ்,யஷ்வந்த்,யாதவ்,' +
+ 'ரகு,ராஜ்,ராகவ்,ராம்,ராஜேஷ்,ரிஷி,ரித்திக்,ருத்ரன்,ரவி,ரோஹித்,' +
+ 'லக்ஷ்மணன்,லோகேஷ்,லிங்கம்,லெனின்,' +
+ 'வருண்,வசந்த்,விக்னேஷ்,விஜய்,வினோத்,விஷ்ணு,வீரா,வெற்றி,வேலன்,வேல்முருகன்,வேணு,வாசு,வானவன்,வைரவன்,' +
+ 'ஜீவா,ஜெயராம்,ஜெகன்,ஜோதி,ஜனார்த்தன்,ஜெயந்த்,ஹரி,ஹரிஷ்,ஹர்ஷவர்தன்,ஹேமந்த்,டேவிட்,டில்லி,ஷங்கர்,ஷியாம்,பூவரசன்').split(',').map(function (n) { return [n, 'B']; })
+ .concat(('G:அகல்யா,அமுதா,அனிதா,அபிராமி,அருள்மொழி,ஆரதி,ஆதிரா,ஆனந்தி,இனியா,இளவழகி,இந்துமதி,இசை,உமா,உதயா,ஊர்மிளா,எழிலரசி,ஏஞ்சல்,ஓவியா,' +
+ 'கனிமொழி,கயல்விழி,கலைவாணி,கவிதா,கார்த்திகா,கிருத்திகா,கீர்த்தனா,கீதா,குமுதா,குயிலி,கோமதி,கௌசல்யா,' +
+ 'சங்கீதா,சந்தியா,சரண்யா,சாந்தி,சிந்து,சித்ரா,சுதா,சுபா,சுமதி,சுவாதி,சுஷ்மிதா,செந்தாமரை,சேதுலட்சுமி,சோபியா,சோனியா,' +
+ 'தன்யா,தமிழ்செல்வி,தாரிணி,திவ்யா,தீபிகா,துர்கா,தென்றல்,தேன்மொழி,தேவி,தேவிகா,' +
+ 'நந்தினி,நர்மதா,நிவேதா,நித்யா,நிலா,நீலா,நேத்ரா,நோவா,' +
+ 'பவித்ரா,பாரதி,பிரியா,பிரியங்கா,புவனா,பூர்ணிமா,பூஜா,பூங்கொடி,பெண்ணரசி,பொன்னி,' +
+ 'மகா,மதுமிதா,மணிமேகலை,மாலதி,மீனா,மீரா,முத்துலட்சுமி,மோகனா,மேகலா,மைதிலி,' +
+ 'யாழினி,யமுனா,யோகா,யசோதா,யாமினி,' +
+ 'ரம்யா,ரஞ்சனி,ராதிகா,ராகினி,ரிதிகா,ருக்மணி,ரேவதி,ரோஜா,ரேணுகா,' +
+ 'லட்சுமி,லதா,லாவண்யா,லீலா,லோகேஸ்வரி,லினிஷா,' +
+ 'வர்ஷினி,வாணி,வித்யா,விமலா,விஜயா,வினிதா,வெண்ணிலா,வேதா,வைஷ்ணவி,வள்ளி,வீணா,' +
+ 'ஜனனி,ஜெயா,ஜெயஸ்ரீ,ஜீவிதா,ஜோதிகா,ஹரிணி,ஹேமா,ஹாசினி,ஹர்ஷிணி,டயானா,டினா,ஷாலினி,ஷர்மிளா,ஷோபனா,ஷிவானி').split(',').map(function (n) { return [n, 'G']; }))
+ .concat('சேந்தன்,சேது,சேரலாதன்,சோமசுந்தரம்,சோழவேந்தன்,சோலைமலை,லிங்கேஷ்,லோகநாதன்,லோகு,உதயகுமார்,ஓம்பிரகாஷ்,வாகீசன்,வாஞ்சிநாதன்,வாசுதேவன்,வேந்தன்,வேலு,வேதாந்த்,காளிதாஸ்,கார்த்திகேயன்,காமராஜ்,கிஷோர்,கிரிதரன்,குணா,குமார்,குணால்,கேசவன்,கேதார்,கோபால்,கோகுலன்,கோவிந்தராஜ்,ஹாரீஷ்,ஹிரண்,ஹேம்நாத்,டிலிப்,டார்வின்,டானியல்,டோனி,மாணிக்கம்,மாதேஷ்,மாலன்,மிதுன்,மிலன்,முகுந்தன்,முத்துக்குமார்,மேகநாதன்,மோகன்ராஜ்,மோனிஷ்,பாண்டியன்,பாஸ்கர்,பிரபு,பிரசாத்,பீமன்,புகழேந்தி,புருஷோத்தமன்,பேரின்பன்,போகன்,ராமு,ராஜா,ராகுல்,ராமன்,ரிஷிகேஷ்,ரியாஸ்,ருத்ரேஷ்,ரேவந்த்,ரோஷன்,ரோகன்,தாமரைச்செல்வன்,தாமோதரன்,தாரகேஷ்,திருமலை,திலகன்,தினகரன்,தேவேந்திரன்,தேவராஜ்,தோழன்,துளசிதாஸ்,நாகராஜ்,நாதன்,நிகில்,நிஷாந்த்,நேதாஜி,நேசமணி,யாழன்,யாஷ்,யுகேஷ்,யுவராஜ்,யோகராஜ்,யோகநாதன்,ஜானகிராமன்,ஜிதேந்திரன்,ஜிஷ்ணு,ஜேம்ஸ்,ஜோசப்,ஜோதீஸ்வரன்,சாய்,சாந்தகுமார்,சித்தார்த்,சிபி,சிலம்பரசன்'.split(',').map(function (n) { return [n, 'B']; }))
+ .concat('சோபனா,சோமலதா,லாஸ்யா,லிகிதா,லிபிகா,லோகிதா,உமையாள்,உஷா,உத்ரா,எழிலி,எழிசை,ஓவியா,வாசுகி,வாசவி,வாகை,வேணி,வேதவள்ளி,காவ்யா,காயத்ரி,காவேரி,காஞ்சனா,காமாட்சி,கிருபா,கிரிஜா,கிஷோரி,குந்தவை,குணவதி,கேசினி,கோதை,கோகிலா,கோமளா,ஹாசினி,ஹிமா,ஹிருதயா,ஹேமலதா,ஹேமாவதி,மாதவி,மாலினி,மாயா,மிருணாளினி,மிதிலா,மித்ரா,முல்லை,முத்தரசி,முகிலா,மேனகா,மேகா,மோகனப்ரியா,பானுமதி,பாக்யா,பாவை,பார்வதி,பிரபா,பிரீதி,பிருந்தா,பிரேமா,புனிதா,புன்னகை,புஷ்பா,ராஜேஸ்வரி,ராகவி,ராணி,ராஜலட்சுமி,ரிதன்யா,ரியா,ரிஷிகா,ருத்ரா,ரேகா,ரேஷ்மா,ரோகிணி,ரோஷினி,தாமரை,தாரா,தாரிகா,திலகவதி,திரிஷா,துளசி,தேவயானி,நாச்சியார்,நாகலட்சுமி,நிர்மலா,நிஷா,நிவேதிதா,யாழிசை,யாஸ்மின்,யோகலட்சுமி,ஜானகி,ஜாஸ்மின்,ஜோதிலட்சுமி,சாரதா,சாவித்ரி,சாருமதி,சிவகாமி,சிந்தியா,சினேகா'.split(',').map(function (n) { return [n, 'G']; }));
+var PEYAR_VS = /[ா-்ௗ]/;   // தமிழ் உயிர்மெய் குறிகள்
+function peyarMatch(name, syl) {
+  if (name.indexOf(syl) !== 0) return false;
+  var nx = name.charAt(syl.length);
+  // 'க' போன்ற அகர உயிர்மெய்யின் பின் குறி இருந்தால் வேறு எழுத்து
+  if (syl.length === 1 && PEYAR_VS.test(nx)) return false;
+  if (syl.length === 1 && /^[க-ஹ]$/.test(syl) && nx === '்') return false;
+  return true;
+}
+
+var PEYAR_TL = { 'க':'k','ங':'n','ச':'s','ஞ':'n','ட':'t','ண':'n','த':'t','ந':'n','ப':'p','ம':'m','ய':'y','ர':'r','ல':'l','வ':'v','ழ':'l','ள':'l','ற':'r','ன':'n','ஜ':'j','ஷ':'sh','ஸ':'s','ஹ':'h' };
+var PEYAR_VW = { 'அ':'a','ஆ':'a','இ':'i','ஈ':'i','உ':'u','ஊ':'u','எ':'e','ஏ':'e','ஐ':'ai','ஒ':'o','ஓ':'o','ஔ':'au' };
+var PEYAR_VS2 = { 'ா':'a','ி':'i','ீ':'i','ு':'u','ூ':'u','ெ':'e','ே':'e','ை':'ai','ொ':'o','ோ':'o','ௌ':'au' };
+function peyarLatin(t) {
+  var o = '', i = 0;
+  while (i < t.length) {
+    var ch = t.charAt(i);
+    if (ch === 'க' && t.charAt(i + 1) === '்' && t.charAt(i + 2) === 'ஷ') { o += 'ksh'; i += 3; var v0 = t.charAt(i); if (PEYAR_VS2[v0]) { o += PEYAR_VS2[v0]; i++; } else if (v0 === '்') i++; else o += 'a'; continue; }
+    if (PEYAR_VW[ch]) { o += PEYAR_VW[ch]; i++; continue; }
+    if (PEYAR_TL[ch]) {
+      o += PEYAR_TL[ch]; var nx = t.charAt(i + 1);
+      if (PEYAR_VS2[nx]) { o += PEYAR_VS2[nx]; i += 2; } else if (nx === '்') i += 2; else { o += 'a'; i++; }
+      continue;
+    }
+    i++;
+  }
+  return o;
+}
+function peyarTotal(en) { return en.toUpperCase().replace(/[^A-Z]/g, '').split('').reduce(function (s, c) { return s + (CHALDEAN[c] || 0); }, 0); }
+var PEYAR_FR = { sun: ['moon', 'mars', 'jupiter'], moon: ['sun', 'mercury'], mars: ['sun', 'moon', 'jupiter'], mercury: ['sun', 'venus'], jupiter: ['sun', 'moon', 'mars'], venus: ['mercury', 'saturn', 'rahu'], saturn: ['mercury', 'venus', 'rahu'], rahu: ['mercury', 'venus', 'saturn'], ketu: ['mars', 'venus', 'saturn'] };
+var PEYAR_EN = { sun: ['venus', 'saturn'], moon: [], mars: ['mercury'], mercury: ['moon'], jupiter: ['mercury', 'venus'], venus: ['sun', 'moon'], saturn: ['sun', 'moon', 'mars'], rahu: ['sun', 'moon', 'mars'], ketu: ['sun', 'moon'] };
+function peyarRel(a, b) { if (a === b) return 2; if (PEYAR_FR[a].indexOf(b) >= 0 && PEYAR_FR[b].indexOf(a) >= 0) return 2; if (PEYAR_FR[a].indexOf(b) >= 0 || PEYAR_FR[b].indexOf(a) >= 0) return 1; if (PEYAR_EN[a].indexOf(b) >= 0 || PEYAR_EN[b].indexOf(a) >= 0) return -1; return 0; }
+var PEYAR_SB = ['ரன்','ரேஷ்','தீப்','ராஜ்','ஜித்','நாத்','மித்ரன்','வன்','கரன்','சந்திரன்','ஸ்வரன்','குமார்','தேவ்','நந்தன்','ஆனந்த்','கிரண்','மோகன்','வர்தன்','சங்கர்','பிரசாத்','ரவி','ஹரன்','லன்','கேஷ்','விக்ரம்','பாலன்','செல்வன்','தாசன்','வேந்தன்','மணி','முகில்','நிதி','வாசன்','கணேஷ்','பதி'];
+var PEYAR_SG = ['ரிதா','ரினி','வதி','லதா','தேவி','நந்தினி','ஸ்ரீ','மதி','கலா','ப்ரியா','மலர்','ஜா','ஷா','ஹாசினி','மொழி','விழி','ராணி','நிதி','லட்சுமி','ரூபா','சித்ரா','கீதா','ஸ்வரி','குமாரி','தாரா','வாணி','கனி','நிலா','பிரபா','மாலா','செல்வி','விகா','நயனா','சந்தா','ரஞ்சனி'];
+function peyarGen(syl) {
+  if (/^[ஙஞண]$/.test(syl)) return [];
+  var o = []; PEYAR_SB.forEach(function (x) { o.push([syl + x, 'B']); }); PEYAR_SG.forEach(function (x) { o.push([syl + x, 'G']); }); return o;
+}
+function viewPeyar() {
+  var h = heroH('🍼 குழந்தை பெயர் சூட்டு', 'பிறந்த தேதி/நேரம் அல்லது நட்சத்திரம் கொடுத்தால் பெயர் தொடங்க வேண்டிய எழுத்துக்களும் பெயர் பரிந்துரைகளும்.');
+  var pl = qPlace(), mode = S.q.pn_mode || 'dob', dt = S.q.pn_dt || '', nk = null, pd = null, info = '', sex = S.q.pn_sex || 'A';
+  var opts = ''; var selNak = S.q.pn_nak !== undefined && S.q.pn_nak !== '' ? parseInt(S.q.pn_nak, 10) : 0;
+  var selPada = S.q.pn_pada ? parseInt(S.q.pn_pada, 10) : 0;
+  for (var i = 0; i < 27; i++) opts += '<option value="' + i + '"' + (i === selNak ? ' selected' : '') + '>' + (i + 1) + '. ' + nakTa(i) + '</option>';
+  h += '<div class="card no-print"><div class="seg"><button type="button" data-qset="pn_mode" data-val="dob" class="' + (mode === 'dob' ? 'on' : '') + '">பிறந்த தேதி/நேரம்</button><button type="button" data-qset="pn_mode" data-val="nak" class="' + (mode === 'nak' ? 'on' : '') + '">நட்சத்திரம் தெரியும்</button></div>';
+  if (mode === 'dob') {
+    h += '<div class="row">' + placeField('q_place', pl) + '<div class="fld"><label for="pn_dt">பிறந்த தேதி & நேரம் <i>DOB & Time</i></label><input id="pn_dt" data-q="pn_dt" type="datetime-local" min="1900-01-01T00:00" max="2100-12-31T23:59" value="' + esc(dt) + '"></div></div>';
+  } else {
+    h += '<div class="row"><div class="fld"><label for="pn_nak">நட்சத்திரம் <i>Nakshatra</i></label><select id="pn_nak" data-q="pn_nak">' + opts + '</select></div>' +
+      '<div class="fld"><label for="pn_pada">பாதம் <i>Pada</i></label><select id="pn_pada" data-q="pn_pada">' + [1, 2, 3, 4].map(function (p) { return '<option value="' + p + '"' + (selPada === p || (!selPada && p === 1) ? ' selected' : '') + '>' + p + 'ஆம் பாதம்</option>'; }).join('') + '</select></div></div><div class="fld"><label for="pn_bd">பிறந்த தேதி <i>DOB (எண் கணித பொருத்தத்திற்கு, விருப்பம்)</i></label><input id="pn_bd" data-q="pn_bd" type="date" min="1900-01-01" max="2100-12-31" value="' + esc(S.q.pn_bd || '') + '"></div>';
+  }
+  h += '<div class="fld"><label>குழந்தை <i>Gender</i></label><div class="seg">' + [['A', 'எல்லாம்'], ['B', 'ஆண்'], ['G', 'பெண்']].map(function (g) { return '<button type="button" data-qset="pn_sex" data-val="' + g[0] + '" class="' + (sex === g[0] ? 'on' : '') + '">' + g[1] + '</button>'; }).join('') + '</div></div>' +
+    '<button class="btn" data-act="calc">பெயர் பரிந்துரை · Suggest →</button></div>';
+  if (mode === 'dob') {
+    if (!dt) return h + emptyCard('பிறந்த தேதி & நேரம், ஊர் கொடுத்து பட்டனை தொடுங்க.');
+    if (!pl) return h + needPlace();
+    var tm = qTime(pl, dt), c = chartAt(pl, tm, S.q.sys || 'vakkiam');
+    nk = c.byId.moon.nak; pd = c.byId.moon.pada;
+    info = pad(tm.d) + '-' + pad(tm.m) + '-' + tm.y + ' · ' + pad(tm.h) + ':' + pad(tm.mi) + ' · ' + esc(pl.label || '') + ' · ' + A.RASI[c.moonRasi][1] + ' ராசி';
+  } else { nk = selNak; pd = selPada || 1; }
+  var syl = PEYAR_SYL[nk][pd - 1], all = PEYAR_SYL[nk];
+  var bd = mode === 'dob' ? dt.slice(0, 10) : (S.q.pn_bd || ''), bn = null, dn = null;
+  if (/^\d{4}-\d\d-\d\d$/.test(bd)) { var ba = bd.split('-').map(Number); bn = reduce9(ba[2]); dn = reduce9(digitSum(bd)); }
+  var goodOnly = S.q.pn_good === '1';
+  var scoreOf = function (num) { if (bn === null) return 0; var sc = 0; [bn, dn].forEach(function (b) { sc += peyarRel(NUM_INFO[num][0], NUM_INFO[b][0]); }); return sc; };
+  var mk = function (arr, kind) { return arr.map(function (x) { var en = peyarLatin(x[0]), tot = peyarTotal(en), num = reduce9(tot); return { n: x[0], g: x[1], en: en, tot: tot, num: num, sc: scoreOf(num), kind: kind }; }); };
+  var gOk = function (x) { return sex === 'A' || x[1] === sex; };
+  var rows = [], seen = {};
+  var add = function (arr) { arr.forEach(function (r) { if (!seen[r.n]) { seen[r.n] = 1; rows.push(r); } }); };
+  var byScore = function (a, b) { return b.sc - a.sc; };
+  var grp = function (s2) {
+    var real = PEYAR_DB.filter(function (x) { return gOk(x) && peyarMatch(x[0], s2); });
+    return { real: mk(real, 'real').sort(byScore), gen: PEYAR_DB.filter(function (x) { return x[0].charAt(0) === s2.charAt(0); }).length >= 3 ? mk(peyarGen(s2).filter(gOk), 'gen').sort(byScore) : [] };
+  };
+  var g1 = grp(syl); add(g1.real); add(g1.gen);
+  var n1 = rows.length;
+  all.forEach(function (s2) { if (s2 === syl || rows.length >= 110) return; var g = grp(s2); add(g.real); add(g.gen); });
+  var shown = goodOnly && bn !== null ? rows.filter(function (r) { return r.sc > 0; }) : rows;
+  var mark = function (r) { return bn === null ? '–' : (r.sc >= 2 ? '✅✅' : r.sc > 0 ? '✅' : r.sc === 0 ? '⚪' : '⚠'); };
+  h += '<div class="card" id="peyar_out"><h2>' + nakTa(nk) + ' · ' + pd + 'ஆம் பாதம்</h2>' + (info ? '<div class="note">' + info + '</div>' : '') +
+    ptRow('பெயர் தொடங்க வேண்டிய எழுத்து', '<b style="font-size:1.4em">' + esc(syl) + '</b>', 'gd') +
+    ptRow('நட்சத்திரத்தின் 4 பாத எழுத்துக்கள்', all.map(function (s2, k) { return (k + 1 === pd ? '<b>' + esc(s2) + '</b>' : esc(s2)); }).join(' · ')) +
+    (bn !== null ? ptRow('பிறவி எண் / விதி எண்', bn + ' (' + plTa(NUM_INFO[bn][0]) + ') / ' + dn + ' (' + plTa(NUM_INFO[dn][0]) + ')') : '<div class="note">எண் கணித பொருத்தம் பார்க்க பிறந்த தேதி தேவை (கீழே கொடுக்கலாம்).</div>') + '</div>';
+  h += '<div class="card"><h2>🔢 எண் கணித பகுப்பாய்வு — ' + shown.length + ' பெயர்கள்</h2>' +
+    (bn !== null ? '<div class="chips no-print"><button type="button" class="chip' + (goodOnly ? ' on' : '') + '" data-qset="pn_good" data-val="' + (goodOnly ? '0' : '1') + '">✅ பொருத்தமானவை மட்டும்</button></div>' : '') +
+    '<div class="tbl-scroll"><table><tr><th>#</th><th>பெயர்</th><th>English</th><th>எண்</th><th>அதிபதி</th><th>பொருத்தம்</th></tr>' +
+    shown.map(function (r, k) {
+      return '<tr><td>' + (k + 1) + '</td><td><b>' + esc(r.n) + '</b>' + (r.kind === 'gen' ? ' <small>*</small>' : '') + '<br><small>' + (r.g === 'G' ? '👧' : '👦') + (r.n.indexOf(syl) === 0 && peyarMatch(r.n, syl) ? ' ' + esc(syl) : '') + '</small></td><td>' + esc(r.en) + '</td><td>' + r.tot + '→<b>' + r.num + '</b></td><td>' + plTa(NUM_INFO[r.num][0]) + '</td><td>' + mark(r) + '</td></tr>';
+    }).join('') + '</table></div>' +
+    '<div class="note">முதல் ' + n1 + ' பெயர்கள் "' + esc(syl) + '" வில் தொடங்குபவை; மீதி அதே நட்சத்திரத்தின் மற்ற பாத எழுத்துக்கள். <b>*</b> = பொதுவான பெயர் பகுதிகளை இணைத்து உருவாக்கியவை — பொருள் சரிபார்த்து தேர்வு செய்யுங்க.<br>' +
+    'Chaldean பெயர் எண்: தமிழ் பெயரை ஆங்கிலத்தில் (English column) எழுதி கணக்கிடப்பட்டது. க/ga, த/da போன்றவை ஆங்கிலத்தில் மாறும் என்பதால் உங்கள் spelling வேறுபட்டால் எண் மாறும். பொருத்தம்: பெயர் எண் அதிபதி × பிறவி/விதி எண் அதிபதி இயற்கை நட்பு (✅✅ சிறப்பு, ✅ நட்பு, ⚪ சமம், ⚠ பகை) — பாரம்பரிய கருத்து மட்டுமே.</div></div>';
+
+  var shareTxt = 'குழந்தை பெயர் பரிந்துரை — ' + nakTa(nk) + ' ' + pd + 'ஆம் பாதம் (எழுத்து: ' + syl + ')\n' + shown.slice(0, 30).map(function (r) { return r.n + ' (' + r.num + ')'; }).join(', ') + '\n— ' + (S.set.astName || 'Sastha Astro');
+  S._peyarShare = shareTxt;
+  h += '<div class="peyar-print"><div class="jsheet"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div>' +
+    '<div class="jsheet-subbar">குழந்தை பெயர் பரிந்துரை · நட்சத்திர எழுத்துக்கள் & எண் கணித பகுப்பாய்வு</div>' +
+    '<div class="pp-info"><div>நட்சத்திரம்: <b>' + nakTa(nk) + ' · ' + pd + 'ஆம் பாதம்</b></div><div>பெயர் தொடங்க வேண்டிய எழுத்து: <b>' + esc(syl) + '</b></div>' +
+    '<div>4 பாத எழுத்துக்கள்: ' + all.map(esc).join(' · ') + '</div>' + (info ? '<div>' + info + '</div>' : '') +
+    (bn !== null ? '<div>பிறவி எண்: <b>' + bn + '</b> (' + plTa(NUM_INFO[bn][0]) + ') · விதி எண்: <b>' + dn + '</b> (' + plTa(NUM_INFO[dn][0]) + ')</div>' : '') + '</div>' +
+    '<table class="pp-t"><tr><th>#</th><th>பெயர்</th><th>English</th><th>எண்</th><th>அதிபதி</th><th>பொருத்தம்</th></tr>' +
+    shown.map(function (r, k) { return '<tr><td>' + (k + 1) + '</td><td class="l"><b>' + esc(r.n) + '</b>' + (r.kind === 'gen' ? '*' : '') + ' ' + (r.g === 'G' ? '(பெண்)' : '(ஆண்)') + '</td><td>' + esc(r.en) + '</td><td>' + r.tot + '→' + r.num + '</td><td>' + plTa(NUM_INFO[r.num][0]) + '</td><td>' + mark(r) + '</td></tr>'; }).join('') + '</table>' +
+    '<div class="pp-note">* பொதுவான பெயர் பகுதிகளை இணைத்து உருவாக்கியவை — பொருள் சரிபார்க்கவும். Chaldean எண்: தமிழ் பெயரின் ஆங்கில எழுத்துப்படி; பொருத்தம்: பிறவி/விதி எண் அதிபதியுடன் இயற்கை நட்பு (✅✅ சிறப்பு, ✅ நட்பு, ⚪ சமம், ⚠ பகை) — பாரம்பரிய கருத்து.</div></div></div>';
+  h += '<div class="card"><div class="note"><b>குறிப்பு:</b> எழுத்துக்கள் பொதுவான தமிழ் நட்சத்திர-பாத மரபு அட்டவணைப்படி; சில நூல்/பஞ்சாங்கங்களில் ஒரு சில எழுத்துக்கள் (எ.கா: திருவாதிரை, திருவோணம், உத்திரட்டாதி) வேறுபடலாம். பெயர் பட்டியல் சிறியது; பிடித்த பெயர் இல்லையெனில் அதே எழுத்தில் தொடங்கும் வேறு பெயர் தேர்ந்தெடுக்கலாம். குடும்ப வழக்கம்/ஜோதிடர் ஆலோசனையையும் பாருங்க. பிறப்பு நேரம் நட்சத்திர/பாத எல்லையில் இருந்தால் அருகிலுள்ள பாதத்தையும் பார்க்கவும்.</div>' +
+    '<div class="row3 no-print" style="margin-top:8px"><button type="button" class="btn" id="b_pdf2">⬇ PDF பதிவிறக்கம்</button><button type="button" class="btn s" id="b_share2">📤 Share</button></div></div>';
+  return h;
+}
+
+/* ---------- ⚠ எல்லை நிலை எச்சரிக்கை (borderline birth times) ---------- */
+var BORD_MARGIN = { sun: 1.5, moon: 3, mars: 8, mercury: 3, jupiter: 5, venus: 20, saturn: 1, rahu: 2, ketu: 2 };   // arc-min, ≈ app accuracy vs Kalai Magal printouts
+var NAK_LORD_ID = ['ketu', 'venus', 'sun', 'moon', 'mars', 'rahu', 'jupiter', 'saturn', 'mercury'];
+function bdDur(ms) {
+  var s = Math.round(Math.abs(ms) / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  if (d >= 1) return d + ' நாள் ' + h + ' மணி';
+  if (h >= 1) return h + ' மணி ' + m + ' நிமிடம்';
+  return m + ' நிமிடம் ' + x + ' வினாடி';
+}
+function bdWhen(ms, tz) { return fdate(ms, tz) + ' ' + ftimeMs12(ms, tz); }
+function borderItems(c) {
+  if (c._border) return c._border;
+  var out = [], tz = c.input.tz, t0 = c.utcMs, rs = function (i) { return A.RASI[i][1]; };
+  c.planets.forEach(function (q) {
+    var mg = BORD_MARGIN[q.id], sp = q.speed; if (!mg || !sp || Math.abs(sp) < 1e-6) return;
+    var kinds = q.id === 'moon' ? [[30, 'ராசி'], [800 / 60, 'நட்சத்திரம்'], [200 / 60, 'பாதம்']] : [[30, 'ராசி']], best = null;
+    kinds.forEach(function (k) {
+      var size = k[0], m = ((q.lon % size) + size) % size, up = size - m < m, d = Math.min(size - m, m) * 60;
+      if (d <= mg && (!best || d < best.d - 0.01)) best = { d: d, up: up, kind: k[1], dist: up ? size - m : -m };
+    });
+    if (!best) return;
+    var dt = best.dist / sp * 86400000, tc = t0 + dt, cur, oth;
+    if (best.kind === 'ராசி') { cur = rs(q.rasi); oth = rs((q.rasi + (best.up ? 1 : 11)) % 12); }
+    else {
+      var np = q.pada + (best.up ? 1 : -1), nk = q.nak;
+      if (np > 4) { np = 1; nk = (nk + 1) % 27; } if (np < 1) { np = 4; nk = (nk + 26) % 27; }
+      cur = nakTa(q.nak) + ' ' + q.pada + '-ம் பாதம்'; oth = nakTa(nk) + ' ' + np + '-ம் பாதம்';
+      if (best.kind === 'நட்சத்திரம்') { cur = nakTa(q.nak); oth = nakTa(nk); }
+      var l1 = NAK_LORD_ID[q.nak % 9], l2 = NAK_LORD_ID[nk % 9];
+      if (best.kind === 'நட்சத்திரம்' && l1 !== l2) oth += ' (தசா: ' + plTa(l1) + ' → ' + plTa(l2) + ')';
+    }
+    out.push({ who: plTa(q.id), kind: best.kind, cur: cur, oth: oth, at: tc, dt: dt, d: best.d });
+  });
+  // lagna: scan ±10 min around the birth time (30 s steps)
+  try {
+    var I = c.input, base = Date.UTC(I.year, I.month - 1, I.day, I.hour, I.minute, I.second || 0), cr = c.lagna.rasi, found = null;
+    for (var k = 1; k <= 20 && !found; k++) {
+      [-1, 1].forEach(function (sg) {
+        if (found && found.k <= k) return;
+        var dd = new Date(base + sg * k * 30000), r = A.calcChart(Object.assign({}, I, { year: dd.getUTCFullYear(), month: dd.getUTCMonth() + 1, day: dd.getUTCDate(), hour: dd.getUTCHours(), minute: dd.getUTCMinutes(), second: dd.getUTCSeconds() })).lagna.rasi;
+        if (r !== cr && !found) found = { k: k, sg: sg, r: r };
+      });
+    }
+    if (found) out.push({ who: 'லக்னம்', kind: 'ராசி', cur: rs(cr), oth: rs(found.r), at: t0 + found.sg * (found.k * 30000 - 15000), dt: found.sg * (found.k * 30000 - 15000), d: 0, approx: true });
+  } catch (e) { }
+  c._border = out; return out;
+}
+function borderCard(c) {
+  var it; try { it = borderItems(c); } catch (e) { return ''; }
+  if (!it.length) return '';
+  var tz = c.input.tz;
+  return '<div class="card" style="border-left:4px solid #e0a100"><h2>⚠ எல்லை நேர எச்சரிக்கை <span class="sub">Borderline birth time</span></h2>' +
+    '<div class="note">பிறந்த நேரத்தின் அருகில் கீழ்க்காணும் மாற்றம் நிகழ்கிறது. வெவ்வேறு மென்பொருட்கள்/பஞ்சாங்கங்களுக்கிடையே சில வினாடி–நிமிட வேறுபாடு இருப்பதால் இவை மறுபக்கமாகவும் வரலாம். பிறந்த நேரம் எவ்வளவு துல்லியம் என்பதை உறுதி செய்யுங்கள்.</div>' +
+    it.map(function (x) {
+      return '<div class="li"><b>' + esc(x.who) + ' · ' + x.kind + ' மாற்றம்</b><span>இப்போது: ' + esc(x.cur) + ' → மாறுவது: ' + esc(x.oth) + '<br>நேரம்: ' + (x.approx ? '≈ ' : '') + bdWhen(x.at, tz) + ' (பிறந்த நேரத்திலிருந்து ' + bdDur(x.dt) + (x.dt < 0 ? ' முன்பு' : ' பின்பு') + ')</span></div>';
+    }).join('') + '<div class="note">இந்த நிலையில் ஜாதகம் இரு பக்கங்களையும் பார்த்து பலன் சொல்வது நல்லது. (பிறந்த நேரத்தை ±நிமிடம் மாற்றிப் பார்க்க Birth tab-ல் நேரத்தைத் திருத்தலாம்.)</div></div>';
+}
+
+var VEDHA_PAIRS = [['அசுவனி', 'கேட்டை'], ['பரணி', 'அனுஷம்'], ['கார்த்திகை', 'விசாகம்'], ['ரோகிணி', 'சுவாதி'], ['மிருகசீரிஷம்', 'சித்திரை', 'அவிட்டம்'], ['திருவாதிரை', 'திருவோணம்'], ['புனர்பூசம்', 'உத்திராடம்'], ['ஆயில்யம்', 'மூலம்'], ['மகம்', 'ரேவதி'], ['பூரம்', 'உத்திரட்டாதி'], ['உத்திரம்', 'பூரட்டாதி'], ['அஸ்தம்', 'சதயம்']];
+var KARAKA_TA = [['சூரியன்'], ['குரு'], ['செவ்வாய்'], ['சந்திரன்', 'புதன்'], ['குரு'], ['செவ்வாய்', 'சனி'], ['சுக்கிரன்'], ['சனி'], ['சூரியன்', 'குரு'], ['குரு', 'சூரியன்', 'புதன்', 'சனி'], ['குரு'], ['சனி']];
+var KARAKA_ID = [['sun'], ['jupiter'], ['mars'], ['moon', 'mercury'], ['jupiter'], ['mars', 'saturn'], ['venus'], ['saturn'], ['sun', 'jupiter'], ['jupiter', 'sun', 'mercury', 'saturn'], ['jupiter'], ['saturn']];
+function nCard(title, body, open) { return '<details class="qa"' + (open ? ' open' : '') + '><summary>' + title + '</summary><div class="ans">' + body + '</div></details>'; }
+function nHouse(c, p) { var b = c.byId[p]; return ((b.rasi - c.lagna.rasi + 12) % 12) + 1; }
+function noolTopics(c) {
+  var T = [], s;
+  // 1 திக் பலம்
+  s = '<p>சில கிரகங்கள் குறிப்பிட்ட பாவத்தில் (திசையில்) இருக்கும்போது கூடுதல் பலம் பெறும். இதற்கு <b>திக் பலம்</b> என்று பெயர் (பிருஹத் பராசர ஹோரா சாஸ்திரம், அத்தியாயம் 27).</p>' +
+    '<div class="tbl-scroll"><table><tr><th>கிரகம்</th><th>முழு பலம் (பாவம்)</th><th>திசை</th><th>பலமற்ற பாவம்</th></tr>' +
+    '<tr><td>குரு, புதன்</td><td>1 (லக்னம்)</td><td>கிழக்கு</td><td>7</td></tr><tr><td>சூரியன், செவ்வாய்</td><td>10</td><td>தெற்கு</td><td>4</td></tr>' +
+    '<tr><td>சனி</td><td>7</td><td>மேற்கு</td><td>1</td></tr><tr><td>சந்திரன், சுக்கிரன்</td><td>4</td><td>வடக்கு</td><td>10</td></tr></table></div>' +
+    '<p>கணக்கு: கிரகம் தனது பலமான புள்ளியில் (எ.கா. குரு லக்ன டிகிரியில்) இருந்தால் 60 விருபம்; எதிர்ப் புள்ளியில் (180° தூரம்) 0; இடையில் படிப்படியாக: <b>(180° − பலமான புள்ளியிலிருந்து தூரம்) ÷ 3</b>. ராகு, கேதுவுக்கு திக் பலம் கணக்கிடப்படுவதில்லை.</p>';
+  if (c) { var r = shadbalaOf(A, c); s += '<div class="note"><b>உங்கள் ஜாதகத்தில்:</b> ' + SB_P.map(function (p) { return esc(A.PL[p].ta) + ' ' + nHouse(c, p) + '-ம் பாவம், திக் பலம் ' + r.p[p].dig.toFixed(0) + '/60'; }).join(' · ') + '</div>'; }
+  T.push(['🧭 திக் பலம்', s]);
+  // 2 உலகில் ஜோதிடம்
+  T.push(['🌍 உலகில் ஜோதிடம்', '<p>ஜோதிடம் பல நாகரிகங்களில் தனித்தனியாகவும் ஒன்றுடன் ஒன்று கலந்தும் வளர்ந்தது. வரலாற்று ஆய்வுகள் கூறும் முக்கிய கட்டங்கள்:</p>' +
+    '<div class="li"><b>மெசபடோமியா (பாபிலோன்)</b><span>வானியல் அடையாளங்களைப் பலனுடன் இணைக்கும் ஏடுகள் கி.மு. 2-ஆம் ஆயிரத்தாண்டு முதல் உள்ளன; "எனூமா அனு என்லில்" என்ற 70 களிமண் பலகைத் தொகுப்பில் சுமார் 7,000 வான் சகுனங்கள் உள்ளன. ஜாதகம் (பிறந்த நேர கிரக நிலை) கி.மு. 6–5-ஆம் நூற்றாண்டுகளில் தோன்றியது.</span></div>' +
+    '<div class="li"><b>எகிப்து, கிரேக்கம்</b><span>கி.மு. 3–2-ஆம் நூற்றாண்டுகளில் அலெக்சாண்டிரியாவில் பாபிலோனிய முறை எகிப்திய முறையுடன் கலந்து "ஹெலனிஸ்டிக் ஜாதக ஜோதிடம்" உருவானது. தாலமியின் "டெட்ராபிப்லோஸ்" (கி.பி. 2-ஆம் நூ.) மேற்கத்திய ஜோதிடத்தின் அடிப்படை நூலாகும்.</span></div>' +
+    '<div class="li"><b>இந்தியா</b><span>வேதாங்கங்களில் ஒன்றாக "ஜ்யோதிஷம்" கருதப்பட்டது; "வேதாங்க ஜ்யோதிஷம்" மட்டுமே எஞ்சியுள்ள நூல் (காலம் உறுதியில்லை). கி.பி. ஆரம்ப நூற்றாண்டுகளில் "யவனஜாதகம்", "பிருஹத் சம்ஹிதை" போன்ற நூல்கள் வந்தன; ஸ்புஜித்வஜர் கி.பி. 269/270-ல் யவனஜாதகத்தை சம்ஸ்கிருதச் செய்யுளாக்கினார். 5-ஆம் நூற்றாண்டில் ஆர்யபடர், வராகமிஹிரர் காலம் தொடங்கியது.</span></div>' +
+    '<div class="li"><b>இஸ்லாமிய உலகம்</b><span>8–9-ஆம் நூற்றாண்டுகளில் பாக்தாத்தில் கிரேக்க, இந்திய, பாரசீக நூல்கள் மொழிபெயர்க்கப்பட்டன; அபூ மஷார் (அல்பூமசார்) முக்கிய ஜோதிடர். பின்னர் 12-ஆம் நூ.-ல் அரபியிலிருந்து லத்தீனுக்கு மொழிபெயர்ப்பு நடந்து ஐரோப்பாவுக்குப் பரவியது.</span></div>' +
+    '<div class="li"><b>சீனா</b><span>60 ஆண்டு சுழற்சி ஷாங் வம்சக் காலம் (சுமார் கி.மு. 1766–1050) முதல் காணப்படுகிறது. கி.பி. 6-ஆம் நூற்றாண்டில் பௌத்த நூல் வழியாக பாபிலோனிய முறை சீனாவுக்கு வந்தது.</span></div>' +
+    '<div class="note">குறிப்பு: ஜோதிடம் ஒரு பாரம்பரிய/கலாச்சார அறிவு மரபு; அதன் பலன்கள் நவீன அறிவியலால் நிரூபிக்கப்படவில்லை. இங்குள்ளவை வரலாற்றுத் தகவல்கள் மட்டுமே. (ஆதாரம்: Wikipedia – History of astrology)</div>']);
+  // 3 எதிரடை (வேதை) நட்சத்திரம்
+  s = '<p>திருமணப் பொருத்தத்தில் <b>வேதைப் பொருத்தம்</b> பார்க்கப்படுகிறது. கீழ்க்காணும் நட்சத்திரங்கள் ஒன்றுக்கொன்று எதிரடை (வேதை). பெண்–ஆண் நட்சத்திரங்கள் இந்த இணையாக இருந்தால் பாரம்பரியமாக தவிர்ப்பர்.</p><div class="tbl-scroll"><table><tr><th>நட்சத்திரம்</th><th>வேதை நட்சத்திரம்</th></tr>' +
+    VEDHA_PAIRS.map(function (v) { return '<tr><td>' + v[0] + '</td><td>' + v.slice(1).join(' / ') + '</td></tr>'; }).join('') + '</table></div>' +
+    '<p>மிருகசீரிஷம்–சித்திரை–அவிட்டம் ஒரு மூவர் குழு; இவற்றுக்குள் எந்த இரண்டும் வேதை.</p>';
+  if (c) { var nm = nakTa(c.byId.moon.nak), hit = VEDHA_PAIRS.filter(function (v) { return v.indexOf(nm) >= 0; })[0]; s += '<div class="note"><b>உங்கள் நட்சத்திரம் ' + esc(nm) + '</b>: ' + (hit ? 'எதிரடை நட்சத்திரம் → ' + esc(hit.filter(function (x) { return x !== nm; }).join(' / ')) : 'பட்டியலில் தனியாகக் காணப்படவில்லை (பெயர் வேறுபாடு இருக்கலாம்)') + '</div>'; }
+  s += '<div class="note">சில மரபுகளில் வேதைப் பொருத்தம் மட்டும் பார்க்கப்படும்; பிற பொருத்தங்களுடன் சேர்த்தே முடிவு செய்வது வழக்கம். (ஆதாரம்: OneIndia தமிழ் – வேதப் பொருத்தம்)</div>';
+  T.push(['⚔ எதிரடை (வேதை) நட்சத்திரம்', s]);
+  // 4 காரகோ பாவநஸ்தி
+  s = '<p><b>"காரகோ பாவ நாஸ்தி"</b> — ஒரு பாவத்தின் காரக கிரகம் அதே பாவத்தில் அமர்ந்தால் அந்த பாவ விஷயங்கள் குறைபடும் (அல்லது அளவு மீறும்) என்ற பாரம்பரியக் கொள்கை. "நாசம்" என்பது முழு அழிவு அல்ல; அந்த விஷயம் "பாதிப்பு/கறை" பெறுவது என்று விளக்குவர். எ.கா: குரு 5-ல் → குழந்தை எண்ணிக்கை குறைவு; சுக்கிரன் 7-ல் → மணவாழ்வில் சிக்கல் அல்லது அளவுக்கு மீறிய ஈடுபாடு; செவ்வாய் 3-ல் → இளைய சகோதரத்தில் பாதிப்பு.</p>' +
+    '<div class="tbl-scroll"><table><tr><th>பாவம்</th><th>காரகர்</th></tr>' + KARAKA_TA.map(function (k, i) { return '<tr><td>' + (i + 1) + '. ' + BH_NAME[i] + '</td><td>' + k.join(', ') + '</td></tr>'; }).join('') + '</table></div>' +
+    '<p><b>விலக்குகள்:</b> சந்திரன் 4-ல் தாய்க்கு நல்லது எனப்படுகிறது; சனி 10-ல் (சொந்த/உச்ச ராசி) இந்த விதி பொருந்தாது; சனி 8-ல் ஆயுளுக்கு நல்லது என்றும் பல நூல்கள் கூறும். மேலும் அந்த பாவத்தின் மீது சுப பார்வை இருந்தால் பாதிப்பு தணியும். இதை மட்டும் வைத்து பலன் சொல்லக்கூடாது.</p>';
+  if (c) {
+    var hits = []; KARAKA_ID.forEach(function (ids, i) { ids.forEach(function (p) { if (nHouse(c, p) === i + 1) hits.push(A.PL[p].ta + ' → ' + (i + 1) + '-ம் பாவம் (' + BH_MEAN[i] + ')'); }); });
+    s += '<div class="note"><b>உங்கள் ஜாதகத்தில்:</b> ' + (hits.length ? esc(hits.join('; ')) : 'எந்த காரகரும் தன் காரக பாவத்தில் இல்லை.') + '</div>';
+  }
+  s += '<div class="note">(ஆதாரம்: பராசர ஹோரா நூல் காரகப் பட்டியல், அத். 32; கொள்கை விளக்கம்: barbarapijan.com)</div>';
+  T.push(['🔱 காரகோ பாவநஸ்தி', s]);
+  // 5 பாவத் பாவம்
+  s = '<p><b>பாவாத் பாவம்:</b> ஒரு பாவத்திலிருந்து அதே எண்ணிக்கை பாவம் (n-ஆம் பாவத்திலிருந்து n-ஆம் பாவம்) அந்த விஷயத்தையே மேலும் குறிக்கும். சூத்திரம்: <b>(2n − 1)-ஆம் பாவம்</b> (12-ஐத் தாண்டினால் 12 கழிக்கவும்). எ.கா: குழந்தை (5) → 5-ல் இருந்து 5-ஆம் பாவம் 9; மனைவி (7) → 7-ல் இருந்து 7-ஆம் பாவம் லக்னம்.</p>' +
+    '<div class="tbl-scroll"><table><tr><th>பாவம்</th><th>பாவாத் பாவம்</th></tr>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { var b = ((2 * n - 2) % 12) + 1; return '<tr><td>' + n + '. ' + BH_NAME[n - 1] + '</td><td>' + b + '. ' + BH_NAME[b - 1] + '</td></tr>'; }).join('') + '</table></div>' +
+    '<div class="note">ஒரு விஷயத்தை ஆராயும்போது அந்த பாவம் + அதன் பாவாத் பாவம் இரண்டையும் சேர்த்துப் பார்ப்பது பாரம்பரிய வழக்கம். இது துணைக் கொள்கையே; முக்கிய பலன் பாவம், பாவாதிபதி, காரகர், தசா ஆகியவற்றாலேயே தீர்மானிக்கப்படும்.</div>';
+  if (c) { var lord = function (h) { return SB_LORD[(c.lagna.rasi + h - 1) % 12]; }; s += '<div class="note"><b>உங்கள் ஜாதகத்தில்:</b> ' + [5, 7, 10].map(function (n) { var b = ((2 * n - 2) % 12) + 1; return n + '-ஆம் பாவம் (' + BH_NAME[n - 1] + ') → ' + b + '-ஆம் பாவம்; அதிபதி ' + A.PL[lord(b)].ta + ' ' + nHouse(c, lord(b)) + '-ம் பாவத்தில்'; }).join('; ') + '</div>'; }
+  T.push(['🔁 பாவத் பாவம்', s]);
+  // 6 திருக் பலன் (பார்வை)
+  s = '<p><b>திருக் (திருஷ்டி) பலன்</b> — கிரகங்களின் பார்வைப் பலன். பராசர முறையில்:</p>' +
+    '<div class="li"><b>எல்லா கிரகங்களும்</b><span>தம் இடத்திலிருந்து 7-ஆம் பாவத்தைப் பார்க்கும்</span></div><div class="li"><b>செவ்வாய்</b><span>4, 7, 8-ஆம் பாவங்கள்</span></div><div class="li"><b>குரு</b><span>5, 7, 9-ஆம் பாவங்கள்</span></div><div class="li"><b>சனி</b><span>3, 7, 10-ஆம் பாவங்கள்</span></div>' +
+    '<p>பார்வை பலம் (திருக் பலம்): சுப கிரகங்கள் (குரு, சுக்கிரன், புதன், வளர்பிறை சந்திரன்) பார்த்தால் நன்மை (+); பாப கிரகங்கள் (சூரியன், செவ்வாய், சனி) பார்த்தால் தீமை (−); இவற்றின் கூட்டுத்தொகையில் நான்கில் ஒரு பங்கு ஷட்பலத்தில் "திருக் பலம்" ஆகச் சேரும். ராகு, கேது பார்வை பற்றி நூல்களில் கருத்து வேறுபாடு உண்டு.</p>';
+  if (c) {
+    var asp = SB_P.map(function (p) {
+      var h0 = nHouse(c, p), hs = [7]; if (p === 'mars') hs = [4, 7, 8]; if (p === 'jupiter') hs = [5, 7, 9]; if (p === 'saturn') hs = [3, 7, 10];
+      return esc(A.PL[p].ta) + ' (' + h0 + ') → ' + hs.map(function (x) { return ((h0 + x - 2) % 12) + 1; }).join(', ');
+    });
+    s += '<div class="note"><b>உங்கள் ஜாதகத்தில் (கிரகம் (இடம்) → பார்க்கும் பாவங்கள்):</b><br>' + asp.join('<br>') + '</div>';
+  }
+  T.push(['👁 திருக் பலன் (பார்வை)', s]);
+  // 7 தார பலன்
+  s = '<p><b>தார (களத்திர) பலன்</b> — வாழ்க்கைத் துணை பற்றிய ஆய்வில் பார்க்கப்படுபவை:</p>' +
+    '<div class="li"><b>7-ஆம் பாவம்</b><span>துணை, திருமணம், கூட்டாளி</span></div><div class="li"><b>7-ஆம் அதிபதி</b><span>அதன் இடம், பலம், பார்வை</span></div>' +
+    '<div class="li"><b>காரகர்</b><span>ஆணுக்கு சுக்கிரன்; பெண்ணுக்கு குரு (பாரம்பரிய வழக்கம்)</span></div>' +
+    '<div class="li"><b>தாரகாரகன் (ஜைமினி)</b><span>சூரியன் முதல் சனி வரை 7 கிரகங்களில் குறைந்த டிகிரி உள்ளவர்</span></div>' +
+    '<p>பொதுவான பாரம்பரிய கருத்து: 7-ஆம் அதிபதி கேந்திர/திரிகோணத்தில் வலிமையாக இருந்தால் நன்மை; 6, 8, 12-ல் மறைந்தால் தாமதம்/சிரமம் என்பர். சுக்கிரன் 7-ல் இருப்பது "காரகோ பாவநஸ்தி" விதியிலும் வரும்.</p>';
+  if (c) {
+    var l7 = SB_LORD[(c.lagna.rasi + 6) % 12], pls = SB_P.slice().sort(function (a, b) { return (c.byId[a].lon % 30) - (c.byId[b].lon % 30); });
+    var in7 = SB_P.filter(function (p) { return nHouse(c, p) === 7; }).map(function (p) { return A.PL[p].ta; });
+    var rr = shadbalaOf(A, c);
+    s += '<div class="note"><b>உங்கள் ஜாதகத்தில்:</b><br>7-ஆம் பாவம்: ' + esc(A.RASI[(c.lagna.rasi + 6) % 12][1]) + '; அதிபதி ' + esc(A.PL[l7].ta) + ' → ' + nHouse(c, l7) + '-ம் பாவத்தில் (ஷட்பல விகிதம் ' + rr.p[l7].ratio.toFixed(2) + ')<br>7-ல் உள்ள கிரகங்கள்: ' + (in7.length ? esc(in7.join(', ')) : 'இல்லை') + '<br>தாரகாரகன்: ' + esc(A.PL[pls[0]].ta) + ' (ராசியில் ' + (c.byId[pls[0]].lon % 30).toFixed(1) + '°)</div>';
+  }
+  T.push(['💑 தார பலன்', s]);
+  // 8 குழந்தை பிறக்கும் நல்ல நேரம்
+  s = '<p>பாரம்பரிய முகூர்த்த நூல்கள்/வழக்கங்கள் பிரசவ நேரத்துக்குப் பின்வருவனவற்றைத் தவிர்க்கச் சொல்கின்றன:</p>' +
+    '<div class="li"><b>தவிர்க்க</b><span>இராகு காலம், எமகண்டம், குளிகை; அமாவாசை; கண்ட மூல நட்சத்திரங்கள் (அசுவனி, ஆயில்யம், மகம், கேட்டை, மூலம், ரேவதி – சில பகுதிகள்); வியதீபாதம், வைதிருதி யோகம்; விஷ்டி (பத்ரா) கரணம்; கிரகணம்.</span></div>' +
+    '<div class="li"><b>விரும்பப்படுவது</b><span>சுக்ல பட்சம்; சுப லக்னம் (குரு/சுக்கிரன்/புதன் பார்வை அல்லது கேந்திர-திரிகோணத்தில் சுபர்); அபிஜித் முகூர்த்தம் போன்ற நல்ல நேரங்கள்.</span></div>' +
+    '<div class="note"><b>முக்கியம்:</b> குழந்தையின் நலமும் தாயின் நலமுமே முதன்மை. அறுவை சிகிச்சை/பிரசவ நேரத்தை மருத்துவர் ஆலோசனைப்படியே முடிவு செய்ய வேண்டும்; ஜோதிட நேரத்துக்காக மருத்துவ முடிவை மாற்றவோ தாமதிக்கவோ கூடாது. கண்ட மூலத்தில் பிறப்பது தீங்கு என்பது நம்பிக்கை சார்ந்தது; பல ஜோதிடர்களே இதை அதிகம் பொருட்படுத்த வேண்டாம் என்கின்றனர். பிறந்தால் சாந்தி செய்வது பாரம்பரிய வழக்கம்.</div>' +
+    '<button type="button" class="btn" data-tab="prasava">👶 ஒரு நாளுக்கான நல்ல நேரங்களைப் பார்க்க →</button>';
+  T.push(['👶 குழந்தை பிறக்கும் நல்ல நேரம்', s]);
+
+  // 9 புஷ்கர நவாம்சம்
+  var PUSH = { 0: [[20, 70 / 3, 'துலாம்'], [80 / 3, 30, 'தனுசு']], 1: [[20 / 3, 10, 'மீனம்'], [40 / 3, 50 / 3, 'ரிஷபம்']], 2: [[50 / 3, 20, 'மீனம்'], [70 / 3, 80 / 3, 'ரிஷபம்']], 3: [[0, 10 / 3, 'கடகம்'], [20 / 3, 10, 'கன்னி']] };
+  var pushOf = function (lon) { var sg = Math.floor(lon / 30), dg = lon - sg * 30, rg = PUSH[sg % 4], k; for (k = 0; k < 2; k++) if (dg >= rg[k][0] && dg < rg[k][1]) return rg[k][2]; return null; };
+  s = '<p><b>புஷ்கரம்</b> என்றால் "ஊட்டி வளர்ப்பது". சில நவாம்ச பாகங்கள் அங்குள்ள கிரகத்துக்கு கூடுதல் நன்மை தந்து அதன் பலனை வளர்க்கும் என்று பாரம்பரிய நூல்கள் கூறுகின்றன. ஒவ்வொரு ராசியிலும் 3°20′ அளவுள்ள இரண்டு நவாம்சங்கள் புஷ்கர நவாம்சமாகும்:</p>' +
+    '<div class="tbl-scroll"><table><tr><th>ராசி வகை</th><th>புஷ்கர நவாம்ச டிகிரி</th><th>நவாம்ச ராசி</th></tr>' +
+    '<tr><td>நெருப்பு (மேஷம், சிம்மம், தனுசு)</td><td>20°00′–23°20′ ; 26°40′–30°00′</td><td>துலாம் ; தனுசு</td></tr>' +
+    '<tr><td>நிலம் (ரிஷபம், கன்னி, மகரம்)</td><td>6°40′–10°00′ ; 13°20′–16°40′</td><td>மீனம் ; ரிஷபம்</td></tr>' +
+    '<tr><td>காற்று (மிதுனம், துலாம், கும்பம்)</td><td>16°40′–20°00′ ; 23°20′–26°40′</td><td>மீனம் ; ரிஷபம்</td></tr>' +
+    '<tr><td>நீர் (கடகம், விருச்சிகம், மீனம்)</td><td>0°00′–3°20′ ; 6°40′–10°00′</td><td>கடகம் ; கன்னி</td></tr></table></div>';
+  if (c) {
+    var bodies = [{ n: 'லக்னம்', lon: c.lagna.lon }].concat(c.planets.map(function (q) { return { n: A.PL[q.id].ta, lon: q.lon }; }));
+    s += '<div class="note"><b>உங்கள் ஜாதகத்தில்:</b><br>' + bodies.map(function (x) { var r = pushOf(x.lon); return esc(x.n) + ' (' + A.RASI[Math.floor(x.lon / 30)][1] + ' ' + (x.lon % 30).toFixed(1) + '°) — ' + (r ? '<b class="gd">புஷ்கர நவாம்சம் ✓ (' + r + ')</b>' : 'இல்லை'); }).join('<br>') + '</div>';
+  }
+  s += '<div class="note">புஷ்கர பாகம் (ஒவ்வொரு ராசியிலும் ஒரு டிகிரி) நூல்களுக்கு நூல் வேறுபடுவதால் இங்கே சேர்க்கப்படவில்லை. (ஆதாரம்: புஷ்கர நவாம்சம் பற்றிய ஜோதிடக் கட்டுரைகள் – aaps.space, gkayapilla.blogspot.com)</div>';
+  T.push(['🪷 புஷ்கர நவாம்சம்', s]);
+  return T;
+}
+
+function palanExtras(c) {
+  var keep = ['🧭', '⚔', '🔱', '🔁', '👁', '💑', '🪷'], T;
+  try { T = noolTopics(c).filter(function (t) { return keep.indexOf(t[0].split(' ')[0]) >= 0; }); } catch (e) { return ''; }
+  return '<div class="card"><h2>📚 ஜோதிட விளக்கங்கள் <span class="sub">உங்கள் ஜாதகத்துடன்</span></h2>' +
+    T.map(function (t) { return nCard(t[0], t[1], false); }).join('') +
+    '<div class="note">ஆதாரம்: பிருஹத் பராசர ஹோரா சாஸ்திரம், OneIndia தமிழ் (வேதப் பொருத்தம்), barbarapijan.com (காரகோ பாவ நாஸ்தி), புஷ்கர நவாம்சக் கட்டுரைகள். விளக்கங்கள் சொந்த தமிழ் நடையில் எழுதப்பட்டவை.</div></div>';
+}
+
 function viewPalan() {
   var h = heroH('📜 ஜாதகா பலன்', 'திறந்துள்ள ஜாதகத்திற்கு உங்கள் கேள்வியைத் தேடுங்கள்.');
   var cp = getProf(S.cur);
@@ -3556,6 +4110,7 @@ function viewPalan() {
   }).join('') + '</div>';
   h += '<div id="pq_none" class="card" style="' + (words.length && !shown ? '' : 'display:none') + '"><div class="note">இந்த தலைப்பில் பதில் கிடைக்கவில்லை. வேறு வார்த்தையில் தேடுங்கள் (எ.கா: திருமணம், வேலை, வீடு).</div></div>';
   h += '<div id="pq_hint" class="card" style="' + (words.length ? 'display:none' : '') + '"><div class="note">மேலே கேள்வியை தட்டச்சு செய்யுங்கள் அல்லது ஒரு தலைப்பை தொடுங்கள்; அந்த கேள்விக்கான பலன் மட்டும் இங்கே வரும்.</div></div>';
+  h += shadbalaHTML(c) + palanExtras(c);
   return h;
 }
 
