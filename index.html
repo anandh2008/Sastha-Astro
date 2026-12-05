@@ -4087,11 +4087,25 @@ function viewPadu() {
 /* ---------- 🗓 தினசரி பஞ்சாங்க காலண்டர் (Status / Story / PDF) ---------- */
 var DCAL_TH = [
   { n: 'குங்குமம்', h1: '#7f0d1a', h2: '#c4161f', ac: '#c4161f', b1: '#fff4e0', b2: '#ffd49a', gold: '#f4c430', ink: '#3b0a0a' },
-  { n: 'மஞ்சள்', h1: '#92400e', h2: '#d97706', ac: '#c2410c', b1: '#fffbeb', b2: '#fde68a', gold: '#b45309', ink: '#3a1d05' },
+  { n: 'மஞ்சள்', h1: '#92400e', h2: '#d97706', ac: '#c2410c', b1: '#fffbeb', b2: '#fde68a', gold: '#fcd34d', ink: '#3a1d05' },
   { n: 'பசுமை', h1: '#0b3d20', h2: '#15803d', ac: '#15803d', b1: '#f0fdf4', b2: '#a7f3c0', gold: '#e6b422', ink: '#052e16' },
   { n: 'நீலம்', h1: '#172554', h2: '#1d4ed8', ac: '#1d4ed8', b1: '#eff6ff', b2: '#bcd6ff', gold: '#f5c542', ink: '#0b1b4a' },
   { n: 'ஊதா', h1: '#3b0764', h2: '#7e22ce', ac: '#7e22ce', b1: '#faf5ff', b2: '#e0c8fb', gold: '#f2c744', ink: '#2e0a4f' },
-  { n: 'ரோஸ்', h1: '#831843', h2: '#db2777', ac: '#be185d', b1: '#fff1f2', b2: '#fbc4dc', gold: '#f2b632', ink: '#4a0d2a' }
+  { n: 'ரோஸ்', h1: '#831843', h2: '#db2777', ac: '#be185d', b1: '#fff1f2', b2: '#fbc4dc', gold: '#f2b632', ink: '#4a0d2a' },
+  { n: 'தங்கம்', h1: '#facc15', h2: '#fde047', ac: '#a16207', b1: '#fffbe6', b2: '#fff0a6', gold: '#a16207', ink: '#3a2a00' },
+  { n: 'வானம்', h1: '#38bdf8', h2: '#7dd3fc', ac: '#0369a1', b1: '#f0f9ff', b2: '#bae6fd', gold: '#075985', ink: '#082f49' },
+  { n: 'புதினா', h1: '#14b8a6', h2: '#5eead4', ac: '#0f766e', b1: '#f0fdfa', b2: '#99f6e4', gold: '#115e59', ink: '#042f2e' },
+  { n: 'ஆரஞ்சு', h1: '#ea580c', h2: '#fb923c', ac: '#c2410c', b1: '#fff7ed', b2: '#fed7aa', gold: '#fef08a', ink: '#431407' },
+  { n: 'கருப்பு-தங்கம்', h1: '#0a0a0a', h2: '#27272a', ac: '#a16207', b1: '#1c1917', b2: '#292524', gold: '#facc15', ink: '#1c1917' },
+  { n: 'மெரூன்', h1: '#4a0404', h2: '#7f1d1d', ac: '#991b1b', b1: '#fef2f2', b2: '#fecaca', gold: '#fbbf24', ink: '#3b0a0a' },
+  { n: 'சந்தனம்', h1: '#d6b98c', h2: '#e7d3b0', ac: '#78350f', b1: '#fdf8ee', b2: '#f0e0c0', gold: '#78350f', ink: '#3a2410' },
+  { n: 'வெண்மை', h1: '#ffffff', h2: '#f1f5f9', ac: '#1e3a8a', b1: '#ffffff', b2: '#e2e8f0', gold: '#1e3a8a', ink: '#0f172a' }
+];
+var DCAL_RASI_LINE = [
+  'மனமகிழ்ச்சி, வசதி; பேச்சில் நிதானம் தேவை', 'செலவு கூடும்; வாக்குவாதம் தவிர்க்கவும்', 'முயற்சி வெற்றி; பணவரவு; நண்பர் உதவி',
+  'மன அமைதி குறையும்; உறவில் கருத்து வேறுபாடு', 'கவனம் தேவை; பிள்ளைகள் வகையில் கவலை', 'எதிரிகள் அடங்குவர்; ஆரோக்கியம் சிறக்கும்',
+  'துணை/நட்பால் நன்மை; மகிழ்ச்சி', 'சந்திராஷ்டமம் — மனக்குழப்பம்; புது முயற்சி வேண்டாம்', 'தடைகள்; பயணத்தில் கவனம்; பெரியோர் ஆலோசனை நலம்',
+  'தொழிலில் வெற்றி; பாராட்டு; காரிய சித்தி', 'லாபம், மகிழ்ச்சி; ஆசைகள் நிறைவேறும்', 'விரயம், செலவு; தூக்கக் குறைவு; ஆன்மிகம் நலம்'
 ];
 var DCAL_WTH = [0, 5, 0, 2, 1, 4, 3];
 var DCAL_SOOLAM = ['மேற்கு', 'கிழக்கு', 'வடக்கு', 'வடக்கு', 'தெற்கு', 'மேற்கு', 'கிழக்கு'];
@@ -4150,11 +4164,11 @@ function viewDcal() {
   h += '<div class="card"><div class="mgroup" style="margin-top:0">வண்ணம்</div><div class="chips">' + DCAL_TH.map(function (t, i) { return '<button type="button" class="chip' + (i === th ? ' on' : '') + '" data-qset="dc_th" data-val="' + i + '" style="border-left:12px solid ' + t.h2 + '">' + t.n + '</button>'; }).join('') + '</div></div>';
   if (!/^\d{4}-\d\d-\d\d$/.test(ds)) return h;
   S._dcal = dcalData(pl, ds); S._dcal.th = th; S._dcal.pl = pl;
-  h += '<div class="card" style="padding:10px"><canvas id="dcal_cv" width="1080" height="1920" style="width:100%;height:auto;border-radius:12px;display:block"></canvas>' +
+  h += '<div class="card" style="padding:10px"><canvas id="dcal_cv" width="1080" height="2500" style="width:100%;height:auto;border-radius:12px;display:block"></canvas>' +
     '<div class="row3 no-print" style="margin-top:10px"><button type="button" class="btn" id="dcal_pdf">⬇ PDF Download</button><button type="button" class="btn s" id="dcal_png">🖼 படம் Download</button></div>' +
     '<div class="row3 no-print" style="margin-top:8px"><button type="button" class="btn" id="dcal_wa" style="background:#16a34a">🟢 WhatsApp Status</button><button type="button" class="btn" id="dcal_ig" style="background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)">📸 Instagram Story</button></div>' +
     '<div class="row3 no-print" style="margin-top:8px"><button type="button" class="btn s" id="dcal_sh">📤 Share</button><button type="button" class="btn s" id="dcal_pdfsh">📄 PDF Share</button></div></div>' +
-    '<div class="card"><div class="note">Status/Story-க்கு: <b>WhatsApp Status</b> / <b>Instagram Story</b> / <b>Share</b> தொட்டால் உங்கள் போனின் Share திரையில் WhatsApp, Instagram தேர்ந்தெடுக்கலாம். Share திரை திறக்காவிட்டால் படம் முழுத்திரையில் வரும் — அதை நீண்ட நேரம் அழுத்தி Save செய்து Status/Story-ல் சேர்க்கலாம். PDF: Print திரையில் "Save as PDF".</div></div>';
+    '<div class="card"><div class="note">Status/Story-க்கு (உயரமான படம்): <b>WhatsApp Status</b> / <b>Instagram Story</b> / <b>Share</b> தொட்டால் உங்கள் போனின் Share திரையில் WhatsApp, Instagram தேர்ந்தெடுக்கலாம். Share திரை திறக்காவிட்டால் படம் முழுத்திரையில் வரும் — அதை நீண்ட நேரம் அழுத்தி Save செய்து Status/Story-ல் சேர்க்கலாம். PDF: Print திரையில் "Save as PDF".</div></div>';
   return h;
 }
 function dcalTime(d, ms) {
@@ -4167,75 +4181,103 @@ function drawDcal() {
   var d = S._dcal, cv = document.getElementById('dcal_cv'); if (!d || !cv) return;
   dcalImg(DEITY_LEFT_B64, function (iL) { dcalImg(DEITY_RIGHT_B64, function (iR) { try { dcalPaint(cv, d, iL, iR); } catch (e) { console.log(e); } }); });
 }
+function dcHex(c) { c = c.replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&'); return [parseInt(c.substr(0, 2), 16), parseInt(c.substr(2, 2), 16), parseInt(c.substr(4, 2), 16)]; }
+function dcLum(c) { var v = dcHex(c).map(function (x) { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }
+function dcCR(a, b) { var x = dcLum(a), y = dcLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+function dcMix(a, b, t) { var p = dcHex(a), q = dcHex(b), r = p.map(function (v, i) { return Math.round(v + (q[i] - v) * t); }); return '#' + r.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
+function dcCt(bg) { return dcCR('#ffffff', bg) >= dcCR('#161616', bg) ? '#ffffff' : '#161616'; }
+/* letters colour that always reads on every background in the list (min contrast) */
+function dcFit(c, bgs, min) {
+  var ok = function (x) { return bgs.every(function (b) { return dcCR(x, b) >= min; }); };
+  if (ok(c)) return c;
+  var avg = bgs[0], tgt = bgs.every(function (b) { return dcLum(b) > .35; }) ? '#000000' : (bgs.every(function (b) { return dcLum(b) < .2; }) ? '#ffffff' : null);
+  if (!tgt) return dcCt(avg);
+  for (var t = .1; t <= 1.001; t += .1) { var x = dcMix(c, tgt, t); if (ok(x)) return x; }
+  return tgt;
+}
 function dcalPaint(cv, d, iL, iR) {
-  var W = 1080, H = 1920, g = cv.getContext('2d'), T = DCAL_TH[d.th], F = "'Noto Sans Tamil','Latha','Nirmala UI','Segoe UI',sans-serif";
+  var W = 1080, H = cv.height, g = cv.getContext('2d'), T = DCAL_TH[d.th], F = "'Noto Sans Tamil','Latha','Nirmala UI','Segoe UI',sans-serif";
   var a = d.ds.split('-').map(Number), wd = d.di.wd, p = d.p0, tz = d.tz;
+  var hAvg = dcMix(T.h1, T.h2, .5), hText = dcCt(hAvg), hSub = dcFit(T.gold, [T.h1, T.h2], 4.2), pageBg = dcMix(T.b1, T.b2, .5);
+  var ink = dcFit(T.ink, ['#ffffff', '#fffdf7'], 8), acc = dcFit(T.ac, ['#fffdf7'], 4.5), wmCol = dcCt(pageBg);
   var rr = function (x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   var txt = function (t, x, y, size, color, weight, align, maxW) {
     g.font = (weight || 600) + ' ' + size + 'px ' + F; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic';
     if (maxW) { var w = g.measureText(t).width; if (w > maxW) { g.font = (weight || 600) + ' ' + Math.floor(size * maxW / w) + 'px ' + F; } }
     g.fillText(t, x, y);
   };
-  // background
   var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, T.b1); bg.addColorStop(1, T.b2); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.globalAlpha = .10; g.fillStyle = T.h2; [[120, 700, 260], [980, 1100, 300], [200, 1500, 220], [900, 420, 180]].forEach(function (c) { g.beginPath(); g.arc(c[0], c[1], c[2], 0, 7); g.fill(); }); g.globalAlpha = 1;
-  // header band
-  var hb = g.createLinearGradient(0, 0, W, 0); hb.addColorStop(0, T.h1); hb.addColorStop(1, T.h2); g.fillStyle = hb; g.fillRect(0, 0, W, 250);
-  g.fillStyle = T.gold; g.fillRect(0, 250, W, 8);
-  if (iL) g.drawImage(iL, 24, 22, 190, 206); if (iR) g.drawImage(iR, W - 214, 22, 190, 206);
-  txt(S.set.astName || 'Sastha Astro', W / 2, 112, 58, '#fff', 800, 'center', 600);
-  txt(S.set.addr1 || 'தினசரி பஞ்சாங்கம்', W / 2, 168, 38, T.gold, 700, 'center', 600);
-  txt(((S.set.addr2 || '') + '').split('\n')[0], W / 2, 218, 30, '#ffffffcc', 600, 'center', 600);
+  g.globalAlpha = .10; g.fillStyle = T.h2; [[120, 800, 260], [980, 1250, 300], [200, 1900, 220], [900, 520, 180], [880, 2200, 240]].forEach(function (c) { g.beginPath(); g.arc(c[0], c[1], c[2], 0, 7); g.fill(); }); g.globalAlpha = 1;
+  // header
+  var hb = g.createLinearGradient(0, 0, W, 0); hb.addColorStop(0, T.h1); hb.addColorStop(1, T.h2); g.fillStyle = hb; g.fillRect(0, 0, W, 282);
+  g.fillStyle = dcFit(T.gold, [pageBg, T.h2], 1.6); g.fillRect(0, 282, W, 8);
+  if (iL) g.drawImage(iL, 24, 28, 190, 226); if (iR) g.drawImage(iR, W - 214, 28, 190, 226);
+  var lines = ((S.set.addr2 || '') + '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean), phones = [], addr = [];
+  lines.forEach(function (l) { if (/^[\d\s,+\-\/·]{8,}$/.test(l)) phones.push(l.replace(/[\s,\/·]+/g, ' · ').trim()); else addr.push(l); });
+  var town = (d.pl && d.pl.label ? d.pl.label.split(',')[0].trim() : ''), addrLine = addr.join(', ');
+  if (town && addrLine.indexOf(town) < 0 && addrLine.indexOf('தென்காசி') < 0) addrLine += (addrLine ? ', ' : '') + town;
+  txt(S.set.astName || 'Sastha Astro', W / 2, 98, 56, hText, 800, 'center', 590);
+  txt(S.set.addr1 || 'ஜோதிட விலாசம்', W / 2, 148, 36, hSub, 700, 'center', 590);
+  txt(addrLine, W / 2, 196, 31, hText, 600, 'center', 590);
+  if (phones.length) txt('☎ ' + phones.join(' · '), W / 2, 252, 40, hSub, 800, 'center', 590);
   // sheet
-  var sx = 56, sy = 296, sw = W - 112, sh = 740;
+  var sx = 56, sy = 322, sw = W - 112, sh = 700;
   g.save(); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 30; g.shadowOffsetY = 12; rr(sx, sy, sw, sh, 36); g.fillStyle = '#fffdf7'; g.fill(); g.restore();
   g.save(); rr(sx, sy, sw, sh, 36); g.clip();
   var sg = g.createLinearGradient(0, sy, 0, sy + 110); sg.addColorStop(0, T.h2); sg.addColorStop(1, T.h1); g.fillStyle = sg; g.fillRect(sx, sy, sw, 110);
-  txt(DCAL_MON[a[1] - 1] + ' ' + a[0], sx + 40, sy + 72, 54, '#fff', 800, 'left', 460);
-  txt(p.tamilYear + ' வருடம்', sx + sw - 40, sy + 72, 48, T.gold, 800, 'right', 440);
+  txt(DCAL_MON[a[1] - 1] + ' ' + a[0], sx + 40, sy + 72, 54, hText, 800, 'left', 460);
+  txt(p.tamilYear + ' வருடம்', sx + sw - 40, sy + 72, 48, hSub, 800, 'right', 440);
   g.restore();
-  // ring holes
-  for (var i = 0; i < 7; i++) { g.beginPath(); g.arc(sx + 120 + i * ((sw - 240) / 6), sy + 8, 11, 0, 7); g.fillStyle = '#fffdf7'; g.fill(); g.strokeStyle = T.gold; g.lineWidth = 4; g.stroke(); }
-  var big = String(a[2]);
-  g.save(); g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 8; g.shadowOffsetY = 6; txt(big, W / 2, sy + 450, 370, T.ac, 900, 'center'); g.restore();
-  rr(W / 2 - 300, sy + 478, 600, 92, 46); g.fillStyle = T.h2; g.fill();
-  txt(VAARAM_TA[wd] + 'க்கிழமை'.replace('ஞாயிறுக்','ஞாயிற்றுக்').replace('சனிக்','சனிக்'), W / 2, sy + 546, 60, '#fff', 800, 'center', 560);
-  txt(p.tamilMonth + ' ' + p.tamilDayApprox, W / 2, sy + 650, 76, T.ink, 800, 'center', 860);
+  for (var i = 0; i < 7; i++) { g.beginPath(); g.arc(sx + 120 + i * ((sw - 240) / 6), sy + 8, 11, 0, 7); g.fillStyle = '#fffdf7'; g.fill(); g.strokeStyle = dcFit(T.gold, ['#fffdf7', T.h1], 1.4); g.lineWidth = 4; g.stroke(); }
+  g.save(); g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 8; g.shadowOffsetY = 6; txt(String(a[2]), W / 2, sy + 430, 340, acc, 900, 'center'); g.restore();
+  rr(W / 2 - 300, sy + 452, 600, 88, 44); g.fillStyle = T.h2; g.fill();
+  txt(VAARAM_TA[wd] + 'க்கிழமை'.replace('ஞாயிறுக்', 'ஞாயிற்றுக்'), W / 2, sy + 516, 58, dcCt(T.h2), 800, 'center', 560);
+  txt(p.tamilMonth + ' ' + p.tamilDayApprox, W / 2, sy + 616, 74, ink, 800, 'center', 860);
   var tags = dcalTags(d);
-  if (tags.length) txt('✨ ' + tags[0], W / 2, sy + 706, 38, T.ac, 700, 'center', 880); else txt('சந்திராஷ்டமம்: ' + rasiTa((d.moonRasi + 5) % 12) + ' ராசி', W / 2, sy + 706, 38, T.ac, 700, 'center', 880);
+  txt(tags.length ? '✨ ' + tags[0] : 'சந்திராஷ்டமம்: ' + rasiTa((d.moonRasi + 5) % 12) + ' ராசி', W / 2, sy + 668, 36, acc, 700, 'center', 880);
   // panchang rows
-  var rows = [['திதி', d.tithi, T.h2], ['நட்சத்திரம்', d.nak, '#0f766e'], ['யோகம்', d.yoga, '#b45309'], ['கரணம்', d.kar, '#6d28d9']];
-  var ry = 1058, rh = 108;
+  var rows = [['திதி', d.tithi, '#1d4ed8'], ['நட்சத்திரம்', d.nak, '#0f766e'], ['யோகம்', d.yoga, '#b45309'], ['கரணம்', d.kar, '#6d28d9']];
+  var ry = 1048, rh = 104;
   rows.forEach(function (r, i) {
     var y = ry + i * (rh + 10);
-    rr(56, y, W - 112, rh, 28); g.fillStyle = '#ffffffee'; g.fill(); g.lineWidth = 3; g.strokeStyle = r[2]; g.stroke();
+    rr(56, y, W - 112, rh, 28); g.fillStyle = '#fffdf7'; g.fill(); g.lineWidth = 3; g.strokeStyle = r[2]; g.stroke();
     rr(56, y, 250, rh, 28); g.fillStyle = r[2]; g.fill(); g.fillRect(250, y, 56, rh);
-    txt(r[0], 56 + 125, y + 68, 42, '#fff', 800, 'center', 220);
+    txt(r[0], 56 + 125, y + 66, 42, '#ffffff', 800, 'center', 220);
     var list = r[1], e0 = list[0], line1 = e0.name + (e0.end ? '  ' + dcalTime(d, e0.end) + ' வரை' : '');
     var nxt = list[1] ? 'பின் ' + list[1].name + (list[1].end && list[1].end < d.di.nsr + 4 * 3600000 && r[0] === 'கரணம்' ? ' ' + dcalTime(d, list[1].end) + ' வரை' : '') : '';
-    if (nxt) { txt(line1, 330, y + 50, 40, T.ink, 800, 'left', W - 400); txt(nxt, 330, y + 92, 32, '#555', 600, 'left', W - 400); }
-    else txt(line1, 330, y + 70, 42, T.ink, 800, 'left', W - 400);
+    if (nxt) { txt(line1, 330, y + 48, 40, '#1a1a1a', 800, 'left', W - 400); txt(nxt, 330, y + 90, 32, '#444444', 600, 'left', W - 400); }
+    else txt(line1, 330, y + 68, 42, '#1a1a1a', 800, 'left', W - 400);
   });
   // times box
-  var ty = ry + 4 * (rh + 10) + 4, th = 252;
+  var ty = ry + 4 * (rh + 10) + 4, th = 244, tAvg = hAvg, tTxt = hText, tLab = hSub;
   rr(56, ty, W - 112, th, 28); var tg = g.createLinearGradient(0, ty, 0, ty + th); tg.addColorStop(0, T.h2); tg.addColorStop(1, T.h1); g.fillStyle = tg; g.fill();
   var part = (d.di.ss - d.di.sr) / 8, seg = function (idx) { var s0 = d.di.sr + part * (idx - 1); return ftHM(s0, tz) + '–' + ftHM(s0 + part, tz); };
   var cells = [['சூரிய உதயம்', ftHM(d.di.sr, tz)], ['சூரிய அஸ்தமனம்', ftHM(d.di.ss, tz)], ['சூலம்', DCAL_SOOLAM[wd] + ' (' + DCAL_SOOLAM_PAR[wd] + ')'],
     ['இராகு காலம்', seg(RAHU_PART[wd])], ['எமகண்டம்', seg(YAMA_PART[wd])], ['குளிகை', seg(GULI_PART[wd])]];
   cells.forEach(function (c, i) {
-    var cx = 56 + 18 + (i % 3) * ((W - 112 - 36) / 3), cy = ty + 22 + Math.floor(i / 3) * 116, cw = (W - 112 - 36) / 3;
-    txt(c[0], cx + cw / 2, cy + 36, 30, T.gold, 800, 'center', cw - 10);
-    txt(c[1], cx + cw / 2, cy + 82, 32, '#fff', 700, 'center', cw - 10);
+    var cw = (W - 112 - 36) / 3, cx = 56 + 18 + (i % 3) * cw, cy = ty + 20 + Math.floor(i / 3) * 112;
+    txt(c[0], cx + cw / 2, cy + 36, 30, tLab, 800, 'center', cw - 10);
+    txt(c[1], cx + cw / 2, cy + 82, 32, tTxt, 700, 'center', cw - 10);
   });
-  // watermark
-  g.save(); g.translate(W / 2, H / 2); g.rotate(-0.5); g.globalAlpha = .05; g.fillStyle = T.ink; g.textAlign = 'center';
+  // rasi palan
+  var py = ty + th + 14, rowH = 47, mr = d.moonRasi;
+  rr(56, py, W - 112, 66, 22); g.fillStyle = T.h2; g.fill();
+  txt('இன்றைய ராசி பலன் (சந்திர பலன்)', W / 2, py + 46, 38, dcCt(T.h2), 800, 'center', W - 160);
+  py += 74;
+  for (var rs = 0; rs < 12; rs++) {
+    var house = ((mr - rs + 12) % 12) + 1, ry2 = py + rs * rowH, bad = house === 8;
+    rr(56, ry2, W - 112, rowH - 4, 14); g.fillStyle = bad ? '#fee2e2' : (rs % 2 ? '#f7f2e6' : '#fffdf7'); g.fill();
+    txt(rasiTa(rs), 76, ry2 + 34, 29, bad ? '#991b1b' : dcFit(T.ac, ['#ffffff'], 4.5), 800, 'left', 170);
+    txt(DCAL_RASI_LINE[house - 1], 250, ry2 + 34, 28, bad ? '#7f1d1d' : '#1a1a1a', 600, 'left', W - 330);
+  }
+  g.save(); g.translate(W / 2, H / 2); g.rotate(-0.5); g.globalAlpha = .05; g.fillStyle = wmCol; g.textAlign = 'center';
   var wmT = S.set.astName || 'Sastha Astro';
-  for (var k = -4; k <= 4; k++) { g.font = '800 64px ' + F; g.fillText(wmT, ((k % 2) ? 200 : 0), k * 260); }
+  for (var k = -6; k <= 6; k++) { g.font = '800 64px ' + F; g.fillText(wmT, ((k % 2) ? 200 : 0), k * 260); }
   g.restore();
   // footer
-  g.fillStyle = T.h1; g.fillRect(0, H - 96, W, 96); g.fillStyle = T.gold; g.fillRect(0, H - 100, W, 6);
-  txt(S.set.astName || 'Sastha Astro', W / 2, H - 52, 38, '#fff', 800, 'center', 960);
-  txt('Sastha Astro · ' + (d.pl && d.pl.label ? d.pl.label.split(',')[0] : '') + ' பஞ்சாங்கம்', W / 2, H - 16, 26, T.gold, 600, 'center', 960);
+  g.fillStyle = T.h1; g.fillRect(0, H - 96, W, 96); g.fillStyle = dcFit(T.gold, [pageBg, T.h1], 1.4); g.fillRect(0, H - 100, W, 6);
+  txt(S.set.astName || 'Sastha Astro', W / 2, H - 52, 38, dcCt(T.h1), 800, 'center', 960);
+  txt('Sastha Astro · ' + town + ' பஞ்சாங்கம்' + (phones.length ? ' · ☎ ' + phones[0].split(' · ')[0] : ''), W / 2, H - 16, 26, dcFit(T.gold, [T.h1], 4), 600, 'center', 960);
 }
 function dcalBlob(cb) { var cv = document.getElementById('dcal_cv'); if (!cv) return; cv.toBlob(function (b) { cb(b); }, 'image/png'); }
 function dcalShow(blob) {
@@ -4256,8 +4298,8 @@ function dcalPdfB64() {
   str('%PDF-1.4\n');
   offs[1] = pos; str('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
   offs[2] = pos; str('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-  offs[3] = pos; str('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 540 960] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>\nendobj\n');
-  var cs = 'q 540 0 0 960 0 0 cm /Im0 Do Q';
+  offs[3] = pos; str('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 540 1250] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>\nendobj\n');
+  var cs = 'q 540 0 0 1250 0 0 cm /Im0 Do Q';
   offs[4] = pos; str('4 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
   offs[5] = pos; str('5 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jl + ' >>\nstream\n'); push(jpg); str('\nendstream\nendobj\n');
   var xr = pos, pad10 = function (n) { var t = String(n); while (t.length < 10) t = '0' + t; return t; };
