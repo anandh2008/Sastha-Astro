@@ -1,18 +1,32 @@
 package com.sastha.horoscope;
 
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.widget.Toast;
+
+import androidx.core.content.FileProvider;
 
 import com.getcapacitor.BridgeActivity;
 
-/**
- * Plain Capacitor activity plus one thing: lets the page's "Download PDF" button
- * (window.print) open Android's print dialog, where "Save as PDF" is available.
- */
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+
 public class MainActivity extends BridgeActivity {
 
     @Override
@@ -20,13 +34,15 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         WebView webView = getBridge().getWebView();
         webView.addJavascriptInterface(new PrintBridge(webView), "AndroidPrint");
+        webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
     }
 
-    private class PrintBridge {
+    /* ---------- PDF print (window.print) : unchanged behaviour ---------- */
+    public class PrintBridge {
         private final WebView view;
 
-        PrintBridge(WebView view) {
-            this.view = view;
+        PrintBridge(WebView v) {
+            this.view = v;
         }
 
         @JavascriptInterface
@@ -34,12 +50,139 @@ public class MainActivity extends BridgeActivity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    String name = (title == null || title.trim().isEmpty()) ? "Sastha Horoscope" : title.trim();
-                    PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                    PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    String name = (title == null || title.trim().isEmpty()) ? "Sastha Astro" : title.trim();
                     PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(name);
                     pm.print(name, adapter, new PrintAttributes.Builder().build());
                 }
             });
+        }
+    }
+
+    /* ---------- Share / Save (WhatsApp, Instagram Story, Gallery, Downloads) ---------- */
+    public class ShareBridge {
+
+        private void toast(final String msg) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        private Uri cacheUri(String b64, String name) throws Exception {
+            byte[] data = Base64.decode(b64, Base64.DEFAULT);
+            File dir = new File(getCacheDir(), "share");
+            if (!dir.exists()) dir.mkdirs();
+            File f = new File(dir, name);
+            FileOutputStream os = new FileOutputStream(f);
+            os.write(data);
+            os.close();
+            return FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", f);
+        }
+
+        private boolean trySend(Intent i) {
+            try {
+                startActivity(i);
+                return true;
+            } catch (ActivityNotFoundException e) {
+                return false;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        private Intent sendIntent(Uri uri, String mime, String text, String pkg) {
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType(mime);
+            i.putExtra(Intent.EXTRA_STREAM, uri);
+            if (text != null && text.length() > 0) i.putExtra(Intent.EXTRA_TEXT, text);
+            i.setClipData(ClipData.newRawUri("", uri));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (pkg != null) i.setPackage(pkg);
+            return i;
+        }
+
+        /** target: whatsapp | instagram_story | any */
+        @JavascriptInterface
+        public void shareFile(final String b64, final String name, final String mime, final String text, final String target) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Uri uri = cacheUri(b64, name);
+                        boolean done = false;
+                        if ("whatsapp".equals(target)) {
+                            done = trySend(sendIntent(uri, mime, text, "com.whatsapp"))
+                                    || trySend(sendIntent(uri, mime, text, "com.whatsapp.w4b"));
+                            if (!done) toast("WhatsApp இல்லை; வேறு app தேர்ந்தெடுங்க");
+                        } else if ("instagram_story".equals(target)) {
+                            Intent st = new Intent("com.instagram.share.ADD_TO_STORY");
+                            st.setDataAndType(uri, "image/png");
+                            st.putExtra("source_application", getPackageName());
+                            st.setPackage("com.instagram.android");
+                            st.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            try {
+                                grantUriPermission("com.instagram.android", uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            } catch (Exception ignore) { }
+                            done = trySend(st) || trySend(sendIntent(uri, mime, text, "com.instagram.android"));
+                            if (!done) toast("Instagram இல்லை; வேறு app தேர்ந்தெடுங்க");
+                        }
+                        if (!done) {
+                            Intent ch = Intent.createChooser(sendIntent(uri, mime, text, null), "Share");
+                            ch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(ch);
+                        }
+                    } catch (Exception e) {
+                        toast("Share செய்ய முடியவில்லை: " + e.getMessage());
+                    }
+                }
+            });
+        }
+
+        /** Saves PNG to Pictures/Sastha Astro, PDF to Downloads/Sastha Astro. */
+        @JavascriptInterface
+        public String saveFile(final String b64, final String name, final String mime) {
+            try {
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                boolean pdf = mime != null && mime.contains("pdf");
+                String where;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentResolver cr = getContentResolver();
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    Uri col;
+                    if (pdf) {
+                        v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Sastha Astro");
+                        col = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                        where = "Downloads/Sastha Astro";
+                    } else {
+                        v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Sastha Astro");
+                        col = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+                        where = "Gallery (Pictures/Sastha Astro)";
+                    }
+                    Uri u = cr.insert(col, v);
+                    if (u == null) throw new Exception("insert failed");
+                    OutputStream os = cr.openOutputStream(u);
+                    os.write(data);
+                    os.close();
+                } else {
+                    File dir = getExternalFilesDir(null);
+                    if (dir == null) dir = getFilesDir();
+                    File f = new File(dir, name);
+                    FileOutputStream os = new FileOutputStream(f);
+                    os.write(data);
+                    os.close();
+                    where = f.getAbsolutePath();
+                }
+                toast("சேமிக்கப்பட்டது: " + where);
+                return "ok:" + where;
+            } catch (Exception e) {
+                toast("சேமிக்க முடியவில்லை: " + e.getMessage());
+                return "err:" + e.getMessage();
+            }
         }
     }
 }

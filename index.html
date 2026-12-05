@@ -2379,6 +2379,7 @@ document.addEventListener('click', function (e) {
   }
   if (!e.target.closest('#fl_place') && $('#sugg')) $('#sugg').hidden = true;
   if (e.target.closest('#dcal_pdf')) {
+    if (dcalSave('pdf')) return;
     var cvp = document.getElementById('dcal_cv'); if (!cvp) return;
     var im = document.createElement('div'); im.className = 'dcal-print'; im.innerHTML = '<img src="' + cvp.toDataURL('image/png') + '" alt="">'; document.body.appendChild(im);
     var otd = document.title; document.title = 'Sastha-Astro-Panchangam-' + (S._dcal ? S._dcal.ds : ''); document.body.classList.add('print-dcal');
@@ -2386,8 +2387,11 @@ document.addEventListener('click', function (e) {
     setTimeout(function () { document.title = otd; document.body.classList.remove('print-dcal'); im.remove(); }, 1500);
     return;
   }
-  if (e.target.closest('#dcal_png')) { dcalBlob(dcalShow); return; }
-  if (e.target.closest('#dcal_wa') || e.target.closest('#dcal_ig') || e.target.closest('#dcal_sh')) { dcalShare(); return; }
+  if (e.target.closest('#dcal_png')) { if (!dcalSave('png')) dcalBlob(dcalShow); return; }
+  if (e.target.closest('#dcal_wa')) { dcalShare('whatsapp'); return; }
+  if (e.target.closest('#dcal_ig')) { dcalShare('instagram_story'); return; }
+  if (e.target.closest('#dcal_sh')) { dcalShare('any'); return; }
+  if (e.target.closest('#dcal_pdfsh')) { dcalShare('any', 'pdf'); return; }
   if (e.target.closest('#b_share2')) {
     var tx = S._peyarShare || '';
     if (navigator.share) { navigator.share({ title: 'Sastha Astro - குழந்தை பெயர்கள்', text: tx }).catch(function () {}); }
@@ -4147,9 +4151,9 @@ function viewDcal() {
   if (!/^\d{4}-\d\d-\d\d$/.test(ds)) return h;
   S._dcal = dcalData(pl, ds); S._dcal.th = th; S._dcal.pl = pl;
   h += '<div class="card" style="padding:10px"><canvas id="dcal_cv" width="1080" height="1920" style="width:100%;height:auto;border-radius:12px;display:block"></canvas>' +
-    '<div class="row3 no-print" style="margin-top:10px"><button type="button" class="btn" id="dcal_pdf">⬇ PDF</button><button type="button" class="btn s" id="dcal_png">🖼 படம்</button></div>' +
+    '<div class="row3 no-print" style="margin-top:10px"><button type="button" class="btn" id="dcal_pdf">⬇ PDF Download</button><button type="button" class="btn s" id="dcal_png">🖼 படம் Download</button></div>' +
     '<div class="row3 no-print" style="margin-top:8px"><button type="button" class="btn" id="dcal_wa" style="background:#16a34a">🟢 WhatsApp Status</button><button type="button" class="btn" id="dcal_ig" style="background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)">📸 Instagram Story</button></div>' +
-    '<div class="row3 no-print" style="margin-top:8px"><button type="button" class="btn s" id="dcal_sh">📤 Share</button></div></div>' +
+    '<div class="row3 no-print" style="margin-top:8px"><button type="button" class="btn s" id="dcal_sh">📤 Share</button><button type="button" class="btn s" id="dcal_pdfsh">📄 PDF Share</button></div></div>' +
     '<div class="card"><div class="note">Status/Story-க்கு: <b>WhatsApp Status</b> / <b>Instagram Story</b> / <b>Share</b> தொட்டால் உங்கள் போனின் Share திரையில் WhatsApp, Instagram தேர்ந்தெடுக்கலாம். Share திரை திறக்காவிட்டால் படம் முழுத்திரையில் வரும் — அதை நீண்ட நேரம் அழுத்தி Save செய்து Status/Story-ல் சேர்க்கலாம். PDF: Print திரையில் "Save as PDF".</div></div>';
   return h;
 }
@@ -4241,16 +4245,42 @@ function dcalShow(blob) {
   o.querySelector('button').onclick = function () { o.remove(); };
   document.body.appendChild(o);
 }
-function dcalShare() {
+function dcalB64(type, q) { var u = document.getElementById('dcal_cv').toDataURL(type, q); return u.split(',')[1]; }
+function dcalPdfB64() {
+  var cv = document.getElementById('dcal_cv'), jb = atob(dcalB64('image/jpeg', 0.92)), jl = jb.length, jpg = new Uint8Array(jl);
+  for (var i = 0; i < jl; i++) jpg[i] = jb.charCodeAt(i);
+  var parts = [], pos = 0, offs = [];
+  var enc = function (t) { var a = new Uint8Array(t.length); for (var k = 0; k < t.length; k++) a[k] = t.charCodeAt(k) & 255; return a; };
+  var push = function (u) { parts.push(u); pos += u.length; };
+  var str = function (t) { push(enc(t)); };
+  str('%PDF-1.4\n');
+  offs[1] = pos; str('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offs[2] = pos; str('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  offs[3] = pos; str('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 540 960] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>\nendobj\n');
+  var cs = 'q 540 0 0 960 0 0 cm /Im0 Do Q';
+  offs[4] = pos; str('4 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+  offs[5] = pos; str('5 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jl + ' >>\nstream\n'); push(jpg); str('\nendstream\nendobj\n');
+  var xr = pos, pad10 = function (n) { var t = String(n); while (t.length < 10) t = '0' + t; return t; };
+  str('xref\n0 6\n0000000000 65535 f \n'); for (var n = 1; n <= 5; n++) str(pad10(offs[n]) + ' 00000 n \n');
+  str('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n');
+  var all = new Uint8Array(pos), o = 0; parts.forEach(function (u) { all.set(u, o); o += u.length; });
+  var out = '', CH = 0x8000; for (var j = 0; j < all.length; j += CH) out += String.fromCharCode.apply(null, all.subarray(j, j + CH));
+  return btoa(out);
+}
+function dcalShare(target, kind) {
+  var d = S._dcal, txt = 'தினசரி பஞ்சாங்கம் · ' + dcFmt(d.ds) + ' · ' + (S.set.astName || 'Sastha Astro');
+  var pdf = kind === 'pdf', nm = 'Sastha-Astro-Panchangam-' + d.ds + (pdf ? '.pdf' : '.png'), mime = pdf ? 'application/pdf' : 'image/png';
+  if (window.AndroidShare && window.AndroidShare.shareFile) { try { window.AndroidShare.shareFile(pdf ? dcalPdfB64() : dcalB64('image/png'), nm, mime, txt, target || 'any'); } catch (e) { alert('Share பிழை: ' + e.message); } return; }
   dcalBlob(function (blob) {
-    var f; try { f = new File([blob], 'Sastha-Astro-Panchangam.png', { type: 'image/png' }); } catch (e) { f = null; }
-    var d = S._dcal, txt = 'தினசரி பஞ்சாங்கம் · ' + dcFmt(d.ds) + ' · ' + (S.set.astName || 'Sastha Astro');
-    if (window.AndroidShare && window.AndroidShare.shareImage) {
-      var r = new FileReader(); r.onload = function () { try { window.AndroidShare.shareImage(String(r.result).split(',')[1], txt); } catch (e) { dcalShow(blob); } }; r.readAsDataURL(blob); return;
-    }
+    var f; try { f = new File([blob], nm, { type: 'image/png' }); } catch (e) { f = null; }
     if (f && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) { navigator.share({ files: [f], title: 'Sastha Astro', text: txt }).catch(function () {}); return; }
     dcalShow(blob);
   });
+}
+function dcalSave(kind) {
+  var d = S._dcal, pdf = kind === 'pdf', nm = 'Sastha-Astro-Panchangam-' + d.ds + (pdf ? '.pdf' : '.png');
+  if (window.AndroidShare && window.AndroidShare.saveFile) { window.AndroidShare.saveFile(pdf ? dcalPdfB64() : dcalB64('image/png'), nm, pdf ? 'application/pdf' : 'image/png'); return true; }
+  return false;
 }
 
 /* ---------- ⚠ எல்லை நிலை எச்சரிக்கை (borderline birth times) ---------- */
