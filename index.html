@@ -629,7 +629,7 @@ nav#nav button svg{stroke-width:1.9}
    sandal #f1e0c0 · light sandal #f9f0dd · maroon #7a2e2e · brown ink #523322 · bronze line #b08a4e
    ====================================================================== */
 .jsheet{
-  --sand:#f1e0c0;--sand2:#f9f0dd;--sand3:#e8d1a6;--mar:#7a2e2e;--ink:#523322;--ink2:#6b4a33;--line:#b08a4e;
+  --sand:#f9ecd0;--sand2:#fdf7e8;--sand3:#f1dcb0;--mar:#7a2e2e;--ink:#523322;--ink2:#6b4a33;--line:#b08a4e;
   position:relative;background:var(--sand);color:var(--ink);
   border:2px solid var(--line);border-radius:6px;padding:12px 14px 12px;
   box-shadow:0 4px 14px rgba(122,46,46,.10);
@@ -665,7 +665,7 @@ nav#nav button svg{stroke-width:1.9}
 .jsheet-ptable-wrap{border:1px solid var(--line);border-radius:4px;margin-bottom:9px;background:var(--sand2);overflow:hidden}
 .jsheet-ptable th{background:var(--sand3);color:var(--mar);border-bottom:1.5px solid var(--line);font-size:11px;font-weight:800}
 .jsheet-ptable td{border-bottom:1px solid #e6d4ab;color:var(--ink);background:transparent}
-.jsheet-ptable tr:nth-child(even) td{background:rgba(241,224,192,.55)}
+.jsheet-ptable tr:nth-child(even) td{background:rgba(249,236,208,.7)}
 .jsheet-ptable td.p-name{color:var(--mar);font-weight:800}
 .jsheet-ptable td.p-deg,.jsheet-ptable td.p-nak,.jsheet-ptable td.p-pada,.jsheet-ptable td.p-lord,.jsheet-ptable td.p-rasi,.jsheet-ptable td.p-rdeg{color:var(--ink)}
 .rv{color:var(--mar);font-weight:800}
@@ -692,13 +692,66 @@ nav#nav button svg{stroke-width:1.9}
 .jsheet-sign b{display:block;color:var(--mar);font-size:13px}
 .jsheet-sign small{display:block;color:var(--ink2);font-weight:600;font-size:10px}
 
+/* ---- v48 attractive sandal ---- */
+.jsheet-title h1{color:#15803d !important}
+.jsheet-title .astro-name{color:#c62828 !important}
+.jsheet-title .addr{color:#1d4ed8 !important}
+.jsheet{position:relative;background:#ffffff !important}
+.jsheet::before{content:"";position:absolute;inset:4px;border:1px solid rgba(122,46,46,.45);pointer-events:none}
+.jsheet-top{border-bottom:0;padding-bottom:2px;margin-bottom:2px}
+.jsheet-zod{display:flex;justify-content:space-between;align-items:center;margin:3px 18px 0;padding:2px 12px;border-top:2px solid var(--mar);border-bottom:1px solid var(--line)}
+.jsheet-zod i{font-style:normal;font-size:12px;line-height:1;color:var(--line);font-family:"Noto Sans Symbols","Noto Sans Symbols 2","DejaVu Sans",sans-serif}
+.jsheet-subbar{color:var(--mar);font-size:12.5px;font-weight:800;letter-spacing:.4px;margin:5px 0 6px}
+.jsheet-subbar em{font-style:normal;color:var(--line);margin:0 9px;font-size:11px}
+.jsheet-name-row{border-left:4px solid var(--mar);padding-left:9px;border-bottom:0;background:linear-gradient(90deg,rgba(176,138,78,.22),transparent 70%);border-radius:0 6px 6px 0;padding-top:3px;padding-bottom:3px}
+.jsheet-sec-title span{background:var(--mar);color:#f9eed4;border:0;border-radius:11px;padding:2px 18px;letter-spacing:.3px;font-size:11.5px}
+.jsheet-ptable-wrap{border:1.5px solid var(--mar);box-shadow:2px 2px 0 rgba(176,138,78,.35)}
+.jsheet-ptable th{background:var(--mar);color:#f9eed4;border-bottom:0}
+.jsheet-meta td.lbl::before{content:"◆";color:var(--line);font-size:6px;margin-right:5px;vertical-align:middle}
+.jbox{border:2px solid var(--mar);box-shadow:3px 3px 0 rgba(176,138,78,.4)}
+.jmid{background:radial-gradient(circle,#fffaf0 0 34%,var(--sand3) 36% 100%);font-size:16px}
+.jsheet-foot{border-left:4px solid var(--mar);background:linear-gradient(90deg,rgba(176,138,78,.18),var(--sand2) 60%)}
+.jsheet-sign span{letter-spacing:6px}
+
+/* ---- v52 bright palette: crimson · saffron · gold · teal · royal ---- */
+.jsheet.jsheet{--mar:#b3123f;--ink:#6a2a12;--ink2:#8a4a1c;--line:#e0a11b;--sand:#ffe9b8;--sand2:#fff9e9;--sand3:#ffdf94}
+.jsheet{border-color:#e0a11b !important;background:#fff !important}
+.jsheet::before{border:1.5px solid #e8590c;opacity:.75}
+.jsheet-zod{border-top:2.5px solid #b3123f;border-bottom:1.5px solid #e0a11b}
+.jsheet-zod i{font-size:13px;font-weight:700}
+.jsheet-zod i:nth-child(4n+1){color:#e8590c}.jsheet-zod i:nth-child(4n+2){color:#2f9e44}
+.jsheet-zod i:nth-child(4n+3){color:#1971c2}.jsheet-zod i:nth-child(4n+4){color:#0c8599}
+.jsheet-subbar{color:#b3123f}.jsheet-subbar em{color:#e8590c}
+.jsheet-name-row{border-left-color:#e8590c;background:linear-gradient(90deg,rgba(255,196,60,.4),transparent 75%)}
+.jsheet-person-name{color:#b3123f}
+.jsheet-sec-title span{background:linear-gradient(90deg,#b3123f,#e8590c);color:#fff}
+.jsheet-ptable-wrap{border-color:#e8590c;box-shadow:2px 2px 0 rgba(224,161,27,.45)}
+.jsheet-ptable th{background:linear-gradient(90deg,#b3123f,#e8590c);color:#fff}
+.jsheet-ptable tr:nth-child(even) td{background:#fff3d2}
+.jsheet-ptable td{border-bottom-color:#ffe3a0 !important}
+.jsheet-meta td{border-bottom-color:#f0c96a}
+.jsheet-meta td.lbl::before{color:#e8590c}
+.jsheet-meta td.lbl{color:#8a4a1c}
+.jsheet-meta td.val,.jsheet-ptable td.p-name{color:#b3123f}
+.jbox{border-color:#b3123f;box-shadow:3px 3px 0 rgba(224,161,27,.55)}
+.jcell{border-color:#e0a11b;background:#fffaf0}
+.jmid{background:radial-gradient(circle,#fff 0 34%,#ffdf94 36% 100%);color:#b3123f}
+.jsheet-foot{border-left-color:#e8590c;background:linear-gradient(90deg,rgba(255,196,60,.35),#fffaf0 65%);border-color:#e0a11b}
+.jsheet-sign{border-top-color:#e0a11b}.jsheet-sign span{color:#e8590c}.jsheet-sign b{color:#b3123f}
+.jsheet-sign small{color:#1d4ed8}
+.jsheet-title h1{color:#0b8a3e !important}
+.jsheet-title .astro-name{color:#d6182a !important}
+.jsheet-title .addr{color:#1c4fd8 !important}
+.pc-sun{color:#e8590c}.pc-moon{color:#1971c2}.pc-mars{color:#d6182a}.pc-mercury{color:#2f9e44}.pc-jupiter{color:#c78a00}
+.pc-venus{color:#d6336c}.pc-saturn{color:#3b3fc4}.pc-rahu{color:#7048a8}.pc-ketu{color:#a0522d}
+
 @media (max-width:600px){ .jsheet-meta table{margin-bottom:4px} }
 @media print{
   .jsheet{border:2px solid var(--line) !important;border-radius:0 !important;padding:10px 12px 10px !important;box-shadow:none !important}
-  .jsheet-header img{width:126px !important;height:107px !important}
-  .jsheet-meta td{padding:1.4px 3px !important;font-size:10.8px !important}
-  .jsheet-ptable th,.jsheet-ptable td{padding:2.2px 6px !important;font-size:10.8px !important;border-bottom:1px solid #e6d4ab !important}
-  .jbox{grid-template-rows:repeat(4,47px) !important}
+  .jsheet-header img{width:112px !important;height:95px !important}
+  .jsheet-meta td{padding:0.7px 3px !important;font-size:10.8px !important}
+  .jsheet-ptable th,.jsheet-ptable td{padding:1.5px 6px !important;font-size:10.8px !important;border-bottom:1px solid #f0dfb8 !important}
+  .jbox{grid-template-rows:repeat(4,43px) !important}
   .jsheet-foot{font-size:11px !important}
 }
 </style>
@@ -2327,8 +2380,8 @@ function viewChart() {
   var isVakkiam = (c.system !== 'thirukanitham');
   var sysLabel = isVakkiam ? 'Vakkiam' : 'Thirukanitham';
   var sysSubHeader = isVakkiam
-    ? 'வாக்கியப் பஞ்சாங்கம் One Page Jathagam · Sri Dharmasastha Jothida Illam'
-    : 'திருக்கணிதப் பஞ்சாங்கம் One Page Jathagam · Sri Dharmasastha Jothida Illam';
+    ? 'Sri Dharmasastha Jothida Illam • G.M.Dharmaraja'
+    : 'Sri Dharmasastha Jothida Illam • G.M.Dharmaraja';
   var secHeader = isVakkiam
     ? 'துல்லியமான கிரக நிலைகள் (வாக்கியப் பஞ்சாங்கம்)'
     : 'துல்லியமான கிரக நிலைகள் (திருக்கணிதப் பஞ்சாங்கம்)';
@@ -2424,7 +2477,8 @@ function viewChart() {
       '<img src="' + DEITY_RIGHT_B64 + '" alt="Murugan">' +
     '</div>' +
     '</div>' +
-    '<div class="jsheet-subbar">' + esc(sysSubHeader) + '</div>' +
+    '<div class="jsheet-zod">' + JS_RASI_GLYPH.map(function (g) { return '<i>' + g + '&#xFE0E;</i>'; }).join('') + '</div>' +
+    '<div class="jsheet-subbar"><em>✦</em>' + esc(sysSubHeader) + '<em>✦</em></div>' +
     '<div class="jsheet-name-row">' +
       '<div class="jsheet-person-name">' + esc(p.name || 'பெயர்') + '</div>' +
       '<div class="jsheet-sloka">ஜனனீ ஜன்ம சௌக்யானாம் வர்த்தனீ குலஸம்பதாம்<br>பதவீ பூர்வ புண்யானாம் லிக்யதே ஜன்ம பத்ரிகா.</div>' +
