@@ -297,6 +297,11 @@ tr:last-child td{border:0}
 
 .prof{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--border);min-width:0}
 .prof:last-child{border:0}
+.cb-item{border-bottom:1px solid var(--border)}.cb-item:last-child{border:0}.cb-item .prof{border:0;padding-bottom:4px}
+.cb-ed summary{font-size:12.5px;color:var(--muted);cursor:pointer;padding:2px 0 8px}
+.cb-ed-in{display:grid;gap:8px;padding-bottom:10px}
+.cb-ed-in input{width:100%}
+.cb-btns{display:flex;gap:8px;flex-wrap:wrap}.cb-btns .btn{flex:1;text-align:center;text-decoration:none;min-width:90px}
 .prof .n{flex:1;min-width:0}
 .prof .n b{display:block;font-weight:600;font-size:14px;color:var(--text);word-break:break-word}
 .prof .n span{display:block;font-size:12px;color:var(--muted);word-break:break-word;margin-top:2px}
@@ -2369,17 +2374,35 @@ function viewInput() {
     '<button class="btn" id="b_calc">Get Jathagam · ஜாதகம் பெறுக →</button>' +
   '</div>';
 
-  if (S.profiles.length) {
-    h += '<div class="card"><h2>சேமித்த ஜாதகங்கள் <span class="sub">Saved Horoscopes (' + S.profiles.length + ')</span></h2>';
-    S.profiles.forEach(function (q) {
-      var sysTag = (q.system === 'thirukanitham') ? 'திருக்கணிதம்' : 'வாக்கியம்';
-      h += '<div class="prof"><div class="n"><b>' + esc(q.name || '(பெயர் இல்லை)') + '<span class="sys-tag">' + sysTag + '</span></b>' +
-        '<span>' + pad(q.d) + '/' + pad(q.m) + '/' + q.y + ' · ' + ftime12(q.h, q.mi) + ' · ' + esc(q.place) + '</span></div>' +
-        '<button class="btn s" data-open="' + q.id + '">பார்க்க</button><button class="btn s d" data-del="' + q.id + '" aria-label="delete">✕</button></div>';
-    });
-    h += '</div>';
-  }
+  h += clientBookHTML();
   return h;
+}
+
+/* ---------- 📒 Client Book ---------- */
+function cbMatch(q, f) {
+  if (!f) return true;
+  var t = [q.name, q.father, q.mother, q.phone, q.note, q.place, pad(q.d) + '/' + pad(q.m) + '/' + q.y, q.y].join(' ').toLowerCase();
+  return f.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return t.indexOf(w) >= 0; });
+}
+function cbRows() {
+  var f = (S.cbq || '').trim(), list = S.profiles.filter(function (q) { return cbMatch(q, f); });
+  if (!list.length) return '<div class="note">' + (S.profiles.length ? 'தேடலுக்கு பொருந்தும் வாடிக்கையாளர் இல்லை.' : 'இன்னும் யாரும் சேமிக்கப்படவில்லை.') + '</div>';
+  return list.map(function (q) {
+    var sysTag = (q.system === 'thirukanitham') ? 'திருக்கணிதம்' : 'வாக்கியம்', ph = String(q.phone || '').replace(/\D/g, '').slice(-10), ask = S._delAsk === q.id;
+    return '<div class="cb-item"><div class="prof"><div class="n"><b>' + esc(q.name || '(பெயர் இல்லை)') + '<span class="sys-tag">' + sysTag + '</span></b>' +
+      '<span>' + pad(q.d) + '/' + pad(q.m) + '/' + q.y + ' · ' + ftime12(q.h, q.mi) + ' · ' + esc((q.place || '').split(',')[0]) + '</span>' +
+      (q.phone ? '<span>📞 ' + esc(q.phone) + '</span>' : '') + (q.note ? '<span>📝 ' + esc(q.note) + '</span>' : '') + '</div>' +
+      '<button class="btn s" data-open="' + q.id + '">பார்க்க</button><button class="btn s d" data-del="' + q.id + '" aria-label="delete">' + (ask ? 'உறுதி ✕' : '✕') + '</button></div>' +
+      '<details class="cb-ed"><summary>✎ தொலைபேசி / குறிப்பு</summary><div class="cb-ed-in"><input type="tel" inputmode="numeric" data-cbphone="' + q.id + '" value="' + esc(q.phone || '') + '" placeholder="தொலைபேசி எண்" maxlength="15"><input type="text" data-cbnote="' + q.id + '" value="' + esc(q.note || '') + '" placeholder="குறிப்பு (எ.கா: திருமண பொருத்தம்)" maxlength="80">' +
+      '<div class="cb-btns"><button type="button" class="btn s" data-cbsave="' + q.id + '">சேமி</button>' + (ph.length === 10 ? '<a class="btn s" href="tel:+91' + ph + '">📞 அழை</a><a class="btn s" href="https://wa.me/91' + ph + '" target="_blank" rel="noopener">🟢 Chat</a>' : '') + '</div></div></details></div>';
+  }).join('');
+}
+function clientBookHTML() {
+  return '<div class="card"><h2>📒 வாடிக்கையாளர் புத்தகம் <span class="sub">Client Book (' + S.profiles.length + ')</span></h2>' +
+    (S.profiles.length ? '<div class="fld" style="margin-top:0"><input id="cb_q" type="search" value="' + esc(S.cbq || '') + '" placeholder="🔎 பெயர் / எண் / ஊர் / தேதி தேடுக…" autocomplete="off"></div>' : '') +
+    '<div id="cb_list">' + cbRows() + '</div>' +
+    '<div class="cb-btns" style="margin-top:10px"><button type="button" class="btn s" id="cb_exp">⬇ Backup</button><button type="button" class="btn s" id="cb_impb">⬆ Restore</button><input type="file" id="cb_imp" accept=".json,application/json" style="display:none"></div>' +
+    '<div class="note">ஜாதகம் கணிக்கும்போது தானாக சேமிக்கப்படும். இந்த போனில் மட்டும் இருக்கும்; போன் மாற்றினால்/அப்ஆப் அழித்தால் போகும் — அதனால் அடிக்கடி Backup எடுங்க.</div></div>';
 }
 
 /* ---------- place combobox ---------- */
@@ -2579,6 +2602,7 @@ function viewChart() {
   var tm12 = function () { var hh = p.h % 12 || 12; return pad(hh) + ':' + pad(p.mi) + ':00 ' + (p.h >= 12 ? 'PM' : 'AM'); };
   var ayanam = ([9, 10, 11, 0, 1, 2].indexOf(c.byId.sun.rasi) >= 0) ? 'உத்தராயணம்' : 'தட்சிணாயனம்';
   var tdate = pc.tamilYear ? (pc.tamilYear + ' ' + pc.tamilMonth + ' ' + pc.tamilDayApprox) : '-';
+  var kollam = kollamAndu(+p.y, +p.m, pc.tamilMonth);
   var gmtStr = c.utcMs !== undefined ? ' (GMT ' + jsGmt(c.utcMs) + ')' : '';
   var tzTxt = fmtTzSheet(tz);
   var row = function (l, v) { return '<tr><td class="lbl">' + l + '</td><td class="col">:</td><td class="val">' + v + '</td></tr>'; };
@@ -2609,6 +2633,7 @@ function viewChart() {
         row('தாயார் பெயர்', esc(p.mother || '-')) +
         row('பிறந்த தேதி', p.d + '/' + p.m + '/' + p.y + ' ' + esc(['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி'][new Date(Date.UTC(+p.y, +p.m - 1, +p.d)).getUTCDay()])) +
         row('தமிழ் தேதி', esc(tdate) + (pc.beforeSunrise ? ' <small>(' + esc(pc.vaaraName[1]) + ')</small>' : '')) +
+        (kollam ? row('கொல்லம் ஆண்டு', kollam) : '') +
         row('பிறந்த நேரம்', esc(tm12()) + '<small>' + esc(gmtStr) + '</small>') +
         row('நட்சத்திர ஹோரை', esc(c.jd ? jsSidereal(c.jd, p.lon) : '-')) +
         row('சூரிய உதயம்', esc(srStr)) +
@@ -2816,6 +2841,18 @@ document.addEventListener('click', function (e) {
   if (e.target.closest('#dcal_ig')) { dcalShare('instagram_story'); return; }
   if (e.target.closest('#dcal_sh')) { dcalShare('any'); return; }
   if (e.target.closest('#dcal_pdfsh')) { dcalShare('any', 'pdf'); return; }
+  if (e.target.closest('[data-cbsave]')) {
+    var cid = e.target.closest('[data-cbsave]').dataset.cbsave, cpf = getProf(cid);
+    if (cpf) { cpf.phone = (document.querySelector('[data-cbphone="' + cid + '"]') || {}).value || ''; cpf.note = (document.querySelector('[data-cbnote="' + cid + '"]') || {}).value || ''; cpf.phone = cpf.phone.trim(); cpf.note = cpf.note.trim(); save(); var cl3 = $('#cb_list'); if (cl3) cl3.innerHTML = cbRows(); }
+    return;
+  }
+  if (e.target.closest('#cb_exp')) {
+    var js = JSON.stringify({ app: 'SasthaAstro', v: 1, profiles: S.profiles }), b64 = btoa(unescape(encodeURIComponent(js))), fn = 'SasthaAstro-ClientBook-' + todayIST() + '.json';
+    if (window.AndroidShare && window.AndroidShare.saveFile) { try { window.AndroidShare.saveFile(b64, fn, 'application/json'); } catch (er) { alert('Backup பிழை: ' + er.message); } return; }
+    if (window.AndroidShare && window.AndroidShare.shareFile) { try { window.AndroidShare.shareFile(b64, fn, 'application/json', 'Sastha Astro Client Book Backup', 'any'); } catch (er) { alert('Backup பிழை: ' + er.message); } return; }
+    var a = document.createElement('a'); a.href = 'data:application/json;base64,' + b64; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); return;
+  }
+  if (e.target.closest('#cb_impb')) { var fi = $('#cb_imp'); if (fi) fi.click(); return; }
   if (e.target.closest('#b_pdf4')) {
     var ot4 = document.title; document.title = S._muName || 'Muhurtham_Sastha';
     document.body.classList.add('print-mu');
@@ -2877,7 +2914,10 @@ document.addEventListener('click', function (e) {
   }
   if (t.dataset.tab) return go(t.dataset.tab);
   if (t.dataset.open) { S.cur = t.dataset.open; S.ai = ''; save(); return go('chart'); }
-  if (t.dataset.del) { S.profiles = S.profiles.filter(function (q) { return q.id !== t.dataset.del; }); if (S.cur === t.dataset.del) S.cur = S.profiles[0] ? S.profiles[0].id : null; save(); return render(); }
+  if (t.dataset.del) {
+    if (S._delAsk !== t.dataset.del) { S._delAsk = t.dataset.del; var cl = $('#cb_list'); if (cl) cl.innerHTML = cbRows(); setTimeout(function () { if (S._delAsk === t.dataset.del) { S._delAsk = null; var c2 = $('#cb_list'); if (c2) c2.innerHTML = cbRows(); } }, 4000); return; }
+    S._delAsk = null; S.profiles = S.profiles.filter(function (q) { return q.id !== t.dataset.del; }); if (S.cur === t.dataset.del) S.cur = S.profiles[0] ? S.profiles[0].id : null; save(); return render();
+  }
   if (t.id === 'b_calc') {
     var d = S.draft;
     d.name = $('#f_name').value.trim();
@@ -2904,6 +2944,7 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('input', function (e) {
   var id = e.target.id;
+  if (id === 'cb_q') { S.cbq = e.target.value; var cl2 = $('#cb_list'); if (cl2) cl2.innerHTML = cbRows(); return; }
   if (id === 'f_place') {
     var raw = e.target.value.trim();
     if (S.draft.place && S.draft.place.label !== raw) { S.draft.place = null; $('#loc_sum').innerHTML = ''; }
@@ -2924,6 +2965,22 @@ document.addEventListener('input', function (e) {
   else if (id === 'f_mother') { S.draft.mother = e.target.value; }
   else if (id === 'f_date') { S.draft.date = e.target.value; validateDate(false); if (S.draft.place) { $('#loc_sum').innerHTML = placeSummary(); syncAdv(); } }
   else if (id === 'f_time') { S.draft.time = e.target.value; setErr('fl_time', ''); if (S.draft.place) { $('#loc_sum').innerHTML = placeSummary(); syncAdv(); } }
+});
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'cb_imp' && e.target.files && e.target.files[0]) {
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var o = JSON.parse(rd.result), arr = Array.isArray(o) ? o : (o && o.profiles), n = 0;
+        if (!Array.isArray(arr)) throw new Error('format');
+        arr.forEach(function (q) { if (q && q.id && q.y && q.m && q.d && typeof q.lat === 'number' && !getProf(q.id)) { S.profiles.push(q); n++; } });
+        S.profiles.sort(function (a, b) { return String(b.id).localeCompare(String(a.id)); });
+        save(); render(); alert(n + ' வாடிக்கையாளர் சேர்க்கப்பட்டது.');
+      } catch (er) { alert('இந்த file Backup file போல் இல்லை.'); }
+    };
+    rd.readAsText(e.target.files[0]); e.target.value = '';
+    return;
+  }
 });
 document.addEventListener('change', function (e) {
   var id = e.target.id;
@@ -3350,6 +3407,7 @@ function todayCard() {
   return '<div class="card"><h2>இன்றைய பஞ்சாங்கம் <span class="sub">' + esc(pl.label) + ' · ' + pad(tm.d) + '-' + pad(tm.m) + '-' + tm.y + '</span></h2>' +
     '<div class="pt"><span>வாரம்</span><b>' + pc.vaaraName[1] + '</b></div>' +
     '<div class="pt"><span>தமிழ் தேதி</span><b>' + esc(pc.tamilYear) + ', ' + esc(pc.tamilMonth) + '-' + pc.tamilDayApprox + '</b></div>' +
+    '<div class="pt"><span>கொல்லம் ஆண்டு</span><b>' + kollamAndu(tm.y, tm.m, pc.tamilMonth) + '</b></div>' +
     '<div class="pt"><span>திதி</span><b>' + (pc.paksha === 'shukla' ? 'வளர்பிறை ' : 'தேய்பிறை ') + pc.tithiName[1] + '</b></div>' +
     '<div class="pt"><span>நட்சத்திரம்</span><b>' + nakTa(pc.nakshatra) + ' - ' + pc.pada + '</b></div>' +
     '<div class="pt"><span>யோகம் / கரணம்</span><b>' + pc.yogaName[1] + ' / ' + pc.karana[1] + '</b></div>' +
@@ -3378,6 +3436,12 @@ function viewMore() {
 }
 
 /* ---------- helpers ---------- */
+var KOLLAM_M = ['சித்திரை', 'வைகாசி', 'ஆனி', 'ஆடி', 'ஆவணி', 'புரட்டாசி', 'ஐப்பசி', 'கார்த்திகை', 'மார்கழி', 'தை', 'மாசி', 'பங்குனி'];
+/* கொல்லம் ஆண்டு: ஆவணி 1 (சிங்க மாதம்) முதல் புது ஆண்டு; = ஆங்கில ஆண்டு - 824 (ஆவணி-மார்கழி), மற்ற மாதங்கள் - 825 */
+function kollamAndu(gy, gm, tm) {
+  var i = KOLLAM_M.indexOf(tm); if (i < 0) return '';
+  return (i >= 4 && i <= 8) ? ((i === 8 && gm <= 2) ? gy - 825 : gy - 824) : gy - 825;
+}
 function todayIST() { var t = new Date(Date.now() + 19800000); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); }
 function addDays(ds, n) { var a = ds.split('-').map(Number), t = new Date(Date.UTC(a[0], a[1] - 1, a[2] + n)); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); }
 function fdt(ms, tz) { return fdate(ms, tz) + ' ' + ftHM(ms, tz); }
