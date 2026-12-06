@@ -297,6 +297,8 @@ tr:last-child td{border:0}
 
 .prof{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--border);min-width:0}
 .prof:last-child{border:0}
+.gk-t th,.gk-t td{white-space:nowrap;padding:8px 6px}
+.gk-wrap{max-width:420px;margin:6px auto 0}
 .cb-item{border-bottom:1px solid var(--border)}.cb-item:last-child{border:0}.cb-item .prof{border:0;padding-bottom:4px}
 .cb-ed summary{font-size:12.5px;color:var(--muted);cursor:pointer;padding:2px 0 8px}
 .cb-ed-in{display:grid;gap:8px;padding-bottom:10px}
@@ -2718,11 +2720,19 @@ function viewToday() {
   var t = A.transit(c, Date.now());
   h += '<div class="card"><h2>இன்றைய கோசாரம் <span class="sub">' + fdate(t.ms, 5.5) + '</span></h2>';
   if (t.saturn) h += '<div class="chip de">' + t.saturn.ta + '</div>'; else h += '<div class="chip ex">சனி - ஏழரை / அஷ்டம / கண்டக நிலை இல்லை</div>';
-  h += '<div class="tbl-scroll"><table><tr><th>கிரகம்</th><th>ராசி</th><th>பாகை</th><th>ராசியிலிருந்து</th><th>லக்னத்திலிருந்து</th></tr>';
+  h += '<div class="tbl-scroll"><table class="gk-t"><tr><th>கிரகம்</th><th>ராசி</th><th>பாகை</th><th>ராசியிலிருந்து</th><th>லக்னத்திலிருந்து</th></tr>';
   t.planets.forEach(function (q) {
     h += '<tr><td>' + plTa(q.id) + (q.retro ? ' <span class="gold">(வ)</span>' : '') + '</td><td>' + rasiTa(q.rasi) + '</td><td>' + dms(q.degInRasi) + '</td><td>' + q.fromMoon + '</td><td>' + q.fromLagna + '</td></tr>';
   });
-  return h + '</table></div><div class="note">கோசாரம் தற்போதைய தேதி/நேரத்துக்கு கணிக்கப்பட்டது. ராகு/கேது mean node.</div></div>';
+  h += '</table></div><div class="note">கோசாரம் தற்போதைய தேதி/நேரத்துக்கு கணிக்கப்பட்டது. ராகு/கேது mean node.</div></div>';
+  var gcells = []; for (var gi = 0; gi < 12; gi++) gcells.push([]);
+  t.planets.forEach(function (q) { gcells[q.rasi].push(q.id); });
+  h += '<div class="card"><h2>கிரக கட்டம் <span class="sub">' + fdate(t.ms, 5.5) + '</span></h2><div class="gk-wrap">' + jsheetBoxHTML(gcells, 'கோசாரம்') + '</div><div class="note">இன்றைய கிரக நிலை ராசி கட்டத்தில் (தென்னிந்திய முறை). (வ) = வக்கிரம்.</div></div>';
+  h += '<div class="card"><h2>கிரக பதசாரம் <span class="sub">Nakshatra · Pada</span></h2><div class="tbl-scroll"><table class="gk-t"><tr><th>கிரகம்</th><th>நட்சத்திரம்</th><th>பாதம்</th><th>சாரநாதன்</th><th>ராசி · பாகை</th></tr>';
+  t.planets.forEach(function (q) {
+    h += '<tr><td>' + plTa(q.id) + (q.retro ? ' <span class="gold">(வ)</span>' : '') + '</td><td>' + nakTa(q.nak) + '</td><td>' + q.pada + '</td><td>' + plTa(q.nakLord) + '</td><td>' + rasiTa(q.rasi) + ' ' + dms(q.degInRasi) + '</td></tr>';
+  });
+  return h + '</table></div><div class="note">சாரநாதன் = அந்த நட்சத்திரத்தின் அதிபதி (தசா நாதன்). ஒவ்வொரு நட்சத்திரத்துக்கும் 4 பாதம்.</div></div>';
 }
 
 function viewMatch() {
