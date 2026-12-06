@@ -686,7 +686,6 @@ nav#nav button svg{stroke-width:1.9}
 .pc-sun{color:#c2410c}.pc-moon{color:#4f6285}.pc-mars{color:#b91c1c}.pc-mercury{color:#15803d}.pc-jupiter{color:#a16207}
 .pc-venus{color:#be185d}.pc-saturn{color:#2b4a8a}.pc-rahu{color:#6b5a52}.pc-ketu{color:#7a5a3e}
 .jcell .jl{color:var(--mar)}
-.jcell.jlg{background:linear-gradient(135deg,transparent 0 47%,rgba(15,107,58,.55) 47% 49.5%,transparent 49.5%),var(--sand2)}
 .jmid{background:var(--sand);border:1px solid var(--line);color:var(--mar);font-size:15px;font-weight:800;letter-spacing:.3px}
 
 .jsheet-foot{border:1px solid var(--line);border-radius:4px;padding:5px 9px;background:var(--sand2);font-size:11.5px;line-height:1.55;color:var(--ink)}
@@ -797,7 +796,6 @@ nav#nav button svg{stroke-width:1.9}
 .jsheet-meta td.lbl::before{color:#a9791c}
 .jbox{border:1.5px solid #0b3d2e;border-radius:3px;box-shadow:none;background:#fff}
 .jcell{border:1px solid #9db3a7;background:#fff}
-.jcell.jlg{background:linear-gradient(135deg,transparent 0 47%,rgba(11,61,46,.55) 47% 49.5%,transparent 49.5%),#fff}
 .jmid{background:#e7efe9;color:#0b3d2e;font-size:15px;border:1px solid #9db3a7}
 .jsheet-foot{background:#f7f4e8;border:1px solid #e6dcb8;border-left:4px solid #a9791c;border-radius:3px;color:#54503e}
 .jsheet-foot div span.lbl{color:#54503e}.jsheet-foot div span.val{color:#0b3d2e}
@@ -2426,7 +2424,7 @@ function jsheetBoxHTML(cells, centerTitle) {
     var items = cells[ri].map(function (id) {
       return id === 'lagna' ? '<span class="jl">லக்</span>' : (id.charAt(0) === '#' ? '<span class="jl">' + esc(id.slice(1)) + '</span>' : '<span class="pc pc-' + id + '">' + esc(A.PL[id].sh) + '</span>');
     }).join('');
-    h += '<div class="jcell' + (cells[ri].indexOf('lagna') >= 0 ? ' jlg' : '') + '">' + items + '</div>';
+    h += '<div class="jcell' + '' + '">' + items + '</div>';
   }
   return h + '</div>';
 }
@@ -2456,8 +2454,9 @@ function viewChart() {
     : 'துல்லியமான கிரக நிலைகள் (திருக்கணிதப் பஞ்சாங்கம்)';
 
   // Sunrise / Sunset formatting
-  var srStr = pc.sunriseMs ? ftimeMs12(pc.sunriseMs, tz) : '6:15:00 AM';
-  var ssStr = pc.sunsetMs ? ftimeMs12(pc.sunsetMs, tz) : (pc.sunriseMs ? ftimeMs12(pc.sunriseMs + 12 * 3600000 + 18 * 60000, tz) : '6:18:00 PM');
+  var srDisp = pc.sunriseMs, ssDisp = pc.sunsetMs;
+  var srStr = srDisp ? ftimeMs12(srDisp, tz) : '6:15:00 AM';
+  var ssStr = ssDisp ? ftimeMs12(ssDisp, tz) : (pc.sunriseMs ? ftimeMs12(pc.sunriseMs + 12 * 3600000 + 18 * 60000, tz) : '6:18:00 PM');
 
   // Retrograde planets list (கிரக வக்ர நிலை)
   var retroList = c.planets.filter(function (q) {
@@ -2557,8 +2556,8 @@ function viewChart() {
         row('பெயர்', esc(p.name || '-')) +
         row('தந்தை பெயர்', esc(p.father || '-')) +
         row('தாயார் பெயர்', esc(p.mother || '-')) +
-        row('பிறந்த தேதி', p.d + '/' + p.m + '/' + p.y + ' ' + esc(pc.vaaraName[1])) +
-        row('தமிழ் தேதி', esc(tdate)) +
+        row('பிறந்த தேதி', p.d + '/' + p.m + '/' + p.y + ' ' + esc(['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி'][new Date(Date.UTC(+p.y, +p.m - 1, +p.d)).getUTCDay()])) +
+        row('தமிழ் தேதி', esc(tdate) + (pc.beforeSunrise ? ' <small>(' + esc(pc.vaaraName[1]) + ')</small>' : '')) +
         row('பிறந்த நேரம்', esc(tm12()) + '<small>' + esc(gmtStr) + '</small>') +
         row('நட்சத்திர ஹோரை', esc(c.jd ? jsSidereal(c.jd, p.lon) : '-')) +
         row('சூரிய உதயம்', esc(srStr)) +
