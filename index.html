@@ -322,6 +322,10 @@ details.dz.cur{background:var(--accent-soft);border-radius:10px;padding:10px 12p
 .empty{text-align:center;padding:32px 12px;color:var(--muted);font-size:14px}
 .credit{text-align:center;margin:24px 0 6px;font-size:12px;color:var(--muted);letter-spacing:.2px;padding:0 8px}
 .credit b{color:var(--text);font-weight:700}
+.credit b{display:block;line-height:1.5}
+.credit span{display:block;margin-top:2px;font-weight:700;letter-spacing:.6px}
+.credit span a{color:#1d4ed8;text-decoration:none;padding:6px 4px;display:inline-block;-webkit-tap-highlight-color:rgba(0,0,0,.08)}
+.credit span a:active{opacity:.6}
 
 /* ---------- Action Bar & Responsive Traditional 1-Page Jathagam Sheet ---------- */
 .action-bar{
@@ -492,12 +496,13 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
   body.print-peyar .peyar-print{display:block !important}
   .jsheet-header img{width:92px !important;height:98px !important}
   .pp-t{width:100%;border-collapse:collapse;font-size:10.5px}
-  .pp-t th,.pp-t td{border:1px solid #444;padding:3px 5px;text-align:center}
-  .pp-t th{background:#f1ead2}
+  .pp-t th,.pp-t td{border:1px solid #e0a11b;padding:3px 5px;text-align:center}
+  .pp-t th{background:linear-gradient(90deg,#b3123f,#e8590c);color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pp-t td{color:#6a2a12}.pp-t td b{color:#b3123f}.pp-t tr:nth-child(even) td{background:#fff3d2}
   .pp-t td.l{text-align:left}
   .pp-info{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin:6px 0 8px;font-size:12px}
-  .pp-info b{color:#0b6b28}
-  .pp-note{font-size:9.5px;color:#333;margin-top:6px}
+  .pp-info{color:#6a2a12}.pp-info b{color:#b3123f}
+  .pp-note{font-size:9.5px;color:#8a4a1c;margin-top:6px}
 }
 
 .dcal-print{display:none}
@@ -717,11 +722,11 @@ nav#nav button svg{stroke-width:1.9}
 .jsheet.jsheet{--mar:#b3123f;--ink:#6a2a12;--ink2:#8a4a1c;--line:#e0a11b;--sand:#ffe9b8;--sand2:#fff9e9;--sand3:#ffdf94}
 .jsheet{border-color:#e0a11b !important;background:#fff !important}
 .jsheet::before{border:1.5px solid #e8590c;opacity:.75}
-.jsheet-zod{border-top:2.5px solid #b3123f;border-bottom:1.5px solid #e0a11b}
+.jsheet-zod{border-top:1.5px solid #e0a11b;border-bottom:0}
 .jsheet-zod i{font-size:13px;font-weight:700}
 .jsheet-zod i:nth-child(4n+1){color:#e8590c}.jsheet-zod i:nth-child(4n+2){color:#2f9e44}
 .jsheet-zod i:nth-child(4n+3){color:#1971c2}.jsheet-zod i:nth-child(4n+4){color:#0c8599}
-.jsheet-subbar{color:#b3123f}.jsheet-subbar em{color:#e8590c}
+.jsheet-subbar{color:#b3123f;border-top:2px solid #b3123f;border-bottom:2px solid #b3123f;padding:3px 0;margin:5px 18px 6px}.jsheet-subbar em{color:#e8590c}
 .jsheet-name-row{border-left-color:#e8590c;background:linear-gradient(90deg,rgba(255,196,60,.4),transparent 75%)}
 .jsheet-person-name{color:#b3123f}
 .jsheet-sec-title span{background:linear-gradient(90deg,#b3123f,#e8590c);color:#fff}
@@ -2380,8 +2385,8 @@ function viewChart() {
   var isVakkiam = (c.system !== 'thirukanitham');
   var sysLabel = isVakkiam ? 'Vakkiam' : 'Thirukanitham';
   var sysSubHeader = isVakkiam
-    ? 'Sri Dharmasastha Jothida Illam • G.M.Dharmaraja'
-    : 'Sri Dharmasastha Jothida Illam • G.M.Dharmaraja';
+    ? 'Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi'
+    : 'Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi';
   var secHeader = isVakkiam
     ? 'துல்லியமான கிரக நிலைகள் (வாக்கியப் பஞ்சாங்கம்)'
     : 'துல்லியமான கிரக நிலைகள் (திருக்கணிதப் பஞ்சாங்கம்)';
@@ -2631,7 +2636,7 @@ function render() {
   var cp = getProf(S.cur), who = $('#who');
   who.hidden = !cp; who.textContent = cp ? (cp.name || 'ஜாதகம்') : '';
   var y = window.scrollY;
-  $('#app').innerHTML = (S.tab !== 'more' && MORE_SET.indexOf(S.tab) >= 0 ? '<button class="back" data-tab="more">← மேலும்</button>' : '') + VIEWS[S.tab]() + '<div class="credit">' + esc(S.set.astName) + ' · Made by <b>G.M.Dharmaraja</b></div>';
+  $('#app').innerHTML = (S.tab !== 'more' && MORE_SET.indexOf(S.tab) >= 0 ? '<button class="back" data-tab="more">← மேலும்</button>' : '') + VIEWS[S.tab]() + '<div class="credit"><b>Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi</b><span><a href="tel:+919443184336">94431 84336</a> • <a href="tel:+919600563601">96005 63601</a></span></div>';
   if (S.tab === 'dcal') drawDcal();
   if (S.tab === 'graha') drawGraha();
   if (S.tab !== 'input') window.scrollTo(0, y);
@@ -4218,8 +4223,10 @@ function viewPeyar() {
 
   var shareTxt = 'குழந்தை பெயர் பரிந்துரை — ' + nakTa(nk) + ' ' + pd + 'ஆம் பாதம் (எழுத்து: ' + syl + ')\n' + shown.slice(0, 30).map(function (r) { return r.n + ' (' + r.num + ')'; }).join(', ') + '\n— ' + (S.set.astName || 'Sastha Astro');
   S._peyarShare = shareTxt;
-  h += '<div class="peyar-print"><div class="jsheet"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div>' +
-    '<div class="jsheet-subbar">குழந்தை பெயர் பரிந்துரை · நட்சத்திர எழுத்துக்கள் & எண் கணித பகுப்பாய்வு</div>' +
+  h += '<div class="peyar-print"><div class="jsheet"><div class="jsheet-top"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div></div>' +
+    '<div class="jsheet-zod">' + JS_RASI_GLYPH.map(function (g) { return '<i>' + g + '&#xFE0E;</i>'; }).join('') + '</div>' +
+    '<div class="jsheet-subbar"><em>✦</em>Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi<em>✦</em></div>' +
+    '<div class="jsheet-sec-title"><span>குழந்தை பெயர் பரிந்துரை · நட்சத்திர எழுத்துக்கள் & எண் கணித பகுப்பாய்வு</span></div>' +
     '<div class="pp-info"><div>நட்சத்திரம்: <b>' + nakTa(nk) + ' · ' + pd + 'ஆம் பாதம்</b></div><div>பெயர் தொடங்க வேண்டிய எழுத்து: <b>' + esc(syl) + '</b></div>' +
     '<div>4 பாத எழுத்துக்கள்: ' + all.map(esc).join(' · ') + '</div>' + (info ? '<div>' + info + '</div>' : '') +
     (bn !== null ? '<div>பிறவி எண்: <b>' + bn + '</b> (' + plTa(NUM_INFO[bn][0]) + ') · விதி எண்: <b>' + dn + '</b> (' + plTa(NUM_INFO[dn][0]) + ')</div>' : '') + '</div>' +
