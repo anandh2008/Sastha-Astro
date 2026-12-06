@@ -502,6 +502,7 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
 .mu-t td.b{font-weight:800;color:#0b3d2e}
 .mu-t tr:nth-child(even) td{background:#f8faf8}
 .mu-t td div{line-height:1.5}
+.yg-a{color:#15803d;font-weight:800}.yg-s{color:#0b3d2e;font-weight:700}.yg-m{color:#b91c1c;font-weight:800}
 .mu-print{display:none}
 .mu-pt{font-size:9.5px}.mu-pt th{font-size:9.5px;padding:3px 2px}.mu-pt td{padding:3px 2px;font-size:9.5px}
 .mu-print .pp-note{font-size:10px;color:#4a5f55;margin:6px 2px;line-height:1.5}
@@ -5444,6 +5445,17 @@ function muEval(pl, ds) {
   if (MU_BADYOGA.indexOf(p.yogaName[0]) >= 0) why.push('யோகம் (' + p.yogaName[1] + ') ஏற்றதல்ல');
   return { ok: !why.length, why: why, wd: di.wd, pc: spc, p1: p, n1: nk, n2: nk, tz: tz };
 }
+/* அமிர்தாதி யோகம்: கிழமை × நட்சத்திரம் (ஆதாரம்: thirukanithapanchangam.com அட்டவணை; ஞாயிறு-அஸ்தம், வெள்ளி-ரேவதி = அமிர்தம், திங்கள்-சித்திரை = சித்தம் என்று அச்சுப் பஞ்சாங்கப்படி சரிசெய்யப்பட்டது) */
+var MU_YG_AM = [[11, 18, 20, 21, 25, 26, 12], [3, 6, 14, 21], [3, 11, 18, 25], [2, 10, 11, 19, 20, 24], [0, 6, 9, 14], [0, 12, 18, 26], [3, 9, 23]];
+var MU_YG_MA = [[9, 15, 16, 17, 22], [2, 9, 15, 19, 20, 24], [5, 15, 17, 24], [0, 12, 18, 26], [2, 3, 4, 5, 11, 23], [3, 7, 8, 17, 21], [8, 11, 12, 13, 24]];
+var MU_YG_PR = [1, -1, 20, 22, 17, 19, 26];
+function muYoga(wd, nk) {
+  if (MU_YG_AM[wd].indexOf(nk) >= 0) return '<span class="yg-a">அமிர்த யோகம்</span>';
+  if (MU_YG_MA[wd].indexOf(nk) >= 0) return '<span class="yg-m">மரண யோகம்</span>';
+  if (MU_YG_PR[wd] === nk) return '<span class="yg-m">பிரபலாரிஷ்ட யோகம்</span>';
+  return '<span class="yg-s">சித்த யோகம்</span>';
+}
+function muYogaTxt(wd, nk) { return muYoga(wd, nk).replace(/<[^>]*>/g, ''); }
 var MU_LAG_OK = [0, 1, 2, 5, 6, 7, 8, 10, 11];
 var MU_RAHU = [8, 2, 7, 5, 6, 4, 3], MU_YAMA = [5, 4, 3, 2, 1, 7, 6];
 var MU_CACHE = {};
@@ -5500,7 +5512,7 @@ function muRowsHTML(list) {
     var r = x.r, pk = r.p1.paksha === 'krishna' ? '(தே) ' : '';
     var lg = x.lag.length ? x.lag.map(function (w) { return '<div>' + esc(rasiTa(w.rasi)) + '</div>'; }).join('') : '<div>-</div>';
     var tt = x.lag.length ? x.lag.map(function (w) { return '<div>' + w.t + '</div>'; }).join('') : '<div>-</div>';
-    return '<tr><td class="b">' + esc(x.tm) + '</td><td>' + r.pc.tamilDayApprox + '</td><td class="b">' + pad(x.d) + '/' + pad(x.m) + '/' + x.y + '</td><td>' + VAARAM_TA[r.wd] + '</td><td>' + pk + esc(r.p1.tithiName[1]) + '</td><td>' + nakTa(r.n1) + '</td><td>' + esc(r.p1.yogaName[1]) + '</td><td class="b">' + lg + '</td><td>' + tt + '</td></tr>';
+    return '<tr><td class="b">' + esc(x.tm) + '</td><td>' + r.pc.tamilDayApprox + '</td><td class="b">' + pad(x.d) + '/' + pad(x.m) + '/' + x.y + '</td><td>' + VAARAM_TA[r.wd] + '</td><td>' + pk + esc(r.p1.tithiName[1]) + '</td><td>' + nakTa(r.n1) + '</td><td>' + muYoga(r.wd, r.n1) + '</td><td class="b">' + lg + '</td><td>' + tt + '</td></tr>';
   }).join('');
 }
 var MU_HEAD = '<tr><th>தமிழ் மாதம்</th><th>தமிழ் தேதி</th><th>ஆங்கில தேதி</th><th>கிழமை</th><th>திதி</th><th>நட்சத்திரம்</th><th>யோகம்</th><th>லக்னம்</th><th>நேரம்</th></tr>';
@@ -5528,7 +5540,7 @@ function viewMuhurtham() {
   if (all.length) {
     var plName = esc((pl.label || '').split(',')[0]);
     var txt = '💍 சுப முகூர்த்த நாட்கள் — ' + title + (plName ? ' (' + plName.replace(/&amp;/g, '&') + ')' : '') + '\n' + shown.map(function (x) {
-      return pad(x.d) + '/' + pad(x.m) + '/' + x.y + ' ' + VAARAM_TA[x.r.wd] + ' · ' + nakTa(x.r.n1) + (x.lag.length ? ' · ' + x.lag.map(function (w) { return rasiTa(w.rasi) + ' ' + w.t; }).join(', ') : '');
+      return pad(x.d) + '/' + pad(x.m) + '/' + x.y + ' ' + VAARAM_TA[x.r.wd] + ' · ' + nakTa(x.r.n1) + ' · ' + muYogaTxt(x.r.wd, x.r.n1) + (x.lag.length ? ' · ' + x.lag.map(function (w) { return rasiTa(w.rasi) + ' ' + w.t; }).join(', ') : '');
     }).join('\n') + '\n\n— ' + (S.set.astName || 'Sastha Astro') + ' • ' + (S.set.addr1 || '') + '\n' + (S.set.addr2 || '').replace(/\n/g, ' ');
     S._muShare = txt; S._muName = ('Muhurtham_' + (sel === '*' ? 'Year' : sel) + '_' + y);
     h += '<div class="card"><h2>' + esc(title) + ' <span class="sub">' + shown.length + ' நாட்கள்</span></h2><div class="tbl-scroll mu-scroll"><table class="mu-t">' + MU_HEAD + muRowsHTML(shown) + '</table></div>' +
@@ -5550,7 +5562,7 @@ function viewMuhurtham() {
   }
   h += '<div class="card"><h2>நாள் வாரியாக காரணம்</h2><div class="fld"><label for="q_month">மாதம் <i>Month</i></label><input id="q_month" data-q="month" type="month" min="1900-01" max="2100-12" value="' + mo + '"></div><button class="btn" data-act="calc">காட்டு · Show →</button>' +
     '<div class="tbl-scroll" style="margin-top:10px"><table class="cal"><tr><th>நாள்</th><th>கிழமை</th><th>தமிழ் தேதி</th><th>முடிவு</th></tr>' + rowsAll + '</table></div></div>';
-  h += '<div class="card"><h2>பயன்படுத்திய விதிகள்</h2><div class="note">• மாதம்: சித்திரை, வைகாசி, ஆனி (மத்திமம்), ஆவணி, ஐப்பசி, கார்த்திகை, தை, மாசி, பங்குனி (ஆடி, புரட்டாசி, மார்கழி தவிர்ப்பு)<br>• கிழமை: ஞாயிறு, திங்கள், புதன், வியாழன், வெள்ளி (செவ்வாய், சனி தவிர்ப்பு)<br>• நட்சத்திரம், திதி, கரிநாள், யோகம் (வியதிபாதம், வைதிருதி தவிர்ப்பு) அடிப்படை விதிகள்<br>• லக்னம்: மேஷம், ரிஷபம், மிதுனம், கன்னி, துலாம், விருச்சிகம், தனுசு, கும்பம், மீனம்; இராகு காலம், எமகண்டம் நீக்கம்</div>' +
+  h += '<div class="card"><h2>பயன்படுத்திய விதிகள்</h2><div class="note">• மாதம்: சித்திரை, வைகாசி, ஆனி (மத்திமம்), ஆவணி, ஐப்பசி, கார்த்திகை, தை, மாசி, பங்குனி (ஆடி, புரட்டாசி, மார்கழி தவிர்ப்பு)<br>• கிழமை: ஞாயிறு, திங்கள், புதன், வியாழன், வெள்ளி (செவ்வாய், சனி தவிர்ப்பு)<br>• நட்சத்திரம், திதி, கரிநாள், பஞ்சாங்க யோகம் (வியதிபாதம், வைதிருதி தவிர்ப்பு) அடிப்படை விதிகள்; அட்டவணையில் காட்டப்படும் யோகம் = கிழமை-நட்சத்திர அமிர்தாதி யோகம் (அமிர்தம்/சித்தம்/மரணம்)<br>• லக்னம்: மேஷம், ரிஷபம், மிதுனம், கன்னி, துலாம், விருச்சிகம், தனுசு, கும்பம், மீனம்; இராகு காலம், எமகண்டம் நீக்கம்</div>' +
     '<div class="note" style="margin-top:8px">குறிப்பு: இது மரபு விதிப்படி கணினி கணக்கு. பஞ்சாங்கங்களுக்கிடையே (வாக்கியம்/திருக்கணிதம், ஊர்) சிறு வேறுபாடு இருக்கலாம்; முகூர்த்த தேதியை குடும்ப ஜோதிடரிடம் உறுதி செய்து கொள்ளவும். மணமக்கள் ஜாதக பொருத்தம் தனி.</div></div>';
   return h;
 }
