@@ -897,6 +897,108 @@ nav#nav button svg{stroke-width:1.9}
   .jbox{grid-template-rows:repeat(4,43px) !important}
   .jsheet-foot{font-size:11px !important}
 }
+
+/* ======================================================================
+   PRO UI v67 — modern app look (white + green kept). Rounded surfaces,
+   pill buttons, floating tab bar, tile menu. Layout / logic unchanged.
+   ====================================================================== */
+:root{--bg:#f2f6f3;--r:22px;--line:#e1ebe5;--g1:#127a54;--g2:#0b3d2e;
+  --sh2:0 12px 32px -14px rgba(11,61,46,.28),0 2px 8px -2px rgba(11,61,46,.07)}
+html,body{background:var(--bg);-webkit-tap-highlight-color:transparent}
+button,.btn,.chip,.menu-btn,nav#nav button{touch-action:manipulation}
+
+/* header */
+header{background:linear-gradient(135deg,#0b3d2e 0%,#0f5a3f 100%);border-bottom:0;border-radius:0 0 26px 26px;
+  box-shadow:0 12px 28px -14px rgba(11,61,46,.65);padding:calc(10px + env(safe-area-inset-top)) 16px 15px;backdrop-filter:none}
+.logo{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 2px #d9b862,0 0 0 5px rgba(255,255,255,.14)}
+.hd h1{font-size:clamp(16px,4.4vw,18px);font-weight:800;letter-spacing:.2px}
+.hd small{color:#cfe6da;font-size:10.5px}
+.gear{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:0;font-size:19px}
+.hd .who{border-radius:99px;border:0;background:rgba(255,255,255,.16);padding:6px 13px;font-weight:700}
+
+/* page title */
+main{padding:20px 14px 124px}
+.page-hero{margin:0 0 18px}
+.page-hero>div{border:0;padding:0}
+.page-hero h2{font-size:clamp(20px,5.4vw,23px);font-weight:800;color:var(--g2);letter-spacing:-.1px}
+.page-hero h2::after{content:"";display:block;width:38px;height:4px;border-radius:4px;background:linear-gradient(90deg,#a9791c,#e2c776);margin-top:9px}
+.page-hero p{font-size:13px;margin-top:8px;color:#55665e}
+.badge-pill{border-radius:99px;border:0;background:#e3f0e8;padding:7px 13px;font-weight:700}
+
+/* cards */
+.card{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh2);padding:18px 16px;margin-bottom:16px}
+.card>h2{border:0;padding:0;margin-bottom:14px;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card>h2::before{content:"";width:5px;height:19px;border-radius:5px;background:linear-gradient(#c79a35,#e6cd85);flex:none}
+.card>h2::after{display:none}
+.card>h2 .sub{margin-left:auto;font-size:12px}
+.card.empty,.card:has(>.empty:only-child){border-top-color:var(--line)}
+.sec{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;color:var(--g2)}
+.sec::after{height:1px;background:var(--line)}
+
+/* form */
+.fld>label{font-size:13px;color:#22352c}
+input,select{height:52px;border:1.5px solid #d3e2d9;border-radius:15px;background:#f7faf8;padding-left:15px;font-size:15px}
+input:hover,select:hover{border-color:#a9c4b5}
+input:focus,select:focus{background:#fff;border-color:var(--g1);box-shadow:0 0 0 4px rgba(18,122,84,.16)}
+.seg{border:0;border-radius:99px;background:#e6f0ea;padding:4px;min-height:50px;gap:4px}
+.seg button{border-radius:99px;font-weight:700;color:#3f564b;padding:8px 8px}
+.seg button.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 6px 14px -4px rgba(11,61,46,.55)}
+.loc{border:0;border-radius:16px;background:#eaf4ee}
+.loc .ck{border-radius:50%}
+.sugg{border-radius:18px;border:1px solid var(--line);box-shadow:0 18px 40px -12px rgba(11,61,46,.3)}
+details.adv{border-radius:18px;border:1px solid var(--line);background:#f7faf8}
+
+/* buttons */
+.btn{min-height:54px;border:0;border-radius:99px;background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 100%);
+  box-shadow:0 14px 24px -10px rgba(11,61,46,.65),inset 0 1px 0 rgba(255,255,255,.2);font-size:15.5px;font-weight:800;letter-spacing:.2px;transition:transform .12s,box-shadow .12s,filter .12s}
+.btn:hover{background:linear-gradient(135deg,#15906a,#0b3d2e);box-shadow:0 16px 26px -10px rgba(11,61,46,.7),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn:active{transform:scale(.98);filter:brightness(.96);border-bottom-width:0}
+.btn.s{min-height:42px;height:42px;padding:0 17px;border:0;border-radius:99px;background:#e6f1ea;color:var(--g2);box-shadow:none;font-weight:800;font-size:13px}
+.btn.s:hover{background:#d8eadf}
+.btn.s.d{background:#fdecec;color:#b3261e}
+.btn.s.d:hover{background:#fbdada}
+.btn.back-btn,.btn.pdf-btn{border-radius:99px}
+.btn.back-btn{background:#e6f1ea;color:var(--g2);border:0;box-shadow:none}
+.back{border:0;background:#e6f1ea;color:var(--g2);border-radius:99px;padding:8px 15px;margin:0 0 14px;font-weight:800;display:inline-flex;align-items:center}
+.chip,button.chip{border-radius:99px;border:1.5px solid #d3e2d9;background:#fff;padding:7px 14px;font-weight:700}
+.chip.on,button.chip.on{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:transparent;color:#fff;box-shadow:0 6px 14px -6px rgba(11,61,46,.6)}
+.note{border:0;border-left:4px solid #c79a35;border-radius:14px;background:#fbf7e8}
+.pill{border-radius:99px;background:var(--g2)}
+.badge,.sys-tag,.prof .sys-tag{border-radius:99px}
+
+/* lists / rows */
+.pt{padding:12px 0}
+.prof{padding:14px 0}
+.cb-item{border-radius:0}
+.action-bar{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}
+details.dz.cur{border:0;border-radius:18px;background:#e8f3ec;padding:12px 14px}
+.tbl-scroll{border:1px solid var(--line);border-radius:16px;background:#fff}
+.tbl-scroll table{margin:0}
+th{background:#e8f2ec;border-bottom:2px solid #b9d3c4}
+.mu-scroll,.mr-t th{border-radius:0}
+.credit{margin-top:30px}
+
+/* menu → list rows (rounded card) */
+.mgroup{margin:22px 2px 10px;font-size:13px}
+.mgroup::before{border-radius:4px;width:5px;height:17px;background:linear-gradient(#c79a35,#e6cd85)}
+.menu-grid{grid-template-columns:1fr;gap:0;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--sh2)}
+.menu-btn,.menu-btn:last-child,.menu-btn:nth-child(odd),.menu-btn:nth-last-child(-n+1){flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:14px;
+  min-height:60px;padding:11px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#fff;box-shadow:none;transition:background .12s}
+.menu-btn:last-child{border-bottom:0}
+.menu-btn:active,.menu-btn:hover{background:#eef6f1;transform:none}
+.menu-btn .mi{width:42px;height:42px;border-radius:14px;border:0;font-size:21px;background:linear-gradient(135deg,#e5f2ea,#f7f0d8)}
+.menu-btn b{flex:1;font-size:14.5px;line-height:1.35;font-weight:700;color:#1d2f27}
+.menu-btn::after{display:block}
+
+/* floating tab bar */
+nav#nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:6px;border:1px solid var(--line);border-radius:28px;
+  background:rgba(255,255,255,.97);box-shadow:0 18px 40px -12px rgba(11,61,46,.4),0 2px 8px rgba(11,61,46,.08);gap:2px}
+nav#nav button{border-radius:22px;padding:8px 2px 7px;color:#6b7c74;transition:background .15s,color .15s}
+nav#nav button::before{display:none}
+nav#nav button.on{background:#e3f1e9;color:var(--g2)}
+nav#nav button.on svg{stroke-width:2.2}
+@media (min-width:640px){.menu-grid{grid-template-columns:1fr 1fr}.menu-btn:nth-child(odd){border-right:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
 <script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Astro");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
 </head>
