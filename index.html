@@ -1012,6 +1012,11 @@ nav#nav button.on svg{stroke-width:2.2}
 .seg{border-radius:6px;background:var(--surface2);border:1px solid var(--border2);padding:3px}
 .seg button{border-radius:4px;color:#3d4c45;font-weight:700}
 .seg button.on{background:var(--accent);color:#fff;box-shadow:none}
+.pp-a{display:inline-block;padding:1px 8px;border-radius:4px;font-weight:700;font-size:12px}
+.pp-2{background:#d3eddc;color:#0b5b36}.pp-0{background:#e6f3e9;color:#1f6b3a}.pp-1{background:#fff1cf;color:#7a5a00}.pp-3{background:#eceff1;color:#55616b}.pp-4{background:#fdeaea;color:#b3261e}
+table.pp-t tr.pp-y td{background:#f1f7f3;font-size:13px}
+table.pp-t tr.cur td{background:#fff3c8}
+.pp-warn{border-left:4px solid var(--brass,#b8892b)}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
 <script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Astro");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
@@ -4051,6 +4056,72 @@ function viewVastu() {
   return h;
 }
 
+
+/* ---------- 19b. Pancha Pakshi full timetable (day + night, 5 levels) ---------- */
+var PP_SO = [0, 1, 4, 2, 3];                    /* circular bird order V,O,P,C,K (ids: 0 வல்லூறு,1 ஆந்தை,2 காகம்,3 கோழி,4 மயில்) */
+var PP_AN = ['ஊண்', 'நடை', 'அரசு', 'துயில்', 'சாவு'];   /* act ids 0..4 */
+var PP_W = [30, 36, 48, 18, 12];                /* minutes of a 144-min yama: ஊண் 30, நடை 36, அரசு 48, துயில் 18, சாவு 12 */
+var PP_CYC = { 'shukla-d': [0, 1, 2, 3, 4], 'shukla-n': [0, 1, 4, 2, 3], 'krishna-d': [0, 4, 3, 2, 1], 'krishna-n': [0, 3, 2, 4, 1] };
+var PP_REL = { d: [0, 2, 3, 1, 4], n: [0, 1, 4, 3, 2] };
+/* bird that EATS (ஊண்) at the first yama, by weekday Sun..Sat */
+var PP_EAT = { 'shukla-d': [0, 1, 0, 1, 2, 3, 4], 'shukla-n': [2, 3, 2, 3, 4, 0, 1], 'krishna-d': [3, 4, 3, 2, 1, 0, 4], 'krishna-n': [0, 3, 0, 1, 2, 4, 3] };
+var PP_LV = ['யாமம்', 'அந்தரம் (உப பட்சி)', 'விடை', 'சூட்சுமம்', 'அதி சூட்சுமம்'];
+function ppY1(key, wd, bird) { var e = PP_EAT[key][wd], pos = (PP_SO.indexOf(bird) - PP_SO.indexOf(e) + 5) % 5; return PP_REL[key.slice(-1)][pos]; }
+function ppKids(s, e, act, bird, cyc) {
+  var c0 = cyc.indexOf(act), out = [], t = s, len = e - s;
+  for (var k = 0; k < 5; k++) { var a = cyc[(c0 + k) % 5], d = len * PP_W[a] / 144; out.push({ s: t, e: k === 4 ? e : t + d, act: a, bird: (bird + k) % 5 }); t += d; }
+  return out;
+}
+function ppChain(t, bs, Y, y1, bird, cyc) {
+  var j = Math.max(0, Math.min(4, Math.floor((t - bs) / Y))), act = cyc[(cyc.indexOf(y1) + j) % 5], s = bs + j * Y, e = s + Y, ch = [{ s: s, e: e, act: act, bird: bird, j: j }];
+  for (var L = 1; L < 5; L++) {
+    var kids = ppKids(s, e, act, bird, cyc), k = kids.filter(function (x) { return t >= x.s && t < x.e; })[0] || kids[4];
+    ch.push(k); s = k.s; e = k.e; act = k.act; bird = k.bird;
+  }
+  return ch;
+}
+function ppT(ms, tz, sec) {
+  var d = new Date(ms + tz * 3600000);
+  return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + (sec ? ':' + pad(d.getUTCSeconds()) : '');
+}
+function ppA(a) { return '<span class="pp-a pp-' + a + '">' + PP_AN[a] + '</span>'; }
+function ppTable(bird) {
+  var pl = qPlace(), h = dateCard();
+  if (!pl) return h + needPlace();
+  var ds = S.q.date || todayIST(), sc = sunriseChart(pl, ds), di = sc.di, pk = sc.c.panchang.paksha, tz = di.tz, wd = di.wd,
+    nd = dayInfo(pl, addDays(ds, 1)), now = Date.now(), pkTa = pk === 'shukla' ? 'வளர்பிறை' : 'தேய்பிறை';
+  var halves = [['d', '🌞 பகல்', di.sr, di.ss], ['n', '🌙 இரவு', di.ss, nd.sr]];
+  h += '<div class="card"><h2>' + VAARAM_TA[wd] + ' · ' + pkTa + ' <span class="sub">' + esc(PP_BIRDS_TA[bird]) + ' பட்சி</span></h2>' +
+    '<div class="note">சூரிய உதயம் முதல் அஸ்தமனம் வரை 5 சாமம் (பகல்); அஸ்தமனம் முதல் மறுநாள் உதயம் வரை 5 சாமம் (இரவு). ஒவ்வொரு சாமத்திலும் 5 உப பட்சி; நேரம்: அரசு 48 · நடை 36 · ஊண் 30 · துயில் 18 · சாவு 12 நிமிடம் (144 நிமிட சாமத்தில்; நாள் நீளத்துக்கு ஏற்ப விகிதம்).</div></div>';
+  var tms = null;
+  halves.forEach(function (H) {
+    var key = pk + '-' + H[0], cyc = PP_CYC[key], y1 = ppY1(key, wd, bird), Y = (H[3] - H[2]) / 5, rows = '';
+    for (var j = 0; j < 5; j++) {
+      var ys = H[2] + j * Y, ye = ys + Y, ya = cyc[(cyc.indexOf(y1) + j) % 5], ycur = now >= ys && now < ye;
+      rows += '<tr class="pp-y' + (ycur ? ' cur' : '') + '"><td colspan="3"><b>' + (j + 1 + (H[0] === 'n' ? 5 : 0)) + 'ம் சாமம்</b> · ' + ppT(ys, tz) + ' – ' + ppT(ye, tz) + ' · ' + ppA(ya) + '</td></tr>';
+      ppKids(ys, ye, ya, bird, cyc).forEach(function (k) {
+        rows += '<tr' + (now >= k.s && now < k.e ? ' class="cur"' : '') + '><td>' + ppT(k.s, tz, 1) + ' – ' + ppT(k.e, tz, 1) + '</td><td>' + PP_BIRDS_TA[k.bird] + '</td><td>' + ppA(k.act) + '</td></tr>';
+      });
+    }
+    h += '<div class="card"><h2>' + H[1] + ' அட்டவணை <span class="sub">' + ppT(H[2], tz) + ' – ' + ppT(H[3], tz) + '</span></h2><div class="tbl-scroll"><table class="pp-t"><tr><th>நேரம்</th><th>உப பட்சி</th><th>தொழில்</th></tr>' + rows + '</table></div></div>';
+  });
+  var okTime = S.q.pptime, tt = okTime ? qTime(pl, ds + 'T' + okTime) : (ds === todayIST() ? now : di.sr + 60000);
+  var keyF = pk + '-' + (tt >= di.ss ? 'n' : 'd'), isN = tt >= di.ss, bs = isN ? di.ss : di.sr, Yf = ((isN ? nd.sr : di.ss) - bs) / 5, cycF = PP_CYC[keyF];
+  var inRange = tt >= di.sr && tt < nd.sr;
+  h += '<div class="card"><h2>⏱ 5 நிலை சூட்சும பட்சி <span class="sub">' + ppT(tt, tz) + '</span></h2>' +
+    '<div class="fld"><label for="pptime">நேரம் <i>Time</i></label><input id="pptime" data-q="pptime" type="time" value="' + (okTime || '') + '"></div>' +
+    (inRange ? PP_chainHtml(ppChain(tt, bs, Yf, ppY1(keyF, wd, bird), bird, cycF), tz) : '<div class="note">தேர்ந்த தேதியின் சூரிய உதயத்துக்கும் மறுநாள் உதயத்துக்கும் இடையிலான நேரம் கொடுக்கவும்.</div>') +
+    '<div class="note">பகல் / இரவு எதுவோ அதற்கேற்ப சாமம் → அந்தரம் → விடை → சூட்சுமம் → அதி சூட்சுமம் வரை ஒவ்வொரு நிலையின் பட்சி + தொழில் + சரியான நேரம் காட்டப்படும்.</div></div>';
+  h += '<div class="card pp-warn"><b>⚠ சரிபார்க்க வேண்டியது</b><div class="note">பகல் / இரவு சாமம்-தொழில் வரிசை, நேர விகிதம் மற்றும் உப பட்சி வரிசை பல மூலங்களில் ஒத்துப்போகின்றன. ஆனால் கிழமை வாரியான முதல் சாம தொடக்கம் (குறிப்பாக தேய்பிறை மற்றும் இரவு) மூலங்களுக்கிடையே சிறிது மாறுபடுகிறது. உங்கள் அச்சுப் புத்தக அட்டவணையுடன் ஒப்பிட்டுப் பயன்படுத்தவும்.</div></div>';
+  return h;
+}
+var PP_BIRDS_TA = ['வல்லூறு', 'ஆந்தை', 'காகம்', 'கோழி', 'மயில்'];
+function PP_chainHtml(ch, tz) {
+  return '<div class="tbl-scroll"><table class="pp-t"><tr><th>நிலை</th><th>பட்சி · தொழில்</th><th>நேரம்</th></tr>' + ch.map(function (x, i) {
+    return '<tr><td>' + (i + 1) + '. ' + PP_LV[i] + '</td><td>' + PP_BIRDS_TA[x.bird] + ' · ' + ppA(x.act) + '</td><td>' + ppT(x.s, tz, 1) + ' – ' + ppT(x.e, tz, 1) + '</td></tr>';
+  }).join('') + '</table></div>';
+}
+
 /* ---------- 19. Pancha Pakshi ---------- */
 function viewPancha() {
   var P = LORE.pancha, cp = getProf(S.cur), cc = cp ? chartOf(cp) : null;
@@ -4064,6 +4135,7 @@ function viewPancha() {
   var bird = (P.bird_by_nakshatra[pk] || [])[nk], b = bird && P.birds[bird];
   if (bird) h += '<div class="pt"><div>உங்கள் பட்சி<small>' + esc(b ? b.d : '') + '</small></div><b class="score" style="font-size:22px">' + esc(bird) + '</b></div>';
   h += '</div>';
+  var bi = PP_BIRDS_TA.indexOf(bird); if (bi >= 0) h += ppTable(bi);
   h += '<div class="card"><h2>ஐந்து தொழில்கள்</h2>' + Object.keys(P.activities).map(function (a) { return '<div class="li"><b>' + esc(a) + ' ' + badge(P.activities[a].good) + '</b><span>' + esc(P.activities[a].d) + '</span></div>'; }).join('') + '</div>';
   h += '<div class="card"><h2>நட்சத்திரம் - பட்சி</h2><div class="tbl-scroll"><table><tr><th>நட்சத்திரம்</th><th>வளர்பிறை</th><th>தேய்பிறை</th></tr>' + P.bird_by_nakshatra.shukla.map(function (s, k) { return '<tr' + (k === nk ? ' class="cur"' : '') + '><td>' + nakTa(k) + '</td><td>' + esc(s) + '</td><td>' + esc(P.bird_by_nakshatra.krishna[k]) + '</td></tr>'; }).join('') + '</table></div>' +
     '<div class="note">நட்சத்திரம் → பட்சி பிரிவு நூலுக்கு நூல் சிறிது மாறுபடும் (பெரும்பான்மை முறை எடுக்கப்பட்டது). நாள்/நேரம் வாரியான முழு பட்சி அட்டவணை இங்கே இல்லை.</div></div>';
