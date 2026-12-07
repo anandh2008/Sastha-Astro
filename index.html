@@ -531,6 +531,25 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
 .mp-t td.l{text-align:left}
 .mp-t .ok{color:#15803d}.mp-t .bad{color:#b91c1c}
 .match-print .pp-note{font-size:10.5px;color:#4a5f55;margin:6px 2px}
+/* ---------- match report ---------- */
+.mr-t{border-collapse:collapse;width:100%;font-size:12.5px}
+.mr-t th{background:#e1e9e4;color:#0b3d2e;border:1px solid #a9791c;padding:6px 6px;font-weight:800;white-space:nowrap}
+.mr-t td{border:1px solid #d9c9a0;padding:5px 6px;text-align:center;vertical-align:middle;line-height:1.45}
+.mr-t td.l{text-align:left}.mr-t .sm,.mr-t small{font-size:11px;color:#4a5f55;font-weight:500}
+.mr-t tr.mk td{background:#fbf5e0}
+.mr-p{min-width:620px}.mr-b{min-width:640px}.mr-d{min-width:700px}.mr-m{min-width:300px}
+.mr-sc{font-size:22px;font-weight:800;color:#0b3d2e;margin-bottom:8px}.mr-sc b{font-size:14px;margin-left:8px}
+.mr-fin{padding:10px 12px;border-radius:10px;font-size:15px;border:1.5px solid #0b3d2e;background:#e7efe9;margin-bottom:8px}
+.mr-fin.gold{background:#fbf5e0;border-color:#a9791c}.mr-fin.bad{background:#fdecec;border-color:#b91c1c}
+.mr-li{padding:5px 0;border-bottom:1px dashed #d9c9a0;font-size:13px;line-height:1.5}
+.mr-ul div{padding:5px 0;border-bottom:1px dashed #d9c9a0;font-size:13px;line-height:1.55}
+.mr-sec{margin:8px 0}.mr-st{font-size:13px;font-weight:800;color:#0b3d2e;border-bottom:2px solid #a9791c;display:inline-block;margin:6px 0 4px;padding-bottom:1px}
+.match-print .mr-t{font-size:9.5px;min-width:0}.match-print .mr-t th,.match-print .mr-t td{padding:3px 3px;font-size:9.5px}
+.match-print .tbl-scroll{overflow:visible}
+.match-print .mr-sec{break-inside:avoid-page}
+.match-print .mr-t tr{break-inside:avoid}
+.match-print .mr-li,.match-print .mr-ul div{font-size:10px}
+.match-print .note{font-size:9.5px;color:#4a5f55;margin:3px 0}
 .match-print{display:none}
 @media print{
   body.print-match #app > *:not(.sheet-wrap):not(.match-print){display:none !important}
@@ -2735,46 +2754,251 @@ function viewToday() {
   return h + '</table></div><div class="note">சாரநாதன் = அந்த நட்சத்திரத்தின் அதிபதி (தசா நாதன்). ஒவ்வொரு நட்சத்திரத்துக்கும் 4 பாதம்.</div></div>';
 }
 
+/* ---------- 💍 திருமணப் பொருத்தம் — முழு ஆய்வு (UI layer; engine-ஐ தொடவில்லை) ---------- */
+var MA_NAD = [0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2];
+var MA_NAD_TA = ['ஆதி (வாதம்)', 'மத்திய (பித்தம்)', 'அந்திய (கபம்)'];
+var MA_RULE = {
+  dina: 'பெண் நட்சத்திரத்திலிருந்து ஆண் வரை எண்ணி 9-ல் வகுத்தால் மீதி 2,4,6,8,0 வந்தால் பொருந்தும்',
+  gana: 'ஒரே கணம் அல்லது ராட்சசம் இல்லாத கலவை பொருந்தும்',
+  mahendra: 'எண்ணிக்கை 4,7,10,13,16,19,22,25 வந்தால் பொருந்தும்',
+  streedeergha: 'எண்ணிக்கை 13-க்கு மேல் இருந்தால் பொருந்தும்',
+  yoni: 'பகை யோனி ஜோடி இல்லாவிட்டால் பொருந்தும்',
+  rasi: 'ராசி எண்ணிக்கை 2,6,8,12 தவிர மற்றவை பொருந்தும்',
+  adhipati: 'இரு ராசி அதிபதிகள் நட்பு/சமம் என்றால் பொருந்தும்',
+  vasya: 'வசிய ராசி முறைப்படி ஒன்றை ஒன்று வசியம் ஆனால் பொருந்தும்',
+  rajju: 'இருவருக்கும் ஒரே ரஜ்ஜு (உடல் பகுதி) இருக்கக்கூடாது',
+  vedhai: 'வேதை நட்சத்திர ஜோடியாக இருக்கக்கூடாது',
+  nadi: 'இருவருக்கும் வெவ்வேறு நாடி இருக்க வேண்டும்'
+};
+function maRate(sc) { return sc >= 70 ? ['சிறப்பு', 'ok'] : sc >= 55 ? ['நன்று', 'ok'] : sc >= 40 ? ['மத்திமம்', 'gold'] : ['பலவீனம்', 'bad']; }
+function maPorutham(gc, bc) {
+  var r = A.porutham(gc, bc), gN = gc.moonNak, bN = bc.moonNak, gR = gc.moonRasi, bR = bc.moonRasi;
+  var count = ((bN - gN + 27) % 27) + 1, rCount = ((bR - gR + 12) % 12) + 1, rows = [];
+  r.items.forEach(function (it) {
+    var g, b, d = '';
+    if (it.key === 'dina' || it.key === 'mahendra' || it.key === 'streedeergha') { g = nakTa(gN); b = nakTa(bN); d = 'எண்ணிக்கை ' + count; }
+    else if (it.key === 'rasi') { g = rasiTa(gR); b = rasiTa(bR); d = 'ராசி எண்ணிக்கை ' + rCount; }
+    else { var sp = it.noteTa.split(' / '); g = sp[0]; b = sp[1] || ''; }
+    rows.push({ key: it.key, ta: it.ta, g: g, b: b, d: d, ok: it.ok, major: it.major });
+  });
+  var gn = MA_NAD[gN], bn = MA_NAD[bN];
+  rows.push({ key: 'nadi', ta: 'நாடிப் பொருத்தம்', g: MA_NAD_TA[gn], b: MA_NAD_TA[bn], d: '', ok: gn !== bn, major: true });
+  var score = rows.filter(function (x) { return x.ok; }).length, fails = rows.filter(function (x) { return x.major && !x.ok; });
+  var verdict = fails.length ? ['caution', fails.map(function (x) { return x.ta.replace('ப் பொருத்தம்', '').replace(' பொருத்தம்', ''); }).join('/') + ' பொருந்தவில்லை — பெரியோர்/ஜோதிடர் ஆலோசனை அவசியம்']
+    : score >= 8 ? ['good', 'உத்தமம் — நல்ல பொருத்தம்'] : score >= 6 ? ['ok', 'மத்திமம் — ஓரளவு பொருத்தம்'] : ['low', 'பொருத்தம் குறைவு'];
+  return { rows: rows, score: score, total: rows.length, verdict: verdict, fails: fails };
+}
+function maHouse(ref, rasi) { return ((rasi - ref + 12) % 12) + 1; }
+function maJupInf(c, rasi) { var j = c.byId.jupiter.rasi; return j === rasi || [4, 6, 8].some(function (n) { return (j + n) % 12 === rasi; }); }
+function maLevel(pct, raw) {
+  if (!raw) return ['இல்லை', 'ok'];
+  if (pct === 0) return ['நீங்கியது (பரிகாரம் உள்ளது)', 'ok'];
+  return pct <= 25 ? ['குறைவு', 'gold'] : pct <= 55 ? ['மத்திமம்', 'gold'] : ['அதிகம்', 'bad'];
+}
+function maMars(c) {
+  var m = c.byId.mars, mo = c.byId.moon;
+  var refs = [['லக்னம்', c.lagna.rasi], ['சந்திரன்', mo.rasi], ['சுக்கிரன்', c.byId.venus.rasi]];
+  var W = { 2: 1, 4: 2, 7: 3, 8: 3, 12: 2 }, EX = { 2: [2, 5], 4: [0, 7], 7: [3, 9], 8: [8, 11], 12: [1, 6] };
+  var own = [0, 7, 9].indexOf(m.rasi) >= 0, jup = maJupInf(c, m.rasi), cj = mo.rasi === m.rasi;
+  var rows = refs.map(function (r) {
+    var h = maHouse(r[1], m.rasi), bad = W[h] !== undefined, w = bad ? W[h] : 0, rel = [];
+    if (bad) {
+      if (own) rel.push('செவ்வாய் ' + (m.rasi === 9 ? 'உச்சம்' : 'ஆட்சி'));
+      if (EX[h].indexOf(m.rasi) >= 0) rel.push(h + 'ஆம் வீட்டுக்கு விலக்கு ராசி');
+      if (cj) rel.push('சந்திரன் சேர்க்கை');
+      if (rel.length) w = 0; else if (jup) { rel.push('குரு பார்வை/சேர்க்கை (பாதி குறைவு)'); w = w / 2; }
+    }
+    return { name: r[0], house: h, bad: bad, w: w, rel: rel };
+  });
+  var sum = rows.reduce(function (a, x) { return a + x.w; }, 0), raw = rows.filter(function (x) { return x.bad; }).length, pct = Math.round(sum / 9 * 100);
+  return { rows: rows, pct: pct, raw: raw, level: maLevel(pct, raw), rasi: m.rasi };
+}
+function maNodes(c) {
+  var R = c.byId.rahu.rasi, K = (R + 6) % 12, Wn = { 2: 2, 5: 2, 7: 3, 8: 3 };
+  var refs = [['லக்னம்', c.lagna.rasi], ['சந்திரன்', c.byId.moon.rasi], ['சுக்கிரன்', c.byId.venus.rasi]];
+  var rows = refs.map(function (r) {
+    var hr = maHouse(r[1], R), hk = maHouse(r[1], K), wr = Wn[hr] || 0, wk = Wn[hk] || 0, w = Math.max(wr, wk), rel = [], lbl = [];
+    if (wr) lbl.push('ராகு ' + hr + 'ஆம் வீடு'); if (wk) lbl.push('கேது ' + hk + 'ஆம் வீடு');
+    if (w) { var jr = wr >= wk ? maJupInf(c, R) : maJupInf(c, K); if (jr) { w = w / 2; rel.push('குரு பார்வை/சேர்க்கை (பாதி குறைவு)'); } }
+    return { name: r[0], hr: hr, hk: hk, bad: !!(wr || wk), w: w, lbl: lbl, rel: rel };
+  });
+  var sum = rows.reduce(function (a, x) { return a + x.w; }, 0), raw = rows.filter(function (x) { return x.bad; }).length, pct = Math.round(sum / 9 * 100);
+  return { rows: rows, pct: pct, raw: raw, level: maLevel(pct, raw), kala: !!(c.doshas && c.doshas.kalasarpa) };
+}
+var MA_BH = ['தேகம் · குணம்', 'குடும்பம் · வாக்கு · தனம்', 'தைரியம் · சகோதரம்', 'சுகம் · தாய் · வீடு', 'புத்திரம் · பூர்வபுண்ணியம்', 'எதிரி · நோய் · கடன்', 'களத்திரம் · திருமணம்', 'ஆயுள் · மாங்கல்யம்', 'பாக்கியம் · தந்தை', 'தொழில் · கர்மம்', 'லாபம் · நட்பு', 'சயன சுகம் · விரயம்'];
+var MA_ASP = { sun: [7], moon: [7], mars: [4, 7, 8], mercury: [7], jupiter: [5, 7, 9], venus: [7], saturn: [3, 7, 10] };
+var MA_OCC = { jupiter: 14, venus: 10, mercury: 8, moon: 6, sun: -6, mars: -8, saturn: -10, rahu: -8, ketu: -6 };
+var MA_ASPV = { jupiter: 8, venus: 4, mercury: 3, moon: 2, saturn: -5, mars: -5, sun: -3 };
+function maDig(id, r) {
+  var EX = { sun: 0, moon: 1, mars: 9, mercury: 5, jupiter: 3, venus: 11, saturn: 6 }, OW = { sun: [4], moon: [3], mars: [0, 7], mercury: [2, 5], jupiter: [8, 11], venus: [1, 6], saturn: [9, 10] };
+  if (EX[id] === r) return 'உச்சம்'; if (EX[id] !== undefined && (EX[id] + 6) % 12 === r) return 'நீசம்'; if (OW[id] && OW[id].indexOf(r) >= 0) return 'ஆட்சி'; return '';
+}
+function maBhava(c) {
+  var ids = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'], L = c.lagna.rasi, asp = [[], [], [], [], [], [], [], [], [], [], [], []];
+  ids.slice(0, 7).forEach(function (id) { MA_ASP[id].forEach(function (n) { asp[(c.byId[id].rasi + n - 1) % 12].push(id); }); });
+  var out = [];
+  for (var h = 1; h <= 12; h++) {
+    var ras = (L + h - 1) % 12, lord = A.RASI_LORD[ras], lh = maHouse(L, c.byId[lord].rasi), sc = 50, why = [];
+    var occ = ids.filter(function (id) { return c.byId[id].rasi === ras; });
+    occ.forEach(function (id) { var v = MA_OCC[id]; if (v < 0 && [3, 6, 10, 11].indexOf(h) >= 0) v = 6; sc += v; });
+    if (lh === h) sc += 10; else if ([6, 8, 12].indexOf(lh) >= 0) sc -= 12; else if ([1, 4, 5, 7, 9, 10].indexOf(((lh - h + 12) % 12) + 1) >= 0 && [1, 4, 5, 7, 9, 10].indexOf(((lh - h + 12) % 12) + 1) >= 0) sc += 8;
+    var dg = maDig(lord, c.byId[lord].rasi); if (dg === 'உச்சம்') sc += 8; else if (dg === 'ஆட்சி') sc += 6; else if (dg === 'நீசம்') sc -= 8;
+    asp[ras].forEach(function (id) { sc += MA_ASPV[id]; });
+    sc = Math.max(5, Math.min(95, sc));
+    out.push({ h: h, rasi: ras, lord: lord, lh: lh, dg: dg, occ: occ, asp: asp[ras], sc: sc, rate: maRate(sc) });
+  }
+  return out;
+}
+function maRole(c, lord) {
+  var L = c.lagna.rasi, houses = [], pos = maHouse(L, c.byId[lord].rasi), sc = 0, why = [];
+  for (var r = 0; r < 12; r++) if (A.RASI_LORD[r] === lord) houses.push(maHouse(L, r));
+  houses.forEach(function (h) {
+    if (h === 7) { sc += 2; why.push('7ஆம் அதிபதி'); } else if (h === 2 || h === 11 || h === 5) { sc += 1; why.push(h + 'ஆம் அதிபதி'); }
+    else if (h === 6 || h === 8 || h === 12) { sc -= 1; why.push(h + 'ஆம் அதிபதி (மறைவு)'); }
+  });
+  if (lord === 'venus' || lord === 'jupiter') { sc += 1; why.push('சுப காரகன்'); }
+  if (['rahu', 'ketu', 'saturn'].indexOf(lord) >= 0) { sc -= 1; why.push('பாப கிரகம்'); }
+  if (pos === 7) { sc += 1; why.push('7-ல் அமர்வு'); } else if ([6, 8, 12].indexOf(pos) >= 0) { sc -= 1; why.push(pos + '-ல் மறைவு'); }
+  return { sc: sc, why: why, txt: sc >= 2 ? ['திருமணத்துக்கு உகந்தது', 'ok'] : sc === 1 ? ['சாதகம்', 'ok'] : sc === 0 ? ['சமம்', 'gold'] : ['எச்சரிக்கை', 'bad'] };
+}
+function maDur(ms) { var d = Math.round(ms / 86400000), y = Math.floor(d / 365.25), m = Math.floor((d - y * 365.25) / 30.44); return (y ? y + ' ஆண்டு ' : '') + m + ' மாதம்'; }
+function maDasha(c, now) {
+  var cp = A.currentPeriod(c, now), mds = c.dasha.mahadashas, out = { cp: cp };
+  if (!cp) return out;
+  var i = mds.indexOf(cp.md), j = cp.md.antardashas.indexOf(cp.ad);
+  out.nextAd = cp.md.antardashas[j + 1] || (mds[i + 1] && mds[i + 1].antardashas[0]) || null;
+  out.nextMd = mds[i + 1] || null;
+  var Y = 365.25 * 86400000, b = mds.slice(1).map(function (m) { return m.start; });
+  out.bounds = b.filter(function (t) { return t > now - Y; }).slice(0, 3);
+  out.inSandhi = b.some(function (t) { return Math.abs(t - now) <= Y; });
+  out.nextB = b.filter(function (t) { return t > now; })[0] || null;
+  out.birth = { lord: c.dasha.startLord, bal: c.dasha.balanceYears };
+  out.roleMd = maRole(c, cp.md.lord); out.roleAd = maRole(c, cp.ad.lord);
+  return out;
+}
+function maSama(gc, bc, now) {
+  var Y = 365.25 * 86400000, lim = now + 20 * Y, res = [];
+  gc.dasha.mahadashas.forEach(function (g) { bc.dasha.mahadashas.forEach(function (b) {
+    if (g.lord === b.lord) { var s = Math.max(g.start, b.start, now), e = Math.min(g.end, b.end, lim); if (e > s) res.push({ lord: g.lord, s: s, e: e }); }
+  }); });
+  return res;
+}
+function maReport(g, b, gc, bc) {
+  var now = Date.now(), R = {};
+  R.por = maPorutham(gc, bc);
+  R.mars = { g: maMars(gc), b: maMars(bc) }; R.node = { g: maNodes(gc), b: maNodes(bc) };
+  R.bh = { g: maBhava(gc), b: maBhava(bc) };
+  R.ds = { g: maDasha(gc, now), b: maDasha(bc, now) };
+  R.sama = maSama(gc, bc, now);
+  R.sameNow = R.ds.g.cp && R.ds.b.cp && R.ds.g.cp.md.lord === R.ds.b.cp.md.lord;
+  R.sameAd = R.sameNow && R.ds.g.cp.ad.lord === R.ds.b.cp.ad.lord;
+  R.sameBirth = gc.dasha.startLord === bc.dasha.startLord;
+  R.sandhiBoth = R.ds.g.inSandhi && R.ds.b.inSandhi;
+  var near = false; (R.ds.g.bounds || []).forEach(function (x) { (R.ds.b.bounds || []).forEach(function (y) { if (Math.abs(x - y) <= 365.25 * 86400000) near = true; }); }); R.sandhiNear = near;
+  var msg = [];
+  var ok = function (t) { msg.push(['ok', '✅', t]); }, wn = function (t) { msg.push(['gold', '⚠️', t]); }, bd = function (t) { msg.push(['bad', '❌', t]); };
+  if (R.por.fails.length) bd(R.por.fails.map(function (x) { return x.ta; }).join(', ') + ' பொருந்தவில்லை (முக்கிய பொருத்தம்).'); else ok('ரஜ்ஜு, வேதை, நாடி — முக்கிய பொருத்தங்கள் பொருந்துகின்றன.');
+  (R.por.score >= 8 ? ok : R.por.score >= 6 ? wn : bd)('11 பொருத்தத்தில் ' + R.por.score + ' பொருந்துகிறது.');
+  var mg = R.mars.g, mb = R.mars.b, dm = Math.abs(mg.pct - mb.pct);
+  if (!mg.pct && !mb.pct) ok('இருவருக்கும் செவ்வாய் தோஷம் இல்லை / நீங்கியது.');
+  else if (mg.pct && mb.pct && dm <= 25) ok('இருவருக்கும் செவ்வாய் தோஷம் ஏறக்குறைய சமம் (தோஷ சாம்யம்) — ஒன்றை ஒன்று சமன் செய்யும்.');
+  else if (dm <= 25) wn('செவ்வாய் தோஷம் சிறிது மட்டுமே (பெண் ' + mg.level[0] + ', ஆண் ' + mb.level[0] + ').');
+  else (dm > 55 ? bd : wn)('செவ்வாய் தோஷ அளவு சமமில்லை (பெண் ' + mg.level[0] + ', ஆண் ' + mb.level[0] + ') — பரிகாரம்/ஆலோசனை நல்லது.');
+  var ng = R.node.g, nb = R.node.b, dn = Math.abs(ng.pct - nb.pct);
+  if (!ng.pct && !nb.pct) ok('ராகு-கேது (சர்ப்ப) தோஷம் இருவருக்கும் இல்லை / நீங்கியது.');
+  else if (ng.pct && nb.pct && dn <= 25) ok('ராகு-கேது தோஷம் இருவருக்கும் ஏறக்குறைய சமம் — சமன் ஆகும்.');
+  else (dn > 55 ? bd : wn)('ராகு-கேது தோஷ அளவு சமமில்லை (பெண் ' + ng.level[0] + ', ஆண் ' + nb.level[0] + ').');
+  if (ng.kala || nb.kala) wn('காலசர்ப்ப அமைப்பு: ' + (ng.kala && nb.kala ? 'இருவர்' : ng.kala ? 'பெண்' : 'ஆண்') + ' ஜாதகத்தில் உள்ளது.');
+  var s7g = R.bh.g[6].sc, s7b = R.bh.b[6].sc, s8g = R.bh.g[7].sc, s8b = R.bh.b[7].sc;
+  (Math.min(s7g, s7b) >= 55 ? ok : Math.min(s7g, s7b) >= 40 ? wn : bd)('7ஆம் பாவ பலம்: பெண் ' + s7g + '% · ஆண் ' + s7b + '%.');
+  (Math.min(s8g, s8b) >= 50 ? ok : Math.min(s8g, s8b) >= 35 ? wn : bd)('8ஆம் பாவ (ஆயுள்/மாங்கல்யம்) பலம்: பெண் ' + s8g + '% · ஆண் ' + s8b + '%.');
+  if (R.sameNow) wn('தற்போது இருவருக்கும் ஒரே தசை (சம திசை): ' + plTa(R.ds.g.cp.md.lord) + (R.sameAd ? ' · புத்தியும் ஒன்றே' : '') + '.'); else ok('தற்போது சம திசை இல்லை.');
+  if (R.sandhiBoth) bd('இருவருக்கும் இப்போது திசா சந்திப்பு காலம்.'); else if (R.ds.g.inSandhi || R.ds.b.inSandhi) wn((R.ds.g.inSandhi ? 'பெண்' : 'ஆண்') + ' ஜாதகத்தில் இப்போது திசா சந்திப்பு காலம்.'); else ok('இப்போது இருவருக்கும் திசா சந்திப்பு இல்லை.');
+  R.msg = msg;
+  var nb2 = msg.filter(function (x) { return x[1] === '❌'; }).length, nw = msg.filter(function (x) { return x[1] === '⚠️'; }).length;
+  R.final = nb2 === 0 && nw <= 1 ? ['உத்தமம் — பொருத்தம் நன்றாக உள்ளது', 'ok'] : nb2 <= 1 && nw <= 3 ? ['மத்திமம் — கவனிக்க வேண்டிய அம்சங்களுடன் ஏற்கலாம்', 'gold'] : ['கவனம் — குடும்ப ஜோதிடரிடம் விரிவாக ஆலோசிக்கவும்', 'bad'];
+  return R;
+}
+var MA_PLS = function (id) { return A.PL[id].ta; };
+function maCardTbl(cls, head, rows) { return '<div class="tbl-scroll"><table class="mr-t ' + cls + '"><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + rows.join('') + '</table></div>'; }
+function maSec(R, g, b, gc, bc) {
+  var S = [], nm = function (p, d) { return esc(p.name || d); };
+  var gn = nm(g, 'பெண்'), bn = nm(b, 'ஆண்');
+  // 1. porutham
+  S.push(['11 பொருத்தம் — வரிசையாக ஒப்பீடு (' + R.por.score + '/' + R.por.total + ')', '<div class="mr-sc">' + R.por.score + ' / ' + R.por.total + ' <b class="' + (R.por.verdict[0] === 'good' ? 'ok' : R.por.verdict[0] === 'ok' ? 'gold' : 'bad') + '">' + R.por.verdict[1] + '</b></div>' +
+    maCardTbl('mr-p', ['#', 'பொருத்தம்', '👩 ' + gn, '👨 ' + bn, 'விதி / கணக்கு', 'முடிவு'], R.por.rows.map(function (x, i) {
+      return '<tr><td>' + (i + 1) + '</td><td class="l"><b>' + x.ta + '</b>' + (x.major ? ' ★' : '') + '</td><td>' + esc(x.g) + '</td><td>' + esc(x.b) + '</td><td class="l sm">' + (x.d ? '<b>' + x.d + '</b> · ' : '') + MA_RULE[x.key] + '</td><td class="' + (x.ok ? 'ok' : 'bad') + '"><b>' + (x.ok ? '✓ உண்டு' : '✗ இல்லை') + '</b></td></tr>';
+    })) + '<div class="note">★ முக்கிய பொருத்தம் (ரஜ்ஜு, வேதை, நாடி). நாடி: ஒரே நட்சத்திரம் வேறு பாதம் போன்ற விலக்கு விதிகள் சில நூல்களில் உண்டு.</div>']);
+  // 2. mars
+  var mrow = function (i) { var G = R.mars.g.rows[i], B = R.mars.b.rows[i], f = function (x) { return x.house + 'ஆம் வீடு — ' + (x.bad ? (x.w === 0 ? '<span class="ok">தோஷம் நீங்கியது</span>' : '<span class="bad">தோஷம்' + (x.w < 1.6 && x.rel.length ? ' (பாதி)' : '') + '</span>') : '<span class="ok">இல்லை</span>') + (x.rel.length ? '<br><small>' + x.rel.join(', ') + '</small>' : ''); }; return '<tr><td class="l"><b>' + G.name + '-லிருந்து</b></td><td>' + f(G) + '</td><td>' + f(B) + '</td></tr>'; };
+  S.push(['செவ்வாய் தோஷம் — லக்னம் · சந்திரன் · சுக்கிரன்', maCardTbl('mr-m', ['கணக்கு', '👩 ' + gn + ' (செவ்வாய்: ' + rasiTa(R.mars.g.rasi) + ')', '👨 ' + bn + ' (செவ்வாய்: ' + rasiTa(R.mars.b.rasi) + ')'], [mrow(0), mrow(1), mrow(2),
+    '<tr><td class="l"><b>தோஷ அளவு</b></td><td><b class="' + R.mars.g.level[1] + '">' + R.mars.g.pct + '% · ' + R.mars.g.level[0] + '</b></td><td><b class="' + R.mars.b.level[1] + '">' + R.mars.b.pct + '% · ' + R.mars.b.level[0] + '</b></td></tr>']) +
+    '<div class="note">செவ்வாய் 2, 4, 7, 8, 12-ல் இருந்தால் தோஷம் (7, 8 அதிக எடை). ஆட்சி/உச்சம், விலக்கு ராசி, சந்திரன் சேர்க்கை → நீங்கும்; குரு பார்வை/சேர்க்கை → பாதி குறையும். இருவருக்கும் சமமாக இருந்தால் தோஷ சாம்யம் என்று ஏற்கப்படும்.</div>']);
+  // 3. nodes
+  var nrow = function (i) { var G = R.node.g.rows[i], B = R.node.b.rows[i], f = function (x) { return x.bad ? '<span class="' + (x.w === 0 ? 'ok' : 'bad') + '">' + x.lbl.join(' · ') + '</span>' + (x.rel.length ? '<br><small>' + x.rel.join(', ') + '</small>' : '') : '<span class="ok">இல்லை</span> <small>(ராகு ' + x.hr + ', கேது ' + x.hk + ')</small>'; }; return '<tr><td class="l"><b>' + G.name + '-லிருந்து</b></td><td>' + f(G) + '</td><td>' + f(B) + '</td></tr>'; };
+  S.push(['ராகு-கேது (சர்ப்ப) தோஷம் — லக்னம் · சந்திரன் · சுக்கிரன்', maCardTbl('mr-m', ['கணக்கு', '👩 ' + gn, '👨 ' + bn], [nrow(0), nrow(1), nrow(2),
+    '<tr><td class="l"><b>தோஷ அளவு</b></td><td><b class="' + R.node.g.level[1] + '">' + R.node.g.pct + '% · ' + R.node.g.level[0] + '</b></td><td><b class="' + R.node.b.level[1] + '">' + R.node.b.pct + '% · ' + R.node.b.level[0] + '</b></td></tr>',
+    '<tr><td class="l"><b>காலசர்ப்ப அமைப்பு</b></td><td>' + (R.node.g.kala ? '<span class="bad">உண்டு</span>' : '<span class="ok">இல்லை</span>') + '</td><td>' + (R.node.b.kala ? '<span class="bad">உண்டு</span>' : '<span class="ok">இல்லை</span>') + '</td></tr>']) +
+    '<div class="note">ராகு அல்லது கேது 2, 5, 7, 8-ஆம் வீட்டில் இருந்தால் சர்ப்ப தோஷம் (7, 8 அதிக எடை). குரு பார்வை/சேர்க்கை பாதி குறைக்கும். இருவருக்கும் சமமாக இருந்தால் சமன் ஆகும் என்பது மரபு.</div>']);
+  // 4. bhava
+  var bhT = function (p, bhs, who) {
+    return maCardTbl('mr-b', ['பாவம்', 'ராசி', 'அதிபதி (இடம்)', 'கிரகங்கள்', 'பார்வை', 'பலம்', 'நிலை'], bhs.map(function (x) {
+      var mark = [2, 4, 5, 7, 8, 12].indexOf(x.h) >= 0 ? ' mk' : '';
+      return '<tr class="' + mark + '"><td class="l"><b>' + x.h + ' · ' + MA_BH[x.h - 1] + '</b></td><td>' + rasiTa(x.rasi) + '</td><td>' + MA_PLS(x.lord) + ' (' + x.lh + 'ஆம் வீடு' + (x.dg ? ', ' + x.dg : '') + ')</td><td>' + (x.occ.length ? x.occ.map(MA_PLS).join(', ') : '-') + '</td><td>' + (x.asp.length ? x.asp.map(MA_PLS).join(', ') : '-') + '</td><td><b>' + x.sc + '%</b></td><td class="' + x.rate[1] + '"><b>' + x.rate[0] + '</b></td></tr>';
+    }));
+  };
+  S.push(['கிரக பாவ ஆய்வு — 👩 ' + gn, bhT(g, R.bh.g) + '<div class="note">சாய்ந்த/பச்சை வரிசைகள் திருமணம் தொடர்பான பாவங்கள் (2, 4, 5, 7, 8, 12).</div>']);
+  S.push(['கிரக பாவ ஆய்வு — 👨 ' + bn, bhT(b, R.bh.b) + '<div class="note">பாவ பலம் = அந்த வீட்டில் அமர்ந்த கிரகங்கள், அதிபதியின் இடம்/பலம், சுப-பாப பார்வை ஆகியவற்றை கூட்டிய கணினி மதிப்பீடு (5–95%). இது மரபு கொள்கையை அடிப்படையாகக் கொண்ட தோராய அளவு; நுட்பமான பலன் ஜோதிடரின் ஆய்வில் மாறலாம்.</div>']);
+  S.push(['திருமண பாவ சுருக்கம்', maCardTbl('mr-m', ['பாவம்', '👩 ' + gn, '👨 ' + bn], [1, 3, 4, 6, 7, 11].map(function (i) {
+    var x = R.bh.g[i], y = R.bh.b[i]; return '<tr><td class="l"><b>' + (i + 1) + ' · ' + MA_BH[i] + '</b></td><td class="' + x.rate[1] + '"><b>' + x.sc + '% · ' + x.rate[0] + '</b></td><td class="' + y.rate[1] + '"><b>' + y.sc + '% · ' + y.rate[0] + '</b></td></tr>'; }))]);
+  // 5. dasha
+  var dsr = function (p, d, c) {
+    if (!d.cp) return ['<tr><td class="l"><b>' + p + '</b></td><td colspan="5">தசா தரவு இல்லை</td></tr>'];
+    var cp = d.cp, f = function (x) { return fdate(x, 5.5); };
+    return ['<tr><td class="l"><b>' + p + '</b></td><td>' + plTa(d.birth.lord) + ' (இருப்பு ' + maDur(d.birth.bal * 365.25 * 86400000) + ')</td><td><b>' + plTa(cp.md.lord) + '</b><br><small>' + f(cp.md.start) + ' → ' + f(cp.md.end) + '</small><br><small class="' + d.roleMd.txt[1] + '">' + d.roleMd.txt[0] + (d.roleMd.why.length ? ' (' + d.roleMd.why.join(', ') + ')' : '') + '</small></td>' +
+      '<td><b>' + plTa(cp.ad.lord) + '</b><br><small>' + f(cp.ad.start) + ' → ' + f(cp.ad.end) + '</small><br><small class="' + d.roleAd.txt[1] + '">' + d.roleAd.txt[0] + (d.roleAd.why.length ? ' (' + d.roleAd.why.join(', ') + ')' : '') + '</small></td>' +
+      '<td>' + (d.nextAd ? plTa(d.nextAd.lord) + ' புத்தி<br><small>' + f(d.nextAd.start) + '</small>' : '-') + '</td><td>' + (d.nextB ? f(d.nextB) + '<br><small>' + (d.nextB > Date.now() ? maDur(d.nextB - Date.now()) + ' கழித்து' : '') + ' → ' + (d.nextMd ? plTa(d.nextMd.lord) + ' தசை' : '') + '</small><br><b class="' + (d.inSandhi ? 'bad' : 'ok') + '">' + (d.inSandhi ? 'இப்போது சந்திப்பு காலம்' : 'இப்போது சந்திப்பு இல்லை') + '</b>' : '-') + '</td></tr>'];
+  };
+  S.push(['திசா · புத்தி · திசா சந்திப்பு · சம திசை ஆய்வு', maCardTbl('mr-d', ['ஜாதகம்', 'பிறப்பு தசை', 'நடப்பு தசை', 'நடப்பு புத்தி', 'அடுத்த புத்தி', 'அடுத்த தசை மாற்றம் (சந்திப்பு)'], dsr('👩 ' + gn, R.ds.g, gc).concat(dsr('👨 ' + bn, R.ds.b, bc))) +
+    '<div class="mr-ul"><div>' + (R.sameNow ? '<span class="gold">⚠️ சம திசை:</span> இப்போது இருவருக்கும் ஒரே தசை — ' + plTa(R.ds.g.cp.md.lord) + (R.sameAd ? ' (புத்தியும் ஒன்றே)' : ' (புத்தி வேறு)') + '.' : '<span class="ok">✅ சம திசை இல்லை:</span> இப்போது இருவரின் தசையும் வேறு (' + (R.ds.g.cp ? plTa(R.ds.g.cp.md.lord) : '-') + ' / ' + (R.ds.b.cp ? plTa(R.ds.b.cp.md.lord) : '-') + ').') + '</div>' +
+    '<div>' + (R.sameBirth ? '<span class="gold">⚠️</span> பிறப்பு தசை இருவருக்கும் ஒன்றே: ' + plTa(gc.dasha.startLord) + '.' : '<span class="ok">✅</span> பிறப்பு தசை வேறு (' + plTa(gc.dasha.startLord) + ' / ' + plTa(bc.dasha.startLord) + ').') + '</div>' +
+    '<div>' + (R.sandhiBoth ? '<span class="bad">❌ திசா சந்திப்பு:</span> இருவருக்கும் இப்போது சந்திப்பு காலம் — இக்காலம் தவிர்ப்பது நல்லது.' : (R.ds.g.inSandhi || R.ds.b.inSandhi) ? '<span class="gold">⚠️ திசா சந்திப்பு:</span> ' + (R.ds.g.inSandhi ? 'பெண்' : 'ஆண்') + ' ஜாதகத்தில் இப்போது சந்திப்பு காலம் (தசை மாறும் தேதிக்கு ±1 ஆண்டு).' : '<span class="ok">✅ திசா சந்திப்பு:</span> இப்போது இருவருக்கும் இல்லை.') + '</div>' +
+    '<div>' + (R.sandhiNear ? '<span class="gold">⚠️</span> அடுத்த தசை மாற்றங்கள் இருவருக்கும் 1 ஆண்டுக்குள் நெருக்கமாக வருகின்றன.' : '<span class="ok">✅</span> இருவரின் தசை மாற்றங்கள் ஒரே சமயத்தில் வராது.') + '</div>' +
+    (R.sama.length ? '<div><span class="gold">⚠️ வரும் 20 ஆண்டில் சம திசை காலங்கள்:</span> ' + R.sama.map(function (x) { return plTa(x.lord) + ' (' + fdate(x.s, 5.5) + ' → ' + fdate(x.e, 5.5) + ')'; }).join(' · ') + '</div>' : '<div><span class="ok">✅</span> வரும் 20 ஆண்டில் சம திசை காலம் இல்லை.</div>') + '</div>' +
+    '<div class="note">திசா சந்திப்பு = ஒரு மகா தசை முடிந்து அடுத்தது தொடங்கும் காலம் (இங்கு மாறும் தேதிக்கு முன்-பின் 1 ஆண்டு). சம திசை = இருவரும் ஒரே தசா நாதனின் தசையில் இருப்பது. புத்தி மதிப்பீடு: அதிபதி/காரகன் அடிப்படையிலான தோராய கணிப்பு.</div>']);
+  // 6. conclusion
+  S.push(['ஒட்டுமொத்த முடிவு', '<div class="mr-fin ' + R.final[1] + '"><b>' + R.final[0] + '</b></div>' + R.msg.map(function (m) { return '<div class="mr-li ' + m[0] + '">' + m[1] + ' ' + m[2] + '</div>'; }).join('') +
+    '<div class="note">இது பாரம்பரிய விதிகளின் அடிப்படையில் கணினி செய்த தோராய ஆய்வு. திருமண முடிவுக்கு குடும்ப ஜோதிடர்/பெரியோர் ஆலோசனை அவசியம்.</div>']);
+  return S;
+}
 function viewMatch() {
   var opts = function (sel) {
     return '<option value="">-- தேர்வு செய்க --</option>' + S.profiles.map(function (q) { return '<option value="' + q.id + '"' + (sel === q.id ? ' selected' : '') + '>' + esc(q.name || '(பெயர் இல்லை)') + '</option>'; }).join('');
   };
-  var h = '<div class="card"><h2>திருமணப் பொருத்தம் <span class="sub">10 Porutham</span></h2>' +
+  var h = '<div class="card"><h2>திருமணப் பொருத்தம் <span class="sub">11 Porutham · முழு ஆய்வு</span></h2>' +
     (S.profiles.length < 2 ? '<div class="mut">குறைந்தது 2 ஜாதகங்களை "Birth" tab-ல் சேமிக்கவும்.</div>' : '') +
     '<div class="fld" style="margin-top:0"><label>பெண் <i>Girl</i></label><select id="m_girl">' + opts(S.girl) + '</select></div>' +
     '<div class="fld"><label>ஆண் <i>Boy</i></label><select id="m_boy">' + opts(S.boy) + '</select></div></div>';
   var g = getProf(S.girl), b = getProf(S.boy);
   if (g && b) {
-    var r = A.porutham(chartOf(g), chartOf(b));
-    h += '<div class="card"><div class="score">' + r.score + ' <span class="mut" style="font-size:18px;font-weight:600">/ 10</span></div><b class="' + (r.verdict.key === 'good' ? 'ok' : r.verdict.key === 'ok' ? 'gold' : 'bad') + '">' + r.verdict.ta + '</b><div style="height:8px"></div>';
-    r.items.forEach(function (it) {
-      h += '<div class="pt"><div>' + it.ta + (it.major ? '<span class="pill">முக்கியம்</span>' : '') + '<small>' + esc(it.noteTa) + '</small></div><b class="' + (it.ok ? 'ok' : 'bad') + '">' + (it.ok ? '✓ உண்டு' : '✗ இல்லை') + '</b></div>';
-    });
-    h += '<div class="pt"><div>செவ்வாய் தோஷம்<small>லக்னம்/சந்திரன் அடிப்படை</small></div><b>பெண்: <span class="' + (r.chevvai.girl ? 'bad' : 'ok') + '">' + (r.chevvai.girl ? 'உண்டு' : 'இல்லை') + '</span> · ஆண்: <span class="' + (r.chevvai.boy ? 'bad' : 'ok') + '">' + (r.chevvai.boy ? 'உண்டு' : 'இல்லை') + '</span></b></div>';
-    var gc = chartOf(g), bc = chartOf(b);
+    var gc = chartOf(g), bc = chartOf(b), R = maReport(g, b, gc, bc), secs = maSec(R, g, b, gc, bc);
     var gm = gc.byId.moon, bm = bc.byId.moon;
-    var gInfo = esc(g.name || 'பெண்') + ' — ' + nakTa(gm.nak) + ' ' + gm.pada + 'ஆம் பாதம் · ' + rasiTa(gm.rasi);
-    var bInfo = esc(b.name || 'ஆண்') + ' — ' + nakTa(bm.nak) + ' ' + bm.pada + 'ஆம் பாதம் · ' + rasiTa(bm.rasi);
-    var shTxt = '💍 திருமணப் பொருத்தம்\n👩 ' + gInfo.replace(/&amp;/g, '&') + '\n👨 ' + bInfo.replace(/&amp;/g, '&') + '\n\nபொருத்தம்: ' + r.score + '/10 — ' + r.verdict.ta + '\n' +
-      r.items.map(function (it) { return (it.ok ? '✅ ' : '❌ ') + it.ta; }).join('\n') +
-      '\nசெவ்வாய் தோஷம்: பெண் ' + (r.chevvai.girl ? 'உண்டு' : 'இல்லை') + ' · ஆண் ' + (r.chevvai.boy ? 'உண்டு' : 'இல்லை') +
+    var gInfo = esc(g.name || 'பெண்') + ' — ' + nakTa(gm.nak) + ' ' + gm.pada + 'ஆம் பாதம் · ' + rasiTa(gm.rasi) + ' · லக்னம் ' + rasiTa(gc.lagna.rasi);
+    var bInfo = esc(b.name || 'ஆண்') + ' — ' + nakTa(bm.nak) + ' ' + bm.pada + 'ஆம் பாதம் · ' + rasiTa(bm.rasi) + ' · லக்னம் ' + rasiTa(bc.lagna.rasi);
+    S._matchShare = '💍 திருமணப் பொருத்தம்\n👩 ' + gInfo.replace(/&amp;/g, '&') + '\n👨 ' + bInfo.replace(/&amp;/g, '&') + '\n\n11 பொருத்தம்: ' + R.por.score + '/' + R.por.total + ' — ' + R.por.verdict[1] + '\n' +
+      R.por.rows.map(function (x) { return (x.ok ? '✅ ' : '❌ ') + x.ta; }).join('\n') + '\n\n' + R.msg.map(function (m) { return m[1] + ' ' + m[2]; }).join('\n') + '\n\nமுடிவு: ' + R.final[0] +
       '\n\n— ' + (S.set.astName || 'Sastha Astro') + ' • ' + (S.set.addr1 || '') + '\n' + (S.set.addr2 || '').replace(/\n/g, ' ');
-    S._matchShare = shTxt;
-    h += '<div class="row3 no-print" style="margin-top:8px"><button type="button" class="btn" id="b_pdf3">⬇ PDF பதிவிறக்கம்</button><button type="button" class="btn s" id="b_wa3">🟢 WhatsApp</button><button type="button" class="btn s" id="b_share3">📤 Share</button></div>';
-    h += '<div class="note">பாரம்பரிய 10 பொருத்தம் (தினம், கணம், மகேந்திரம், ஸ்திரீ தீர்க்கம், யோனி, ராசி, ராசி அதிபதி, வசியம், ரஜ்ஜு, வேதை). இது தோராய வழிகாட்டி மட்டுமே; இறுதி முடிவுக்கு குடும்ப ஜோதிடரை அணுகவும். சில நூல்களில் வசிய/யோனி விதிகள் சற்று மாறும்.</div></div>';
-    var mpH = '<div class="match-print"><div class="jsheet"><div class="jsheet-top"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div></div>' +
+    h += '<div class="card"><div class="mr-fin ' + R.final[1] + '"><b>' + R.final[0] + '</b></div><div class="note" style="margin-top:6px">👩 ' + gInfo + '<br>👨 ' + bInfo + '</div>' +
+      '<div class="row3 no-print" style="margin-top:8px"><button type="button" class="btn" id="b_pdf3">⬇ PDF</button><button type="button" class="btn s" id="b_wa3">🟢 WhatsApp</button><button type="button" class="btn s" id="b_share3">📤 Share</button></div></div>';
+    secs.forEach(function (sc) { h += '<div class="card"><h2>' + sc[0] + '</h2>' + sc[1] + '</div>'; });
+    h += '<div class="match-print"><div class="jsheet"><div class="jsheet-top"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div></div>' +
       '<div class="jsheet-zod">' + JS_RASI_GLYPH.map(function (x) { return '<i>' + x + '&#xFE0E;</i>'; }).join('') + '</div>' +
       '<div class="jsheet-subbar"><em>✦</em>Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi<em>✦</em></div>' +
-      '<div class="jsheet-sec-title"><span>திருமணப் பொருத்தம் · 10 பொருத்த அறிக்கை</span></div>' +
-      '<table class="mp-two"><tr><th>பெண்</th><th>ஆண்</th></tr><tr><td><b>' + esc(g.name || '-') + '</b><br>' + nakTa(gm.nak) + ' · ' + gm.pada + 'ஆம் பாதம்<br>ராசி: ' + rasiTa(gm.rasi) + '<br>லக்னம்: ' + rasiTa(gc.lagna.rasi) + '<br>' + g.d + '/' + g.m + '/' + g.y + ' · ' + ftime12(g.h, g.mi) + '<br>' + esc((g.place || '').split(',')[0]) + '</td>' +
-      '<td><b>' + esc(b.name || '-') + '</b><br>' + nakTa(bm.nak) + ' · ' + bm.pada + 'ஆம் பாதம்<br>ராசி: ' + rasiTa(bm.rasi) + '<br>லக்னம்: ' + rasiTa(bc.lagna.rasi) + '<br>' + b.d + '/' + b.m + '/' + b.y + ' · ' + ftime12(b.h, b.mi) + '<br>' + esc((b.place || '').split(',')[0]) + '</td></tr></table>' +
-      '<div class="mp-score"><b>' + r.score + ' / 10</b><span class="' + (r.verdict.key === 'good' ? 'ok' : r.verdict.key === 'ok' ? 'gold' : 'bad') + '">' + r.verdict.ta + '</span></div>' +
-      '<table class="pp-t mp-t"><tr><th>#</th><th>பொருத்தம்</th><th>முடிவு</th><th>விளக்கம்</th></tr>' +
-      r.items.map(function (it, k) { return '<tr><td>' + (k + 1) + '</td><td class="l"><b>' + it.ta + '</b>' + (it.major ? ' ★' : '') + '</td><td class="' + (it.ok ? 'ok' : 'bad') + '"><b>' + (it.ok ? '✓ உண்டு' : '✗ இல்லை') + '</b></td><td class="l">' + esc(it.noteTa) + '</td></tr>'; }).join('') +
-      '<tr><td>' + (r.items.length + 1) + '</td><td class="l"><b>செவ்வாய் தோஷம்</b></td><td colspan="2" class="l">பெண்: ' + (r.chevvai.girl ? 'உண்டு' : 'இல்லை') + ' · ஆண்: ' + (r.chevvai.boy ? 'உண்டு' : 'இல்லை') + '</td></tr></table>' +
-      '<div class="pp-note">★ முக்கிய பொருத்தம். பாரம்பரிய 10 பொருத்த அடிப்படையிலான தோராய வழிகாட்டி; இறுதி முடிவுக்கு குடும்ப ஜோதிடரை அணுகவும்.</div>' +
+      '<div class="jsheet-sec-title"><span>திருமணப் பொருத்தம் · முழு ஆய்வு அறிக்கை</span></div>' +
+      '<table class="mp-two"><tr><th>பெண்</th><th>ஆண்</th></tr><tr><td><b>' + esc(g.name || '-') + '</b><br>' + nakTa(gm.nak) + ' · ' + gm.pada + 'ஆம் பாதம்<br>ராசி: ' + rasiTa(gm.rasi) + ' · லக்னம்: ' + rasiTa(gc.lagna.rasi) + '<br>' + g.d + '/' + g.m + '/' + g.y + ' · ' + ftime12(g.h, g.mi) + '<br>' + esc((g.place || '').split(',')[0]) + '</td>' +
+      '<td><b>' + esc(b.name || '-') + '</b><br>' + nakTa(bm.nak) + ' · ' + bm.pada + 'ஆம் பாதம்<br>ராசி: ' + rasiTa(bm.rasi) + ' · லக்னம்: ' + rasiTa(bc.lagna.rasi) + '<br>' + b.d + '/' + b.m + '/' + b.y + ' · ' + ftime12(b.h, b.mi) + '<br>' + esc((b.place || '').split(',')[0]) + '</td></tr></table>' +
+      secs.map(function (sc) { return '<div class="mr-sec"><div class="mr-st">' + sc[0] + '</div>' + sc[1] + '</div>'; }).join('') +
       '<div class="jsheet-sign"><span>சுபம்</span><b>' + esc(S.set.astName) + '</b><small>' + esc(S.set.addr2).replace(/\n/g, ' · ') + ' · ' + todayIST().split('-').reverse().join('/') + '</small></div></div></div>';
-    h += mpH;
   }
   return h;
 }
@@ -4881,7 +5105,7 @@ function shRender(el, W, cb) {
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:' + W + 'px"><style>' + shCss().replace(/</g, '&lt;') + '</style>' + xml + '</div></foreignObject></svg>';
   var img = new Image();
   img.onload = function () {
-    var sc = 2, cv = document.createElement('canvas'); cv.width = W * sc; cv.height = H * sc;
+    var sc = Math.min(2, 14000 / (H || 1)), cv = document.createElement('canvas'); cv.width = W * sc; cv.height = H * sc;
     var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.scale(sc, sc); g.drawImage(img, 0, 0);
     try { cb(cv); } catch (e) { cb(null); }
   };
