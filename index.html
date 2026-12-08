@@ -6196,7 +6196,7 @@ function mpMonthStart(pl, y, mi) {
   return null;
 }
 function mpData(pl, y, mi) {
-  var sys = S.q.sys || 'vakkiam', key = [pl.lat, pl.lon, y, mi, sys].join('|');
+  var sys = S.q.sys || 'vakkiam', nzb = S.q.nzb === 'six' ? 'six' : 'sr', key = [pl.lat, pl.lon, y, mi, sys, nzb].join('|');
   S._mpC = S._mpC || {}; if (S._mpC[key]) return S._mpC[key];
   var ds1 = mpMonthStart(pl, y, mi); if (!ds1) return null;
   var days = [], ds = ds1, tz = 5.5;
@@ -6224,7 +6224,7 @@ function mpData(pl, y, mi) {
   };
   var lagAt = function (ms) { return chartAtMs(pl, ms, tz).lagna.rasi; };
   days.forEach(function (D, i) {
-    var sr = D.di.sr, sr2 = i + 1 < n ? days[i + 1].di.sr : nxt.sr, ss = D.di.ss, d0 = new Date(sr + tz * 3600000), base = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate()) - tz * 3600000 + 6 * 3600000;
+    var sr = D.di.sr, sr2 = i + 1 < n ? days[i + 1].di.sr : nxt.sr, ss = D.di.ss, d0 = new Date(sr + tz * 3600000), base = nzb === 'sr' ? sr : Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate()) - tz * 3600000 + 6 * 3600000;
     D.base = base; D.sr2 = sr2;
     D.g = { y: d0.getUTCFullYear(), m: d0.getUTCMonth() + 1, d: d0.getUTCDate() };
     D.saka = mpSaka(D.g.y, D.g.m, D.g.d); D.hij = mpHijri(D.g.y, D.g.m, D.g.d);
@@ -6337,7 +6337,7 @@ function mpHTML(pl, R) {
   var V = (LORE.vastu || {})[R.tmName], vt = VASTU_T[R.tmName], vs = V ? '<div>' + V.day + 'உ ' + 'வாஸ்து நாள் ' + (vt ? esc(vt[0]) : '') + '</div>' : '';
   var hdr = '<div class="mp-hd"><b>' + esc(R.tmName) + ' மாதம்</b> · ' + esc(D1.pc.tamilYear) + ' வருடம் · ' + D1.g.d + '-' + pad(D1.g.m) + '-' + D1.g.y + ' முதல் · ' + plN + '</div>';
   var p1 = hdr + '<div class="tbl-scroll mp-scroll"><table class="mp-t"><tr><th>சக</th><th>முஸ்</th><th>இங்</th><th>தமி</th><th>கிழ</th><th>திதி · நட்சத்திரம் (நா.வி. (மணி.நிமி)) · யோகம் · கரணம் · தியாஜ்யம்</th><th>' + rasiTa(D1.lag.rasi) + ' இருப்பு</th></tr>' + rows + '</table></div>' +
-    '<div class="pp-note">நா.வி. = காலை 6.00 முதல் நாழிகை.வினாடி; (பக/இர) = கடிகார நேரம். "60.00 (பூராவும்)" = அன்று முழுவதும். சக = சக ஆண்டு தேதி; முஸ் = ஹிஜ்ரி தேதி (பிறை பார்த்தலைப் பொறுத்து ±1); இங் = ஆங்கில தேதி; தமி = தமிழ் தேதி.</div>';
+    '<div class="pp-note">நா.வி. = ' + (S.q.nzb === 'six' ? 'காலை 6.00 முதல்' : 'அன்றைய சூரிய உதயம் முதல்') + ' நாழிகை.வினாடி; (பக/இர) = உண்மையான கடிகார நேரம். "60.00 (பூராவும்)" = அன்று முழுவதும். சக = சக ஆண்டு தேதி; முஸ் = ஹிஜ்ரி தேதி (பிறை பார்த்தலைப் பொறுத்து ±1); இங் = ஆங்கில தேதி; தமி = தமிழ் தேதி.</div>';
   var p2 = '<div class="mp-two"><div><h3>சுபமுகூர்த்தங்கள்</h3>' + (mu || '<div>இந்த மாதம் எல்லா விதியும் பொருந்தும் நாள் இல்லை</div>') + vs + '<h3>கிரக சஞ்சாரம்</h3>' + (gp || '<div>ராசி மாற்றம் இல்லை</div>') + retro + '</div><div><h3>லக்ன முடிவு</h3><table class="mp-t mp-s"><tr><th>' + rasiTa(D1.lag.rasi) + '</th><th>நா.வி</th><th>ம.நி</th></tr>' + lagRows + '</table><h3>அஹஸ் · சூரிய உதயாஸ்தமனம்</h3><table class="mp-t mp-s"><tr><th>உ</th><th>நா.வி</th><th>உதயம்</th><th>அஸ்தம்</th></tr>' + ahas + '</table></div></div>' +
     '<h3>கிரஹ பாதசாரங்கள்</h3><div class="mp-pls">' + sections + '</div><div class="mp-two"><div><h3>குரு · சனி · ராகு/கேது</h3>' + cur(st, 'குரு') + cur(st2, 'சனி') + cur(rk, 'ராகு') + cur(kt, 'கேது') + '</div><div><h3>ராசி கட்டம்</h3>' + mpGrid(R.chart) + '</div></div>';
   return { p1: p1, p2: p2, hdr: hdr };
@@ -6350,7 +6350,9 @@ function viewCalendar() {
   var ty = parseInt(S.q.tyear, 10) || ty0, mi = S.q.tmon !== undefined && S.q.tmon !== '' ? parseInt(S.q.tmon, 10) : mi0;
   h += '<div class="card"><div class="row">' + placeField('q_place', pl) + '<div class="fld"><label for="tyear">ஆண்டு (சித்திரை தொடங்கும் ஆண்டு) <i>Year</i></label><input id="tyear" data-q="tyear" type="number" inputmode="numeric" min="1900" max="2100" value="' + ty + '"></div></div>' +
     '<div class="fld"><label>தமிழ் மாதம் <i>Month</i></label><div class="chips">' + MP_TM.map(function (m, i) { return '<button type="button" class="chip' + (mi === i ? ' on' : '') + '" data-qset="tmon" data-val="' + i + '">' + esc(m) + '</button>'; }).join('') + '</div></div>' +
-    '<div class="fld"><label>பஞ்சாங்க முறை <i>System</i></label>' + sysSeg(S.q.sys || 'vakkiam') + '</div><button class="btn" data-act="calc">காட்டு · Show →</button></div>';
+    '<div class="fld"><label>பஞ்சாங்க முறை <i>System</i></label>' + sysSeg(S.q.sys || 'vakkiam') + '</div>' +
+    '<div class="fld"><label>நாழிகை கணக்கு <i>Nazhigai base</i></label><div class="chips"><button type="button" class="chip' + (S.q.nzb !== 'six' ? ' on' : '') + '" data-qset="nzb" data-val="sr">சூரிய உதயம் முதல்</button><button type="button" class="chip' + (S.q.nzb === 'six' ? ' on' : '') + '" data-qset="nzb" data-val="six">காலை 6.00 முதல்</button></div></div>' +
+    '<button class="btn" data-act="calc">காட்டு · Show →</button></div>';
   if (!pl) return h + needPlace();
   var R = mpData(pl, ty, mi); if (!R) return h + emptyCard('இந்த மாத தேதிகளை கணிக்க முடியவில்லை.');
   var H = mpHTML(pl, R), nm = ('Panchangam_' + R.tmName + '_' + ty).replace(/\s+/g, '_');
