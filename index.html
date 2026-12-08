@@ -519,14 +519,26 @@ details.qa .ans{padding:0 14px 14px;white-space:pre-line;line-height:1.75}
 .mp-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11px;margin-top:8px}.mp-two h3,.mp-print h3{font-size:12px;color:#14532d;margin:8px 0 3px;border-bottom:1px solid #cfe0d3}
 .mp-pls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:10px}.mp-pl b{display:block;color:#14532d}
 .mp-gr{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10px}.mp-gr td{overflow:hidden;word-break:break-all}.mp-gr td{border:1px solid #9fc4a8;height:30px;width:25%;text-align:center}.mp-gr td.mid{font-weight:700;color:#14532d}
+.mp-t tr:last-child td,.mp-t tr:last-child th,.mp-gr tr:last-child td{border:1px solid #cfe0d3}.mp-gr td,.mp-gr tr:last-child td,.mp-s td,.mp-s tr:last-child td,.mp-s th{border:1px solid #a8832a}
+.mp-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.mp-btns .btn{width:100%;margin:0;min-height:44px;height:44px;padding:0 4px;font-size:13px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+.chips .chip{flex:0 0 auto}
 .mp-print{display:none}.mp-pg{page-break-after:always;break-after:page}
 @media print{
   body.print-mp #app > *:not(.mp-print){display:none !important}
   body.print-mp .mp-print{display:block !important}
   body.print-mp .mp-print .jsheet{box-shadow:none}
-  body.print-mp .mp-t{font-size:8px;line-height:1.15}body.print-mp .mp-print .jsheet-zod,body.print-mp .mp-print .jsheet-subbar{display:none}
-  body.print-mp .mp-t th,body.print-mp .mp-t td{padding:0 2px}body.print-mp .mp-print .pp-note{font-size:8px;margin:2px}
-  body.print-mp .mp-two{font-size:8.5px;gap:8px}body.print-mp .mp-pls{font-size:8.5px}body.print-mp .mp-print .jsheet-sign{display:none}body.print-mp .mp-print h3{margin:4px 0 2px}body.print-mp .mp-gr td{height:22px}
+  body.print-mp .mp-t{font-size:9.5px;line-height:1.25}
+  body.print-mp .mp-t th,body.print-mp .mp-t td{padding:1.5px 3px}
+  body.print-mp .mp-print .jsheet-zod,body.print-mp .mp-print .jsheet-subbar{display:flex}
+  body.print-mp .mp-print .pp-note{font-size:8.5px;margin:4px 2px}
+  body.print-mp .mp-two{font-size:10.5px;gap:14px;line-height:1.45}
+  body.print-mp .mp-pls{font-size:10px;gap:10px}
+  body.print-mp .mp-print h3{font-size:12px;margin:10px 0 4px}
+  body.print-mp .mp-gr td{height:40px;font-size:11px}
+  body.print-mp .mp-s td,body.print-mp .mp-s th{padding:3px 6px;font-size:10.5px}
+  body.print-mp .mp-two>div>div{margin-bottom:3px}
+  body.print-mp .mp-print .jsheet-sign{display:block;margin-top:12px}
+}
 }
 @media print{
   body.print-mu #app > *:not(.mu-print){display:none !important}
@@ -6343,13 +6355,14 @@ function viewCalendar() {
   var R = mpData(pl, ty, mi); if (!R) return h + emptyCard('இந்த மாத தேதிகளை கணிக்க முடியவில்லை.');
   var H = mpHTML(pl, R), nm = ('Panchangam_' + R.tmName + '_' + ty).replace(/\s+/g, '_');
   S._mpName = nm; S._mpShare = '🗓 மாத பஞ்சாங்கம் — ' + R.tmName + ' (' + (pl.label || '').split(',')[0] + ')\n' + R.days[0].g.d + '-' + pad(R.days[0].g.m) + '-' + R.days[0].g.y + ' முதல் ' + R.n + ' நாட்கள்\n\n— ' + (S.set.astName || 'Sastha Astro') + ' • ' + (S.set.addr1 || '') + '\n' + (S.set.addr2 || '').replace(/\n/g, ' ');
-  h += '<div class="card"><h2>' + esc(R.tmName) + ' <span class="sub">' + R.n + ' நாட்கள்</span></h2>' + H.p1 +
-    '<div class="row3 no-print" style="margin-top:8px"><button type="button" class="btn" id="b_pdf5">⬇ PDF</button><button type="button" class="btn s" id="b_wa5">🟢 WhatsApp</button><button type="button" class="btn s" id="b_share5">📤 Share</button></div>' +
-    '<div class="note">PDF / WhatsApp-ல் தேர்ந்தெடுத்த "' + esc(R.tmName) + '" மாதம் மட்டும் (2 பக்கம்) வரும்.</div></div>';
+  h += '<div class="card"><h2>' + esc(R.tmName) + ' <span class="sub">' + R.n + ' நாட்கள்</span></h2>' +
+    '<div class="mp-btns no-print"><button type="button" class="btn" id="b_pdf5">⬇ PDF</button><button type="button" class="btn s" id="b_wa5">🟢 WhatsApp</button><button type="button" class="btn s" id="b_share5">📤 Share</button></div>' +
+    '<div class="note" style="margin:0 0 8px">PDF / WhatsApp-ல் "' + esc(R.tmName) + '" மாதம் மட்டும் (2 பக்கம்) வரும்.</div>' + H.p1 +
+    '</div>';
   h += '<div class="card"><h2>மாத விவரம்</h2>' + H.p2 + '</div>';
   h += '<div class="mu-print mp-print"><div class="jsheet"><div class="jsheet-top"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div></div>' +
     '<div class="jsheet-zod">' + JS_RASI_GLYPH.map(function (x) { return '<i>' + x + '&#xFE0E;</i>'; }).join('') + '</div><div class="jsheet-subbar"><em>✦</em>Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi<em>✦</em></div>' +
-    '<div class="jsheet-sec-title"><span>மாத பஞ்சாங்கம் · ' + esc(R.tmName) + '</span></div>' + H.p1.replace('tbl-scroll mp-scroll', 'mp-flat') + '<div class="mp-pg"></div>' + H.p2 +
+    '<div class="jsheet-sec-title"><span>மாத பஞ்சாங்கம் · ' + esc(R.tmName) + '</span></div>' + H.p1.replace('tbl-scroll mp-scroll', 'mp-flat') + '<div class="mp-pg"></div><div class="jsheet-sec-title"><span>' + esc(R.tmName) + ' மாதம் · ' + esc(R.days[0].pc.tamilYear) + ' வருடம் · ' + esc((pl.label || '').split(',')[0]) + '</span></div>' + H.p2 +
     '<div class="pp-note">ஊர்: ' + esc((pl.label || '').split(',')[0]) + ' · ' + ((S.q.sys || 'vakkiam') === 'vakkiam' ? 'வாக்கியப் பஞ்சாங்கம்' : 'திருக்கணிதப் பஞ்சாங்கம்') + '. கணினி கணக்கு; அச்சுப் பஞ்சாங்கத்துடன் சில நிமிட வேறுபாடு இருக்கலாம்.</div>' +
     '<div class="jsheet-sign"><span>சுபம்</span><b>' + esc(S.set.astName) + '</b><small>' + esc(S.set.addr2).replace(/\n/g, ' · ') + '</small></div></div></div>';
   return h;
