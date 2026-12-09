@@ -6177,7 +6177,16 @@ function mpClk(ms, tz) {   // book style clock: பக 8.00 / இர 9.58
   return (h >= 6 && h < 18 ? 'பக ' : 'இர ') + (h % 12 || 12) + '.' + pad(mi);
 }
 function mpBookClk(nzv) { var m = Math.round(360 + nzv / 60 * 24), h = Math.floor(m / 60) % 24, mi = m % 60; return (h >= 6 && h < 18 ? 'பகல் மணி ' : 'இரவு மணி ') + (h % 12 || 12) + '.' + pad(mi); }
+function mpBkc(ms, base) { var tot = Math.round((ms - base) / 60000 / 24 * 60), m = Math.round(360 + tot / 60 * 24), h = Math.floor(m / 60) % 24, mi = m % 60; return (h >= 6 && h < 18 ? 'பக ' : 'இர ') + (h % 12 || 12) + '.' + pad(mi); }
 function mpNz(ms, base) { var tot = Math.round((ms - base) / 60000 / 24 * 60); return Math.floor(tot / 60) + '.' + pad(tot % 60); }
+/* Monthly layer only: calibration of the engine Moon against the printed 2026-27 Tenkasi Vakya book (book falls later than engine by 3-17 min, seasonal). Years before 2024 matched already and are left as is. */
+var MP_SH = [[45, 4.5], [104, 13.6], [137, 11], [169, 9.5], [202, 13.5], [232, 15], [264, 16], [310, 10], [352, 2.5], [410, 4.5]];
+function mpShift(ms, tz) {
+  var d = new Date(ms + tz * 3600000), y = d.getUTCFullYear(); if (y < 2024) return 0;
+  var doy = Math.floor((Date.UTC(y, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(y, 0, 0)) / 86400000), v = doy < 45 ? doy + 365 : doy;
+  for (var i = 0; i < MP_SH.length - 1; i++) { var a = MP_SH[i], b = MP_SH[i + 1]; if (v >= a[0] && v <= b[0]) return (a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0])) * 60000; }
+  return 0;
+}
 function mpHM(h, mi) { return (h % 12 || 12) + '.' + pad(mi); }
 function mpBounds(f, t0, t1, step) {
   var out = [], t = t0, v = f(t);
@@ -6263,7 +6272,7 @@ function mpData(pl, y, mi) {
   }
   var nxt = dayInfo(pl, ds), n = days.length, last = days[n - 1];
   var t0 = days[0].di.sr - 40 * 3600000, t1 = nxt.sr + 3 * 3600000;
-  var cache = {}, sm = function (ms) { var k = Math.round(ms / 1000), v = cache[k]; if (!v) { var c = chartAtMs(pl, ms, tz); v = cache[k] = { s: c.byId.sun.lon, m: c.byId.moon.lon }; } return v; };
+  var cache = {}, sm = function (ms) { var k = Math.round(ms / 1000), v = cache[k]; if (!v) { var c = chartAtMs(pl, ms, tz), sh = mpShift(ms, tz), c2 = sh ? chartAtMs(pl, ms - sh, tz) : c; v = cache[k] = { s: c.byId.sun.lon, m: c2.byId.moon.lon }; } return v; };
   var F = {
     kar: function (ms) { var o = sm(ms); return Math.floor(((o.m - o.s + 360) % 360) / 6); },
     tith: function (ms) { var o = sm(ms); return Math.floor(((o.m - o.s + 360) % 360) / 12); },
@@ -6274,7 +6283,7 @@ function mpData(pl, y, mi) {
   var B = {}; Object.keys(F).forEach(function (k) { B[k] = mpBounds(F[k], t0, t1, 3 * 3600000); });
   var seq = function (bs, idxAt, nameFn, sr, sr2, base, tz2, clk) {
     var cur = idxAt(sr), out = [], hit = bs.filter(function (b) { return b.t > sr && b.t <= sr2; });
-    hit.forEach(function (b) { out.push(nameFn(cur) + ' ' + mpNz(b.t, base) + (clk ? '(' + mpClk(b.t, tz2) + ')' : '')); cur = b.to; });
+    hit.forEach(function (b) { out.push(nameFn(cur) + ' ' + mpNz(b.t, base) + (clk ? '(' + mpBkc(b.t, base) + ')' : '')); cur = b.to; });
     if (!hit.length) out.push(nameFn(cur) + ' 60.00' + (clk ? '(பூராவும்)' : ''));
     return out;
   };
@@ -6296,7 +6305,7 @@ function mpData(pl, y, mi) {
       var ts = a.t + MP_TYA[a.to] / 60 * (b.t - a.t); if (ts >= sr && ts < sr2) ty.push('தியா ' + mpNz(ts, base));
     }
     pcs = pcs.concat(ty);
-    var en = B.rasi.filter(function (b) { return b.t > sr && b.t <= sr2; }).map(function (b) { return rasiTa(b.to) + ' ரவி ' + mpNz(b.t, base) + '(' + (mpClk(b.t, tz).indexOf('பக') === 0 ? 'பகல் மணி ' + mpClk(b.t, tz).slice(3) : 'இரவு மணி ' + mpClk(b.t, tz).slice(3)) + ')'; });
+    var en = B.rasi.filter(function (b) { return b.t > sr && b.t <= sr2; }).map(function (b) { return rasiTa(b.to) + ' ரவி ' + mpNz(b.t, base) + '(' + (mpBkc(b.t, base).indexOf('பக') === 0 ? 'பகல் மணி ' + mpBkc(b.t, base).slice(3) : 'இரவு மணி ' + mpBkc(b.t, base).slice(3)) + ')'; });
     D.core = pcs.join(', '); D.entry = '';
     // notes
     var tN = F.tith(sr) + 1, tS = F.tith(ss + 5400000) + 1, nk = F.nak(sr), nt = [];
