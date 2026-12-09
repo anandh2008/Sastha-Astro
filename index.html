@@ -2578,7 +2578,7 @@ function clientBookHTML() {
   return '<div class="card"><h2>📒 வாடிக்கையாளர் புத்தகம் <span class="sub">Client Book (' + S.profiles.length + ')</span></h2>' +
     (S.profiles.length ? '<div class="fld" style="margin-top:0"><input id="cb_q" type="search" value="' + esc(S.cbq || '') + '" placeholder="🔎 பெயர் / எண் / ஊர் / தேதி தேடுக…" autocomplete="off"></div>' : '') +
     '<div id="cb_list">' + cbRows() + '</div>' +
-    '<div class="cb-btns" style="margin-top:10px"><button type="button" class="btn s" id="cb_exp">⬇ Backup</button><button type="button" class="btn s" id="cb_impb">⬆ Restore</button><input type="file" id="cb_imp" accept=".json,application/json" style="display:none"></div>' +
+    '<div class="cb-btns" style="margin-top:10px"><button type="button" class="btn s" id="cb_exp">⬇ Backup</button><button type="button" class="btn s" id="cb_impb">⬆ Restore</button><button type="button" class="btn s" id="cb_hbk">📁 Horoscope Backup</button><input type="file" id="cb_imp" accept=".json,application/json" style="display:none"></div>' +
     '<div class="note">ஜாதகம் கணிக்கும்போது தானாக சேமிக்கப்படும். இந்த போனில் மட்டும் இருக்கும்; போன் மாற்றினால்/அப்ஆப் அழித்தால் போகும் — அதனால் அடிக்கடி Backup எடுங்க.</div></div>';
 }
 
@@ -3238,10 +3238,13 @@ document.addEventListener('click', function (e) {
   }
   if (e.target.closest('#cb_exp')) {
     var js = JSON.stringify({ app: 'SasthaAstro', v: 1, profiles: S.profiles }), b64 = btoa(unescape(encodeURIComponent(js))), fn = 'SasthaAstro-ClientBook-' + todayIST() + '.json';
+    if (window.AndroidShare && window.AndroidShare.saveToFolder && bkFolderName()) { var rr = ''; try { rr = String(window.AndroidShare.saveToFolder(b64, fn, 'application/json')); } catch (er) { rr = 'err:' + er.message; } if (rr.indexOf('ok:') === 0) { alert('Backup சேமிக்கப்பட்டது: ' + bkFolderName() + '/' + fn); return; } }
     if (window.AndroidShare && window.AndroidShare.saveFile) { try { window.AndroidShare.saveFile(b64, fn, 'application/json'); } catch (er) { alert('Backup பிழை: ' + er.message); } return; }
     if (window.AndroidShare && window.AndroidShare.shareFile) { try { window.AndroidShare.shareFile(b64, fn, 'application/json', 'Sastha Astro Client Book Backup', 'any'); } catch (er) { alert('Backup பிழை: ' + er.message); } return; }
     var a = document.createElement('a'); a.href = 'data:application/json;base64,' + b64; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); return;
   }
+  if (e.target.closest('#bk_pick')) { try { window.AndroidShare.pickFolder(); } catch (er) { alert('Folder தேர்வு பிழை: ' + er.message); } return; }
+  if (e.target.closest('#cb_hbk')) { bkRunAll(e.target.closest('#cb_hbk')); return; }
   if (e.target.closest('#cb_impb')) { var fi = $('#cb_imp'); if (fi) fi.click(); return; }
   if (e.target.closest('#b_pdf5')) {
     var ot5 = document.title; document.title = S._mpName || 'Panchangam_Sastha';
@@ -3591,6 +3594,46 @@ function segHTML(key, opts, cur) {
     return '<button type="button" data-set="' + key + '" data-val="' + o[0] + '" class="' + (String(cur) === String(o[0]) ? 'on' : '') + '">' + o[1] + '</button>';
   }).join('') + '</div>';
 }
+/* ---------- Backup folder + Horoscope PDF backup (APK) ---------- */
+function bkFolderName() { try { return (window.AndroidShare && window.AndroidShare.getFolder) ? String(window.AndroidShare.getFolder() || '') : ''; } catch (e) { return ''; } }
+function bkFolderHTML() {
+  var ok = !!(window.AndroidShare && window.AndroidShare.pickFolder), nm = bkFolderName();
+  if (!ok) return '<div class="hint">Backup Folder தேர்வு Sastha Astro APK-ல் மட்டும் வேலை செய்யும்.</div>';
+  return '<div class="note" id="bk_now">' + (nm ? '📂 தேர்ந்தெடுத்த folder: <b>' + esc(nm) + '</b>' : 'இன்னும் folder தேர்ந்தெடுக்கவில்லை.') + '</div>' +
+    '<button type="button" class="btn s" id="bk_pick" style="margin-top:8px;width:100%">📁 ' + (nm ? 'Folder மாற்று' : 'Folder தேர்ந்தெடு') + ' (Internal Storage)</button>' +
+    '<div class="hint">Client Book-ல் "Horoscope Backup" அழுத்தினால் எல்லா ஜாதக PDF-உம் இந்த folder-ல் <b>வாடிக்கையாளர்பெயர்_தேதி.pdf</b> என சேமிக்கப்படும்.</div>';
+}
+window.onBkFolder = function (nm) { try { S.set.bkName = nm; saveSet(); } catch (e) {} if (S.tab === 'settings') render(); else { var n = document.getElementById('bk_now'); if (n) n.innerHTML = '📂 தேர்ந்தெடுத்த folder: <b>' + esc(nm) + '</b>'; } };
+var BK_BUSY = false;
+function bkFileName(name, dt) { var n = String(name || 'Jathagam').trim().replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, '_').replace(/^_+|_+$/g, ''); return (n || 'Jathagam') + '_' + dt + '.pdf'; }
+function bkRunAll(btn) {
+  if (BK_BUSY) return;
+  if (!(window.AndroidShare && window.AndroidShare.saveToFolder)) { alert('Horoscope Backup Sastha Astro APK-ல் மட்டும் வேலை செய்யும் (புதிய APK build வேண்டும்).'); return; }
+  if (!S.profiles.length) { alert('Backup எடுக்க வாடிக்கையாளர் யாரும் இல்லை.'); return; }
+  if (!bkFolderName()) { alert('முதலில் Settings → Backup Folder-ல் ஒரு folder தேர்ந்தெடுங்க.'); go('settings'); return; }
+  BK_BUSY = true;
+  var list = S.profiles.slice(), dt = todayIST(), i = 0, ok = 0, bad = [], keep = S.cur, lab = btn ? btn.textContent : '';
+  var done = function () {
+    BK_BUSY = false; S.cur = keep; if (btn) { btn.textContent = lab; btn.disabled = false; }
+    alert('Horoscope Backup முடிந்தது: ' + ok + ' / ' + list.length + ' PDF சேமிக்கப்பட்டது (' + bkFolderName() + ')' + (bad.length ? '\nசேமிக்க முடியாதவை: ' + bad.join(', ') : ''));
+  };
+  var next = function () {
+    if (i >= list.length) { done(); return; }
+    var p = list[i++]; if (btn) { btn.disabled = true; btn.textContent = '⏳ ' + i + '/' + list.length + ' ' + (p.name || ''); }
+    var fail = function () { bad.push(p.name || ('#' + i)); setTimeout(next, 30); };
+    try {
+      S.cur = p.id; var box = document.createElement('div'); box.innerHTML = viewChart();
+      var el = box.querySelector('#jsheet_print'); if (!el) { fail(); return; }
+      shRender(el, 760, function (cv) {
+        if (!cv) { fail(); return; }
+        var r = ''; try { r = String(window.AndroidShare.saveToFolder(shPdfB64(cv), bkFileName(p.name, dt), 'application/pdf')); } catch (e) { r = 'err:' + e.message; }
+        if (r.indexOf('ok:') === 0) ok++; else bad.push((p.name || ('#' + i)) + ' (' + r.slice(0, 40) + ')');
+        setTimeout(next, 30);
+      });
+    } catch (e) { fail(); }
+  };
+  next();
+}
 function viewSettings() {
   var s = S.set;
   var h = '<div class="page-hero"><div><h2>⚙ ' + tr('settings') + ' <span class="mut" style="font-weight:500;font-size:13px">Settings</span></h2><p>இங்கே மாற்றியவை உடனே சேமிக்கப்படும்; அடுத்த ஜாதகங்களுக்கு பொருந்தும்.</p></div></div>';
@@ -3626,6 +3669,8 @@ function viewSettings() {
 
     '<div class="sec">' + tr('showTamil') + '</div>' +
     segHTML('showTamilDate', [['1', tr('yes')], ['0', tr('no')]], s.showTamilDate ? '1' : '0') +
+
+    '<div class="sec">📁 Backup Folder</div>' + bkFolderHTML() +
 
     '<button class="btn" data-tab="' + (S.back && S.back !== 'settings' ? S.back : 'input') + '">' + tr('done') + '</button>' +
     '<button class="btn s" style="margin-top:12px;width:100%" data-act="reset">' + tr('reset') + '</button>' +
