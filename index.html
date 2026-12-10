@@ -3244,6 +3244,8 @@ document.addEventListener('click', function (e) {
     var a = document.createElement('a'); a.href = 'data:application/json;base64,' + b64; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); return;
   }
   if (e.target.closest('#bk_restore')) { bkRestore(); return; }
+  var nfb = e.target.closest('[data-nf]');
+  if (nfb) { var nk = nfb.dataset.nf, nv = nfb.dataset.val === '1', cc = nfCfg(); cc[nk] = nv; S.set.notif = { on: cc.on, daily: cc.daily, dtime: cc.dtime, special: cc.special, stime: cc.stime }; saveSet(); [].forEach.call(nfb.parentNode.children, function (x) { x.classList.toggle('on', x === nfb); }); return; }
   if (e.target.closest('#nf_save')) { nfSaveUI(); return; }
   if (e.target.closest('#nf_test')) { try { window.AndroidShare.testNotif('🔱 Sastha Astro', 'Notification சரியாக வேலை செய்கிறது ✅'); } catch (er) { alert('Test பிழை: ' + er.message); } return; }
   if (e.target.closest('#cb_hbk')) { bkRunAll(e.target.closest('#cb_hbk')); return; }
@@ -3704,7 +3706,7 @@ function nfRefresh(quiet) {
   if (!nfApk()) return false;
   var cfg = nfCfg();
   try {
-    if (!cfg.on) { window.AndroidShare.cancelNotifs(); return true; }
+    if (!cfg.on) { window.AndroidShare.cancelNotifs(); if (!quiet) alert('Notifications OFF. "ஆம்" தேர்ந்தெடுத்துட்டு மறுபடி சேமி அழுத்துங்க.'); return true; }
     if (!quiet) window.AndroidShare.notifPermission();
     var list = nfBuild(30);
     var r = String(window.AndroidShare.scheduleNotifs(JSON.stringify(list)));
@@ -3712,20 +3714,25 @@ function nfRefresh(quiet) {
     return r === 'ok';
   } catch (e) { if (!quiet) alert('Notification பிழை: ' + e.message); return false; }
 }
+function nfSeg(key, cur) {
+  return '<div class="seg">' + [['1', 'ஆம்'], ['0', 'இல்லை']].map(function (o) {
+    return '<button type="button" data-nf="' + key + '" data-val="' + o[0] + '" class="' + ((cur ? '1' : '0') === o[0] ? 'on' : '') + '">' + o[1] + '</button>';
+  }).join('') + '</div>';
+}
 function nfHTML() {
   if (!nfApk()) return '<div class="hint">Notifications Sastha Astro APK-ல் மட்டும் வேலை செய்யும் (புதிய APK build வேண்டும்).</div>';
   var c = nfCfg();
-  return '<label class="chk"><input type="checkbox" id="nf_on"' + (c.on ? ' checked' : '') + '> 🔔 Notifications ஆன்</label>' +
-    '<label class="chk"><input type="checkbox" id="nf_daily"' + (c.daily ? ' checked' : '') + '> தினசரி பஞ்சாங்கம் (திதி, நட்சத்திரம், ராகு/எமகண்ட/குளிகை)</label>' +
+  return '<div class="fld"><label>🔔 Notifications ஆன் பண்ணவா?</label>' + nfSeg('on', c.on) + '</div>' +
+    '<div class="fld"><label>தினசரி பஞ்சாங்கம் (திதி, நட்சத்திரம், ராகு/எமகண்ட/குளிகை)</label>' + nfSeg('daily', c.daily) + '</div>' +
     '<div class="fld"><label for="nf_dtime">தினசரி நேரம்</label><input id="nf_dtime" type="time" value="' + c.dtime + '"></div>' +
-    '<label class="chk"><input type="checkbox" id="nf_special"' + (c.special ? ' checked' : '') + '> முகூர்த்த / விசேஷ நாள் முந்தின நாள் reminder</label>' +
+    '<div class="fld"><label>முகூர்த்த / விசேஷ நாள் — முந்தின நாள் reminder</label>' + nfSeg('special', c.special) + '</div>' +
     '<div class="fld"><label for="nf_stime">முந்தின நாள் நேரம்</label><input id="nf_stime" type="time" value="' + c.stime + '"></div>' +
     '<div class="row3" style="margin-top:8px"><button type="button" class="btn" id="nf_save">🔔 சேமி / புதுப்பி</button><button type="button" class="btn s" id="nf_test">🧪 Test</button></div>' +
     '<div class="hint">இடம்: ' + esc(((S.set.place || defaultPlace() || {}).label || '').split(',')[0]) + ' (Settings-ல் உள்ள இடம்). அடுத்த 30 நாட்களுக்கு alarm அமைக்கப்படும்; phone restart ஆனாலும் தொடரும். முகூர்த்தம்/விசேஷம் app-ன் கணிப்பு படி (பிரதோஷம் = சூரிய உதய திதி அடிப்படை).</div>';
 }
 function nfSaveUI() {
-  var g = function (id) { return document.getElementById(id); };
-  S.set.notif = { on: !!(g('nf_on') || {}).checked, daily: !!(g('nf_daily') || {}).checked, dtime: (g('nf_dtime') || {}).value || '06:00', special: !!(g('nf_special') || {}).checked, stime: (g('nf_stime') || {}).value || '20:00' };
+  var g = function (id) { return document.getElementById(id); }, c = nfCfg();
+  S.set.notif = { on: c.on, daily: c.daily, dtime: (g('nf_dtime') || {}).value || '06:00', special: c.special, stime: (g('nf_stime') || {}).value || '20:00' };
   saveSet(); nfRefresh(false);
 }
 function viewSettings() {
