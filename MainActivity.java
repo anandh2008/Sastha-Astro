@@ -13,9 +13,7 @@ import android.os.Environment;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
-import android.provider.DocumentsContract;
 import android.provider.MediaStore;
-import android.content.SharedPreferences;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -39,41 +37,30 @@ public class MainActivity extends BridgeActivity {
         webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
     }
 
-    /* ---------- Backup folder (user picks a folder in internal storage; kept across app restarts) ---------- */
-    private static final int REQ_BK_FOLDER = 7711;
+    /* ---------- Auto backup folder: <Internal storage>/Sastha Astro PDF (needs "All files access" once) ---------- */
+    private static final int REQ_STORAGE = 7712;
 
-    private String folderLabel(String uriStr) {
-        try {
-            Uri t = Uri.parse(uriStr);
-            String id = DocumentsContract.getTreeDocumentId(t);
-            int c = id.indexOf(':');
-            String path = c >= 0 ? id.substring(c + 1) : id;
-            boolean prim = id.startsWith("primary");
-            return (prim ? "Internal storage/" : "SD card/") + path;
-        } catch (Exception e) {
-            return "Folder";
-        }
+    private File bkDir() {
+        return new File(Environment.getExternalStorageDirectory(), "Sastha Astro PDF");
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQ_BK_FOLDER || resultCode != RESULT_OK || data == null || data.getData() == null) return;
-        try {
-            Uri tree = data.getData();
-            getContentResolver().takePersistableUriPermission(tree,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-            getSharedPreferences("sastha", MODE_PRIVATE).edit().putString("bkTree", tree.toString()).apply();
-            final String label = folderLabel(tree.toString()).replace("\\", "\\\\").replace("'", "\\'");
-            getBridge().getWebView().post(new Runnable() {
-                @Override
-                public void run() {
-                    getBridge().getWebView().evaluateJavascript("window.onBkFolder&&window.onBkFolder('" + label + "')", null);
-                }
-            });
-        } catch (Exception e) {
-            Toast.makeText(this, "Folder தேர்வு பிழை: " + e.getMessage(), Toast.LENGTH_LONG).show();
+    private boolean hasAllFiles() {
+        if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
+        if (Build.VERSION.SDK_INT >= 23) {
+            return checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED;
         }
+        return true;
+    }
+
+    private static String jsq(String t) {
+        StringBuilder sb = new StringBuilder("\"");
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (c == '"' || c == '\\') sb.append('\\').append(c);
+            else if (c < 32) sb.append(' ');
+            else sb.append(c);
+        }
+        return sb.append('"').toString();
     }
 
     /* ---------- PDF print (window.print) : unchanged behaviour ---------- */
@@ -180,54 +167,145 @@ public class MainActivity extends BridgeActivity {
             });
         }
 
-        /** Opens the system folder picker (Internal storage). Result comes back via window.onBkFolder(name). */
+        /** "ok" if the app may write to Internal storage; otherwise asks the user (Settings page / permission dialog) and returns "ask". */
         @JavascriptInterface
-        public void pickFolder() {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
-                        startActivityForResult(i, REQ_BK_FOLDER);
-                    } catch (Exception e) {
-                        toast("Folder picker திறக்கவில்லை: " + e.getMessage());
-                    }
-                }
-            });
-        }
-
-        /** Name of the chosen backup folder, or "" if none / permission lost. */
-        @JavascriptInterface
-        public String getFolder() {
-            String u = getSharedPreferences("sastha", MODE_PRIVATE).getString("bkTree", "");
-            if (u == null || u.length() == 0) return "";
+        public String ensureAccess() {
             try {
-                boolean ok = false;
-                for (android.content.UriPermission up : getContentResolver().getPersistedUriPermissions()) {
-                    if (up.getUri().toString().equals(u) && up.isWritePermission()) ok = true;
-                }
-                return ok ? folderLabel(u) : "";
+                if (hasAllFiles()) return "ok";
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            if (Build.VERSION.SDK_INT >= 30) {
+                                Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                        Uri.parse("package:" + getPackageName()));
+                                startActivity(i);
+                            } else {
+                                requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                                        android.Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_STORAGE);
+                            }
+                        } catch (Exception e) {
+                            try {
+                                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                            } catch (Exception e2) {
+                                toast("Settings திறக்கவில்லை: " + e2.getMessage());
+                            }
+                        }
+                    }
+                });
+                return "ask";
             } catch (Exception e) {
-                return "";
+                return "err:" + e.getMessage();
             }
         }
 
-        /** Writes a file into the chosen folder. Returns "ok:<name>", "nofolder" or "err:<msg>". */
+        /** Writes <Internal storage>/Sastha Astro PDF/<name> (same name = overwritten). Returns "ok:<path>", "noperm" or "err:..". */
         @JavascriptInterface
-        public String saveToFolder(final String b64, final String name, final String mime) {
+        public String saveBackupPdf(final String b64, final String name) {
             try {
-                String u = getSharedPreferences("sastha", MODE_PRIVATE).getString("bkTree", "");
-                if (u == null || u.length() == 0 || getFolder().length() == 0) return "nofolder";
-                Uri tree = Uri.parse(u);
-                Uri parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
-                Uri doc = DocumentsContract.createDocument(getContentResolver(), parent, mime, name);
-                if (doc == null) return "err:create failed";
-                OutputStream os = getContentResolver().openOutputStream(doc);
+                if (!hasAllFiles()) return "noperm";
+                File dir = bkDir();
+                if (!dir.exists() && !dir.mkdirs()) return "err:folder create failed";
+                File f = new File(dir, name.replace("/", "_"));
+                FileOutputStream os = new FileOutputStream(f);
                 os.write(Base64.decode(b64, Base64.DEFAULT));
                 os.close();
-                return "ok:" + name;
+                return "ok:" + f.getAbsolutePath();
+            } catch (Exception e) {
+                return "err:" + e.getMessage();
+            }
+        }
+
+        /** Scans every PDF of the backup folder and returns a JSON array [{"n":file,"d":embedded base64 data or ""}]. */
+        @JavascriptInterface
+        public String scanBackup() {
+            try {
+                if (!hasAllFiles()) return "noperm";
+                File dir = bkDir();
+                File[] fs = dir.listFiles();
+                StringBuilder sb = new StringBuilder("[");
+                boolean first = true;
+                if (fs != null) {
+                    java.util.Arrays.sort(fs);
+                    byte[] key = "/SastaData (".getBytes("ISO-8859-1");
+                    for (File f : fs) {
+                        if (!f.isFile() || !f.getName().toLowerCase().endsWith(".pdf")) continue;
+                        String data = "";
+                        try {
+                            java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "r");
+                            byte[] all = new byte[(int) raf.length()];
+                            raf.readFully(all);
+                            raf.close();
+                            int at = -1;
+                            for (int i = all.length - key.length; i >= 0 && at < 0; i--) {
+                                int j = 0;
+                                while (j < key.length && all[i + j] == key[j]) j++;
+                                if (j == key.length) at = i + key.length;
+                            }
+                            if (at > 0) {
+                                int end = at;
+                                while (end < all.length && all[end] != ')') end++;
+                                data = new String(all, at, end - at, "ISO-8859-1");
+                            }
+                        } catch (Exception ignore) { }
+                        if (!first) sb.append(',');
+                        first = false;
+                        sb.append("{\"n\":").append(jsq(f.getName())).append(",\"d\":").append(jsq(data)).append('}');
+                    }
+                }
+                return sb.append(']').toString();
+            } catch (Exception e) {
+                return "err:" + e.getMessage();
+            }
+        }
+
+        /** Android 13+: asks for the notification permission. Returns "ok" or "ask". */
+        @JavascriptInterface
+        public String notifPermission() {
+            try {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return "ok";
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7713);
+                        }
+                    });
+                    return "ask";
+                }
+                return "ok";
+            } catch (Exception e) {
+                return "err:" + e.getMessage();
+            }
+        }
+
+        /** json = [{"id":..,"t":epochMs,"title":..,"body":..}]; replaces all previously scheduled notifications. */
+        @JavascriptInterface
+        public String scheduleNotifs(final String json) {
+            try {
+                NotifReceiver.schedule(MainActivity.this, json);
+                return "ok";
+            } catch (Exception e) {
+                return "err:" + e.getMessage();
+            }
+        }
+
+        @JavascriptInterface
+        public String cancelNotifs() {
+            try {
+                NotifReceiver.cancelAll(MainActivity.this);
+                return "ok";
+            } catch (Exception e) {
+                return "err:" + e.getMessage();
+            }
+        }
+
+        /** Shows a notification right now (to check that notifications work). */
+        @JavascriptInterface
+        public String testNotif(final String title, final String body) {
+            try {
+                NotifReceiver.show(MainActivity.this, 9999, title, body);
+                return "ok";
             } catch (Exception e) {
                 return "err:" + e.getMessage();
             }
