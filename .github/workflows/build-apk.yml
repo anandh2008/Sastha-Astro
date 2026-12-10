@@ -39,12 +39,32 @@ jobs:
           python3 make_icons.py logo.jpg "$RES"
           mkdir -p android/app/src/main/java/com/sastha/horoscope
           cp MainActivity.java android/app/src/main/java/com/sastha/horoscope/MainActivity.java
+          cp NotifReceiver.java android/app/src/main/java/com/sastha/horoscope/NotifReceiver.java
           npx cap sync android
           # App name = Sastha Astro (home screen / install dialog)
           STR=android/app/src/main/res/values/strings.xml
           sed -i -E 's#(<string name="app_name">)[^<]*(</string>)#\1Sastha Astro\2#; s#(<string name="title_activity_main">)[^<]*(</string>)#\1Sastha Astro\2#' "$STR"
           grep -E "app_name|title_activity_main" "$STR"
           sed -i -E 's#android:label="[^"]*"#android:label="Sastha Astro"#g' android/app/src/main/AndroidManifest.xml
+          # Storage access for the auto backup folder (Internal storage/Sastha Astro PDF)
+          python3 - <<'PYEOF'
+          import re
+          p = 'android/app/src/main/AndroidManifest.xml'
+          t = open(p, encoding='utf-8').read()
+          if 'MANAGE_EXTERNAL_STORAGE' not in t:
+              perms = ('<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n'
+                       '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n'
+                       '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    ')
+              t = t.replace('<application', perms + '<application', 1)
+          if 'NotifReceiver' not in t:
+              t = t.replace('<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />',
+                            '<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />', 1)
+              t = t.replace('</application>', '    <receiver android:name=".NotifReceiver" android:exported="false">\n            <intent-filter>\n                <action android:name="android.intent.action.BOOT_COMPLETED" />\n            </intent-filter>\n        </receiver>\n    </application>', 1)
+          if 'requestLegacyExternalStorage' not in t:
+              t = t.replace('<application', '<application android:requestLegacyExternalStorage="true"', 1)
+          open(p, 'w', encoding='utf-8').write(t)
+          PYEOF
+          grep -n "EXTERNAL_STORAGE\|requestLegacy\|NotifReceiver\|POST_NOTIF" android/app/src/main/AndroidManifest.xml
 
       - name: Set version code (increases every build)
         run: |
