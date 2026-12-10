@@ -39,7 +39,6 @@ jobs:
           python3 make_icons.py logo.jpg "$RES"
           mkdir -p android/app/src/main/java/com/sastha/horoscope
           cp MainActivity.java android/app/src/main/java/com/sastha/horoscope/MainActivity.java
-          cp NotifReceiver.java android/app/src/main/java/com/sastha/horoscope/NotifReceiver.java
           npx cap sync android
           # App name = Sastha Astro (home screen / install dialog)
           STR=android/app/src/main/res/values/strings.xml
@@ -56,10 +55,10 @@ jobs:
                        '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n'
                        '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    ')
               t = t.replace('<application', perms + '<application', 1)
-          if 'NotifReceiver' not in t:
+          if 'MainActivity$NotifReceiver' not in t:
               t = t.replace('<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />',
                             '<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />', 1)
-              t = t.replace('</application>', '    <receiver android:name=".NotifReceiver" android:exported="false">\n            <intent-filter>\n                <action android:name="android.intent.action.BOOT_COMPLETED" />\n            </intent-filter>\n        </receiver>\n    </application>', 1)
+              t = t.replace('</application>', '    <receiver android:name=".MainActivity$NotifReceiver" android:exported="false">\n            <intent-filter>\n                <action android:name="android.intent.action.BOOT_COMPLETED" />\n            </intent-filter>\n        </receiver>\n    </application>', 1)
           if 'requestLegacyExternalStorage' not in t:
               t = t.replace('<application', '<application android:requestLegacyExternalStorage="true"', 1)
           open(p, 'w', encoding='utf-8').write(t)
