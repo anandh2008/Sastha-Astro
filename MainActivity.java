@@ -272,6 +272,26 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public String notifPermission() {
             try {
+                try {
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        AlarmManager am0 = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                        if (!am0.canScheduleExactAlarms()) {
+                            Intent ea = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + getPackageName()));
+                            ea.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(ea);
+                        }
+                    }
+                    if (Build.VERSION.SDK_INT >= 23) {
+                        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+                        android.content.SharedPreferences sp0 = getSharedPreferences("sastha", Context.MODE_PRIVATE);
+                        if (!pm.isIgnoringBatteryOptimizations(getPackageName()) && !sp0.getBoolean("batAsked", false)) {
+                            sp0.edit().putBoolean("batAsked", true).apply();
+                            Intent bi = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + getPackageName()));
+                            bi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(bi);
+                        }
+                    }
+                } catch (Exception ignore0) { }
                 if (Build.VERSION.SDK_INT >= 33) {
                     if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return "ok";
                     runOnUiThread(new Runnable() {
@@ -366,12 +386,13 @@ public class MainActivity extends BridgeActivity {
     }
 
     public static class NotifReceiver extends BroadcastReceiver {
-        static final String CH = "sastha_panchang";
+        static final String CH = "sastha_panchang_hi";
 
         @Override
         public void onReceive(Context ctx, Intent in) {
             try {
-                if (Intent.ACTION_BOOT_COMPLETED.equals(in.getAction())) {
+                String ac = in.getAction();
+                if (Intent.ACTION_BOOT_COMPLETED.equals(ac) || "android.intent.action.MY_PACKAGE_REPLACED".equals(ac) || "android.intent.action.QUICKBOOT_POWERON".equals(ac)) {
                     String j = ctx.getSharedPreferences("sastha", Context.MODE_PRIVATE).getString("notifJson", "");
                     if (j != null && j.length() > 2) schedule(ctx, j);
                     return;
@@ -384,7 +405,8 @@ public class MainActivity extends BridgeActivity {
             NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
-                NotificationChannel c = new NotificationChannel(CH, "பஞ்சாங்கம் / விசேஷ நாட்கள்", NotificationManager.IMPORTANCE_DEFAULT);
+                NotificationChannel c = new NotificationChannel(CH, "பஞ்சாங்கம் / விசேஷ நாட்கள்", NotificationManager.IMPORTANCE_HIGH);
+                c.enableVibration(true);
                 nm.createNotificationChannel(c);
             }
             Intent open = new Intent(ctx, MainActivity.class);
@@ -392,7 +414,7 @@ public class MainActivity extends BridgeActivity {
             int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
             PendingIntent pi = PendingIntent.getActivity(ctx, 0, open, fl);
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CH) : new Notification.Builder(ctx);
-            b.setSmallIcon(ctx.getApplicationInfo().icon)
+            b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                     .setContentTitle(title == null ? "Sastha Astro" : title)
                     .setContentText(body == null ? "" : body)
                     .setStyle(new Notification.BigTextStyle().bigText(body == null ? "" : body))
@@ -429,8 +451,13 @@ public class MainActivity extends BridgeActivity {
                 in.putExtra("title", o.optString("title", "Sastha Astro"));
                 in.putExtra("body", o.optString("body", ""));
                 PendingIntent p = PendingIntent.getBroadcast(ctx, id, in, fl);
-                if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
-                else am.set(AlarmManager.RTC_WAKEUP, t, p);
+                boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+                try {
+                    if (Build.VERSION.SDK_INT >= 23) {
+                        if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
+                        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
+                    } else am.set(AlarmManager.RTC_WAKEUP, t, p);
+                } catch (SecurityException se) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p); }
                 if (ids.length() > 0) ids.append(',');
                 ids.append(id);
             }
