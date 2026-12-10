@@ -57,8 +57,8 @@ jobs:
               t = t.replace('<application', perms + '<application', 1)
           if 'MainActivity$NotifReceiver' not in t:
               t = t.replace('<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />',
-                            '<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />', 1)
-              t = t.replace('</application>', '    <receiver android:name=".MainActivity$NotifReceiver" android:exported="false">\n            <intent-filter>\n                <action android:name="android.intent.action.BOOT_COMPLETED" />\n            </intent-filter>\n        </receiver>\n    </application>', 1)
+                            '<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />', 1)
+              t = t.replace('</application>', '    <receiver android:name=".MainActivity$NotifReceiver" android:exported="false">\n            <intent-filter>\n                <action android:name="android.intent.action.BOOT_COMPLETED" />\n                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />\n                <action android:name="android.intent.action.QUICKBOOT_POWERON" />\n            </intent-filter>\n        </receiver>\n    </application>', 1)
           if 'requestLegacyExternalStorage' not in t:
               t = t.replace('<application', '<application android:requestLegacyExternalStorage="true"', 1)
           open(p, 'w', encoding='utf-8').write(t)
