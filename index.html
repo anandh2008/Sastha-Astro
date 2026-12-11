@@ -1083,6 +1083,16 @@ button#cb_hbk,button#cb_hrs{height:56px !important;margin-top:0 !important;font-
 .fu-tag{color:var(--accent) !important;font-weight:700}.fu-tag.od{color:var(--bad) !important}
 .cb-fu-in{margin:8px 0}.cb-fu-in label{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px}
 .cb-fu-r{display:flex;gap:8px;margin-bottom:8px}.cb-fu-r input{flex:1;min-width:0}
+
+/* varusha panchangam */
+.yr-hd{text-align:center;margin:6px 0}.yr-hd h2{font-size:20px;color:#b3123a;margin:0}.yr-hd div{font-size:13px;font-weight:700}
+.yr-red{color:#b3123a;font-weight:800;text-align:center;font-size:13px;margin:8px 0}
+.yr-c{text-align:center;font-size:14px;margin-bottom:6px}
+.yr-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yr-t{width:100%;border-collapse:collapse;font-size:11.5px}.yr-t td{padding:4px 5px;border-bottom:1px solid #d8e2da}.yr-t td:last-child{text-align:right;white-space:nowrap}.yr-n td:last-child{white-space:nowrap}
+.yr-n{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}.yr-n th,.yr-n td{border:1px solid #bcd0c2;padding:4px 5px;text-align:left}.yr-n th{background:var(--accent);color:#fff}
+.yr-box h3{color:#b3123a;text-align:center;margin:10px 0 4px;font-size:15px}
+.mp-print .yr-box{font-size:11px}
 </style>
 <script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Astro");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
 </head>
@@ -6817,6 +6827,97 @@ function mpHTML(pl, R) {
   return { p1: p1, p2: p2, hdr: hdr };
 }
 function mpHMc(base, nz) { var m = 360 + nz * 24, h = Math.floor(m / 60) % 24, mi = Math.round(m % 60); if (mi === 60) { mi = 0; h++; } return h + '-' + pad(mi); }
+
+/* ===== வருஷ பஞ்சாங்கம் (முன் பக்கம்): ஆப்தங்கள் + நவநாயகர் ===== */
+var YR_WD = ['சூரியன்', 'சந்திரன்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி'];
+function yrJD(y, m, d) { return Date.UTC(y, m - 1, d) / 86400000 + 2440587.5; }
+function yrHijriYear(y, m, d) { var jd = yrJD(y, m, d) - 0.5; return Math.floor((30 * (jd - 1948439.5) + 10646) / 10631); }
+function yrSunLon(pl, ms, tz) { return chartAtMs(pl, ms, tz).byId.sun.lon; }
+function yrIngress(pl, tgt, fromMs, tz) {
+  var f = function (ms) { var d = ((yrSunLon(pl, ms, tz) - tgt + 540) % 360) - 180; return d; };
+  var a = fromMs, fa = f(a), n = 0;
+  while (n++ < 800) { var b = a + 43200000, fb = f(b); if (fa < 0 && fb >= 0) { var lo = a, hi = b; for (var i = 0; i < 28; i++) { var mid = (lo + hi) / 2; if (f(mid) >= 0) hi = mid; else lo = mid; } return hi; } a = b; fa = fb; }
+  return null;
+}
+function yrFmt(ms, tz) { var d = new Date(ms + tz * 3600000), wd = d.getUTCDay(); return pad(d.getUTCDate()) + '-' + pad(d.getUTCMonth() + 1) + '-' + d.getUTCFullYear() + ' ' + VAARAM_TA[wd] + ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+function yrCompute(pl, Y) {
+  var tz = pl.tz != null ? pl.tz : 5.5, R = { Y: Y, tz: tz };
+  var ds0 = mpMonthStart(pl, Y, 0), dsN = mpMonthStart(pl, Y + 1, 0);
+  if (!ds0) return null;
+  var a = ds0.split('-').map(Number), b = (dsN || (Y + 1) + '-04-14').split('-').map(Number);
+  var kali = Y + 3102;
+  R.eras = [
+    ['பாண்டவாப்தம்', String(kali + 1)], ['கல்யப்தம்', String(kali)], ['விக்கிரமாதித்திய வருஷம்', (Y + 57) + '-' + String(Y + 58).slice(2)],
+    ['சாலிவாஹன சகாப்தம்', String(Y - 77)], ['போஜராஜாப்தம்', String(Y - 147)], ['பிரதாபருத்திராப்தம்', String(Y - 687)], ['இராமதேவாப்தம்', String(Y - 1300)],
+    ['கிருஷ்ணராயாப்தம்', String(Y - 1529)], ['கொல்லம் வருஷம்', (Y - 825) + '-' + String(Y - 824).slice(2)], ['பசலி வருஷம்', (Y - 591) + '-' + String(Y - 590).slice(2)],
+    ['கிறிஸ்திய வருஷம்', Y + '-' + String(Y + 1).slice(2)], ['இஸ்லாமிய வருஷம்', (function () { var h1 = yrHijriYear(a[0], a[1], a[2]), h2 = yrHijriYear(b[0], b[1], b[2]); return h1 === h2 ? String(h1) : h1 + '-' + String(h2).slice(2); })()],
+    ['வள்ளுவர் வருஷம்', (Y + 31) + '-' + String(Y + 32).slice(2)]
+  ];
+  var kd = Math.round(yrJD(a[0], a[1], a[2]) - 588465.5);
+  R.kalyadiDays = kd;
+  R.srishtiYr = 1955880000 + kali;
+  R.srishtiDays = Math.round(1955880000 * 1577917828 / 4320000) + kd;
+  var cr = function (n) { var c = Math.floor(n / 1e7), r = n % 1e7, l = Math.floor(r / 1e5); return c + ' கோடியே ' + l + ' லட்சத்து ' + (r % 1e5); };
+  R.srishtiYrTxt = cr(R.srishtiYr); R.srishtiDaysTxt = cr(R.srishtiDays);
+  // nayakar
+  var ev = [];
+  var t0 = Date.UTC(Y, 2, 1) - tz * 3600000;
+  var meena = yrIngress(pl, 330, t0, tz);
+  var ug = null;
+  if (meena) {
+    var prevE = null;
+    for (var i = 0; i < 40; i++) {
+      var ds = addDays(new Date(meena + tz * 3600000).toISOString().slice(0, 10), i), sc = sunriseChart(pl, ds), c = sc.c;
+      var e = (c.byId.moon.lon - c.byId.sun.lon + 360) % 360;
+      if (e < 12 || (prevE !== null && prevE > 340 && e >= 12 && e < 40)) { ug = { ds: ds, wd: sc.di.wd, ms: sc.di.sr }; break; }
+      prevE = e;
+    }
+  }
+  var N = [];
+  if (ug) N.push(['ராஜா', 'யுகாதி (சைத்ர சுக்ல பிரதமை)', yrFmt(ug.ms, tz).slice(0, 10) + ' ' + VAARAM_TA[ug.wd], ug.wd]);
+  var ing = function (nm, tgt, from, lab) { var ms = yrIngress(pl, tgt, from, tz); if (ms) { N.push([nm, lab, yrFmt(ms, tz), new Date(ms + tz * 3600000).getUTCDay()]); } return ms; };
+  var m0 = Date.UTC(Y, 2, 20) - tz * 3600000;
+  var mesha = ing('மந்திரி', 0, m0, 'மேஷ சங்கிரமணம்');
+  var simha = ing('சேனாதிபதி', 120, mesha + 86400000 * 30, 'சிம்ம சங்கிரமணம்');
+  var mith = ing('அர்க்காதிபதி', 60, mesha + 86400000 * 30, 'மிதுன சங்கிரமணம்');
+  var kark = ing('ஸஸ்யாதிபதி', 90, mesha + 86400000 * 30, 'கடக சங்கிரமணம்');
+  var thula = ing('ரஸாதிபதி', 180, mesha + 86400000 * 30, 'துலா சங்கிரமணம்');
+  var dhanu = ing('தான்யாதிபதி', 240, mesha + 86400000 * 30, 'தனுர் சங்கிரமணம்');
+  var ard = ing('மேகாதிபதி', 66.6667, mesha + 86400000 * 30, 'திருவாதிரை பிரவேசம்');
+  var mak = ing('நீரஸாதிபதி', 270, mesha + 86400000 * 30, 'மகர சங்கிரமணம்');
+  // keep book order
+  var ord = ['ராஜா', 'மந்திரி', 'சேனாதிபதி', 'ஸஸ்யாதிபதி', 'தான்யாதிபதி', 'அர்க்காதிபதி', 'மேகாதிபதி', 'ரஸாதிபதி', 'நீரஸாதிபதி'];
+  R.nay = ord.map(function (k) { return N.filter(function (x) { return x[0] === k; })[0]; }).filter(Boolean);
+  R.tyName = TY_NAMES[(((Y - 1987) % 60) + 60) % 60];
+  return R;
+}
+function yrBody(pl, R) {
+  var e = R.eras, half = Math.ceil(e.length / 2);
+  var col = function (arr) { return '<table class="yr-t">' + arr.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td><b>' + esc(x[1]) + '</b></td></tr>'; }).join('') + '</table>'; };
+  var nay = '<table class="yr-n"><tr><th>நாயகர்</th><th>கணக்கிட்ட நிகழ்வு</th><th>நேரம்</th><th>அதிபதி</th></tr>' +
+    R.nay.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td><b>' + YR_WD[x[3]] + '</b></td></tr>'; }).join('') + '</table>';
+  return '<div class="yr-hd"><h2>' + esc(R.tyName) + ' வருஷம்</h2><div>' + esc((pl.label || '').split(',')[0]) + ' · ' + ((S.q.sys || 'vakkiam') === 'vakkiam' ? 'வாக்கியப் பஞ்சாங்கம்' : 'திருக்கணிதப் பஞ்சாங்கம்') + '</div></div>' +
+    '<div class="yr-red">சிருஷ்டியாதியப்தம் ' + esc(R.srishtiYrTxt) + '</div>' +
+    '<div class="yr-two">' + col(e.slice(0, half)) + col(e.slice(half).concat([['கல்யாதி சுத்த தினம்', String(R.kalyadiDays)]])) + '</div>' +
+    '<div class="yr-red">சிருஷ்டியாதி சுத்த தினம் ' + esc(R.srishtiDaysTxt) + '</div>' +
+    '<div class="yr-c">' + R.srishtiDays.toLocaleString('en-IN').replace(/,(\d{2}),(\d{5})$/, ',$1,$2') + '</div>' +
+    '<h3>நவநாயகர்</h3>' + nay;
+}
+function yrView(pl) {
+  var ty = parseInt(S.q.tyear, 10) || parseInt(todayIST().slice(0, 4), 10), R = yrCompute(pl, ty);
+  if (!R) return emptyCard('இந்த ஆண்டு கணிக்க முடியவில்லை.');
+  var body = yrBody(pl, R), nm = ('Varusha_Panchangam_' + R.tyName + '_' + ty).replace(/\s+/g, '_');
+  S._mpName = nm; S._mpShare = '🔱 ' + R.tyName + ' வருஷ பஞ்சாங்கம் — ஆப்தங்கள் & நவநாயகர்';
+  var h = '<div class="card"><h2>' + esc(R.tyName) + ' <span class="sub">' + ty + '-' + String(ty + 1).slice(2) + '</span></h2>' +
+    '<div class="mp-btns no-print"><button type="button" class="btn" id="b_pdf5">⬇ PDF</button><button type="button" class="btn s" id="b_wa5">🟢 WhatsApp</button><button type="button" class="btn s" id="b_share5">📤 Share</button></div>' +
+    '<div class="yr-box">' + body + '</div></div>';
+  h += '<div class="mu-print mp-print"><div class="jsheet"><div class="jsheet-top"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div></div>' +
+    '<div class="jsheet-subbar"><em>✦</em>Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi<em>✦</em></div>' +
+    '<div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பஞ்சாங்கம்</span></div><div class="yr-box">' + body + '</div>' +
+    '<div class="pp-note">கணினி கணக்கு; அச்சுப் பஞ்சாங்கத்துடன் வேறுபாடு இருக்கலாம். நாயகர் வாரம் = அந்த நிகழ்வு நடக்கும் ஆங்கில நாளின் கிழமை.</div>' +
+    '<div class="jsheet-sign"><span>சுபம்</span><b>' + esc(S.set.astName) + '</b><small>' + esc(S.set.addr2).replace(/\n/g, ' · ') + '</small></div></div></div>';
+  return h;
+}
 function viewCalendar() {
   var pl = qPlace(), h = heroH('🗓 மாத பஞ்சாங்கம்', 'தமிழ் மாதம் வாரியாக (சித்திரை முதல் பங்குனி வரை) — அச்சுப் பஞ்சாங்க வடிவம்.');
   var now = todayIST(), ty0 = parseInt(now.slice(0, 4), 10), mi0 = 0;
@@ -6827,7 +6928,10 @@ function viewCalendar() {
     '<div class="fld"><label>பஞ்சாங்க முறை <i>System</i></label>' + sysSeg(S.q.sys || 'vakkiam') + '</div>' +
     '<div class="fld"><label>நாழிகை கணக்கு <i>Nazhigai base</i></label><div class="chips"><button type="button" class="chip' + (S.q.nzb !== 'six' ? ' on' : '') + '" data-qset="nzb" data-val="sr">சூரிய உதயம் முதல்</button><button type="button" class="chip' + (S.q.nzb === 'six' ? ' on' : '') + '" data-qset="nzb" data-val="six">காலை 6.00 முதல்</button></div></div>' +
     '<button class="btn" data-act="calc">காட்டு · Show →</button></div>';
+  var ym = S.q.mpmode === 'y';
+  h = h.replace('<div class="card"><div class="row">', '<div class="card"><div class="seg" style="margin-bottom:10px"><button type="button" data-qset="mpmode" data-val="m" class="' + (ym ? '' : 'on') + '">மாத பஞ்சாங்கம்</button><button type="button" data-qset="mpmode" data-val="y" class="' + (ym ? 'on' : '') + '">வருஷ பஞ்சாங்கம்</button></div><div class="row">');
   if (!pl) return h + needPlace();
+  if (ym) return h + yrView(pl);
   var R = mpData(pl, ty, mi); if (!R) return h + emptyCard('இந்த மாத தேதிகளை கணிக்க முடியவில்லை.');
   var H = mpHTML(pl, R), nm = ('Panchangam_' + R.tmName + '_' + ty).replace(/\s+/g, '_');
   S._mpName = nm; S._mpShare = '🗓 மாத பஞ்சாங்கம் — ' + R.tmName + ' (' + (pl.label || '').split(',')[0] + ')\n' + R.days[0].g.d + '-' + pad(R.days[0].g.m) + '-' + R.days[0].g.y + ' முதல் ' + R.n + ' நாட்கள்\n\n— ' + (S.set.astName || 'Sastha Astro') + ' • ' + (S.set.addr1 || '') + '\n' + (S.set.addr2 || '').replace(/\n/g, ' ');
