@@ -1093,6 +1093,20 @@ button#cb_hbk,button#cb_hrs{height:56px !important;margin-top:0 !important;font-
 .yr-n{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}.yr-n th,.yr-n td{border:1px solid #bcd0c2;padding:4px 5px;text-align:left}.yr-n th{background:var(--accent);color:#fff}
 .yr-box h3{color:#b3123a;text-align:center;margin:10px 0 4px;font-size:15px}
 .mp-print .yr-box{font-size:11px}
+
+/* in-app toast (v98) + button row fixes */
+.app-toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:99999;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #cfdcd2;border-left:5px solid var(--brass);border-radius:6px;padding:10px 10px 10px 12px;box-shadow:0 8px 24px rgba(8,40,30,.28);animation:atin .28s ease-out;max-width:520px;margin:0 auto}
+.app-toast.out{opacity:0;transform:translateY(-14px);transition:all .25s}
+.app-toast .at-ic{width:40px;height:40px;flex:none;background:var(--accent);color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.app-toast .at-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.app-toast .at-tx b{font-size:14px;color:var(--accent)}
+.app-toast .at-tx span{font-size:12.5px;color:#33463d;line-height:1.35}
+.app-toast .at-x{border:0;background:transparent;font-size:16px;color:#6b7a73;padding:6px;cursor:pointer;min-width:32px;min-height:32px}
+@keyframes atin{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+.btn{box-shadow:inset 0 -3px 0 rgba(0,0,0,.28);border-bottom-width:1px !important}
+.btn.s,.btn.back-btn{box-shadow:none}
+.mp-btns .btn,.mp-btns .btn.s,.cb-btns .btn,.cb-btns .btn.s,.action-btns .btn,.action-btns .btn.s{margin:0 !important;height:46px;min-height:46px}
+.mp-btns{align-items:stretch}
 </style>
 <script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Astro");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
 </head>
@@ -3571,6 +3585,7 @@ function loadSet() {
   var s = lsGet('jg_settings', {}) || {}, o = {};
   Object.keys(DEF_SET).forEach(function (k) { o[k] = (s[k] === undefined || s[k] === null) ? DEF_SET[k] : s[k]; });
   if (!s.dashaV2) { o.dashaDays = 360; o.dashaV2 = 1; }   // one-time switch to the Vakkiam dasha method
+  o.nfAsked = s.nfAsked || 0;
   if (!o.place) o.place = defaultPlace();
   if (!Array.isArray(o.vargas)) o.vargas = DEF_SET.vargas.slice();
   return o;
@@ -3847,12 +3862,15 @@ function nfBuild(days) {
   });
   return out;
 }
-function nfToast(msg) {
+function nfToast(msg, title, icon) {
   try {
-    var d = document.createElement('div');
-    d.textContent = msg;
-    d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:96px;z-index:99999;background:#0d3b2e;color:#fff;padding:12px 14px;border-radius:6px;font-size:14px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3)';
-    document.body.appendChild(d); setTimeout(function () { try { d.remove(); } catch (e) { } }, 4500);
+    var old = document.getElementById('app-toast'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'app-toast'; d.className = 'app-toast';
+    d.innerHTML = '<div class="at-ic">' + (icon || '🔔') + '</div><div class="at-tx"><b>' + esc(title || 'Sastha Astro') + '</b><span>' + esc(msg) + '</span></div><button type="button" class="at-x" aria-label="close">✕</button>';
+    document.body.appendChild(d);
+    var close = function () { d.classList.add('out'); setTimeout(function () { try { d.remove(); } catch (e) { } }, 250); };
+    d.querySelector('.at-x').onclick = close; d.onclick = close;
+    setTimeout(close, 5000);
   } catch (e) { }
 }
 function nfRefresh(quiet) {
@@ -3871,7 +3889,7 @@ function nfRefresh(quiet) {
           if (confirm('Notification permission இல்லை. App Settings-ல் "Notifications" ஐ ON செய்யுங்கள்.\n\nSettings திறக்கவா?')) A.openAppSettings();
           return;
         }
-        if (ok) nfToast('✅ Notification Set ஆனது — காலை 6:00 / இரவு 8:00 (' + list.length + ' reminders)');
+        if (ok) nfToast('தினமும் காலை 6:00 பஞ்சாங்கம் · இரவு 8:00 நாளைய விசேஷம் (' + list.length + ' reminders)', 'நினைவூட்டல்கள் தயார்', '✅');
         else alert('Notification set ஆகவில்லை: ' + r);
         if (A.batteryOk && !A.batteryOk()) {
           setTimeout(function () {
