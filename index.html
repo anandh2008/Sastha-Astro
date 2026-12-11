@@ -1073,6 +1073,16 @@ button.chip,.chip{min-height:36px;display:inline-flex;align-items:center;justify
 button.chip.on,.chip.on{background:var(--accent) !important;color:#fff !important;border-color:var(--accent) !important}
 button.srow{min-height:54px}
 button#cb_hbk,button#cb_hrs{height:56px !important;margin-top:0 !important;font-size:13px !important}
+
+/* follow-ups (v96) */
+.cb-fu{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:6px;padding:8px 10px;margin:0 0 8px;background:#fff}
+.cb-fu.td{border-left-color:var(--brass);background:var(--gold-soft)}
+.cb-fu.od{border-left-color:var(--bad);background:#fdf1f0}
+.cb-fu .fi{flex:1;min-width:0}.cb-fu .fi b{display:block;font-size:14px}.cb-fu .fi span{display:block;font-size:12.5px;color:var(--muted);word-break:break-word}
+.cb-fu .btn{width:auto !important;min-height:38px !important;margin:0 !important;padding:0 10px !important;font-size:12.5px !important;white-space:nowrap}
+.fu-tag{color:var(--accent) !important;font-weight:700}.fu-tag.od{color:var(--bad) !important}
+.cb-fu-in{margin:8px 0}.cb-fu-in label{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px}
+.cb-fu-r{display:flex;gap:8px;margin-bottom:8px}.cb-fu-r input{flex:1;min-width:0}
 </style>
 <script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Astro");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
 </head>
@@ -2589,6 +2599,24 @@ function cbMatch(q, f) {
   var t = [q.name, q.father, q.mother, q.phone, q.note, q.place, pad(q.d) + '/' + pad(q.m) + '/' + q.y, q.y].join(' ').toLowerCase();
   return f.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return t.indexOf(w) >= 0; });
 }
+function cbFuDue(q) { return q.fu && q.fu.date && !q.fu.done; }
+function cbFuTxt(q) {
+  var f = q.fu, p = f.date.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0] + (f.time ? ' · ' + f.time : '') + (f.text ? ' — ' + f.text : '');
+}
+function cbFuList() {
+  return S.profiles.filter(cbFuDue).sort(function (a, b) { return (a.fu.date + (a.fu.time || '10:00')) < (b.fu.date + (b.fu.time || '10:00')) ? -1 : 1; });
+}
+function cbFuCard() {
+  var l = cbFuList(), td = todayIST();
+  if (!l.length) return '';
+  return '<div class="card"><h2>⏰ நினைவூட்டல்கள் <span class="sub">Follow-ups (' + l.length + ')</span></h2>' + l.map(function (q) {
+    var od = q.fu.date < td, tdy = q.fu.date === td;
+    return '<div class="cb-fu' + (od ? ' od' : (tdy ? ' td' : '')) + '"><div class="fi"><b>' + esc(q.name || '(பெயர் இல்லை)') + '</b><span>' + (od ? '⚠ தாமதம்: ' : (tdy ? '🔔 இன்று: ' : '📅 ')) + esc(cbFuTxt(q)) + '</span></div>' +
+      '<button type="button" class="btn s" data-cbdone="' + q.id + '">✓ முடிந்தது</button></div>';
+  }).join('') + '</div>';
+}
+function cbFuSync() { try { if (typeof nfApk === 'function' && nfApk()) nfRefresh(true); } catch (e) { } }
 function cbRows() {
   var f = (S.cbq || '').trim(), list = S.profiles.filter(function (q) { return cbMatch(q, f); });
   if (!list.length) return '<div class="note">' + (S.profiles.length ? 'தேடலுக்கு பொருந்தும் வாடிக்கையாளர் இல்லை.' : 'இன்னும் யாரும் சேமிக்கப்படவில்லை.') + '</div>';
@@ -2596,14 +2624,15 @@ function cbRows() {
     var sysTag = (q.system === 'thirukanitham') ? 'திருக்கணிதம்' : 'வாக்கியம்', ph = String(q.phone || '').replace(/\D/g, '').slice(-10), ask = S._delAsk === q.id;
     return '<div class="cb-item"><div class="prof"><div class="n"><b>' + esc(q.name || '(பெயர் இல்லை)') + '<span class="sys-tag">' + sysTag + '</span></b>' +
       '<span>' + pad(q.d) + '/' + pad(q.m) + '/' + q.y + ' · ' + ftime12(q.h, q.mi) + ' · ' + esc((q.place || '').split(',')[0]) + '</span>' +
-      (q.phone ? '<span>📞 ' + esc(q.phone) + '</span>' : '') + (q.note ? '<span>📝 ' + esc(q.note) + '</span>' : '') + '</div>' +
+      (q.phone ? '<span>📞 ' + esc(q.phone) + '</span>' : '') + (q.note ? '<span>📝 ' + esc(q.note) + '</span>' : '') + (cbFuDue(q) ? '<span class="fu-tag' + (q.fu.date < todayIST() ? ' od' : '') + '">⏰ ' + esc(cbFuTxt(q)) + '</span>' : '') + '</div>' +
       '<button class="btn s" data-open="' + q.id + '">பார்க்க</button><button class="btn s d" data-del="' + q.id + '" aria-label="delete">' + (ask ? 'உறுதி ✕' : '✕') + '</button></div>' +
-      '<details class="cb-ed"><summary>✎ தொலைபேசி / குறிப்பு</summary><div class="cb-ed-in"><input type="tel" inputmode="numeric" data-cbphone="' + q.id + '" value="' + esc(q.phone || '') + '" placeholder="தொலைபேசி எண்" maxlength="15"><input type="text" data-cbnote="' + q.id + '" value="' + esc(q.note || '') + '" placeholder="குறிப்பு (எ.கா: திருமண பொருத்தம்)" maxlength="80">' +
+      '<details class="cb-ed"><summary>✎ தொலைபேசி / குறிப்பு / நினைவூட்டல்</summary><div class="cb-ed-in"><input type="tel" inputmode="numeric" data-cbphone="' + q.id + '" value="' + esc(q.phone || '') + '" placeholder="தொலைபேசி எண்" maxlength="15"><input type="text" data-cbnote="' + q.id + '" value="' + esc(q.note || '') + '" placeholder="குறிப்பு (எ.கா: திருமண பொருத்தம்)" maxlength="80">' +
+      '<div class="cb-fu-in"><label>⏰ நினைவூட்டல் தேதி / நேரம்</label><div class="cb-fu-r"><input type="date" data-cbfd="' + q.id + '" value="' + esc((q.fu && q.fu.date) || '') + '"><input type="time" data-cbft="' + q.id + '" value="' + esc((q.fu && q.fu.time) || '') + '"></div><input type="text" data-cbfx="' + q.id + '" value="' + esc((q.fu && q.fu.text) || '') + '" placeholder="நினைவூட்டல் குறிப்பு (எ.கா: மறுபடி வரச் சொன்னேன்)" maxlength="80"><div class="note">நேரம் கொடுக்கவில்லை என்றால் காலை 10:00 மணிக்கு notification வரும். தேதியை அழித்து சேமித்தால் நினைவூட்டல் நீங்கும்.</div></div>' +
       '<div class="cb-btns"><button type="button" class="btn s" data-cbsave="' + q.id + '">சேமி</button>' + (ph.length === 10 ? '<a class="btn s" href="tel:+91' + ph + '">📞 அழை</a><a class="btn s" href="https://wa.me/91' + ph + '" target="_blank" rel="noopener">🟢 Chat</a>' : '') + '</div></div></details></div>';
   }).join('');
 }
 function clientBookHTML() {
-  return '<div class="card"><h2>📒 வாடிக்கையாளர் புத்தகம் <span class="sub">Client Book (' + S.profiles.length + ')</span></h2>' +
+  return cbFuCard() + '<div class="card"><h2>📒 வாடிக்கையாளர் புத்தகம் <span class="sub">Client Book (' + S.profiles.length + ')</span></h2>' +
     (S.profiles.length ? '<div class="fld" style="margin-top:0"><input id="cb_q" type="search" value="' + esc(S.cbq || '') + '" placeholder="🔎 பெயர் / எண் / ஊர் / தேதி தேடுக…" autocomplete="off"></div>' : '') +
     '<div id="cb_list">' + cbRows() + '</div>' +
     '<div class="cb-btns" style="margin-top:10px"><button type="button" class="btn" id="cb_hbk" style="width:100%;padding:13px 10px;font-size:15px">📁 Horoscope Backup</button><button type="button" class="btn s" id="cb_hrs" style="width:100%;padding:13px 10px;font-size:15px;margin-top:8px">📥 Horoscope Restore</button><input type="file" id="cb_imp" accept=".json,application/json" style="display:none"></div>' +
@@ -3312,7 +3341,15 @@ document.addEventListener('click', function (e) {
   if (e.target.closest('#dcal_pdfsh')) { dcalShare('any', 'pdf'); return; }
   if (e.target.closest('[data-cbsave]')) {
     var cid = e.target.closest('[data-cbsave]').dataset.cbsave, cpf = getProf(cid);
-    if (cpf) { cpf.phone = (document.querySelector('[data-cbphone="' + cid + '"]') || {}).value || ''; cpf.note = (document.querySelector('[data-cbnote="' + cid + '"]') || {}).value || ''; cpf.phone = cpf.phone.trim(); cpf.note = cpf.note.trim(); save(); var cl3 = $('#cb_list'); if (cl3) cl3.innerHTML = cbRows(); }
+    if (cpf) { cpf.phone = (document.querySelector('[data-cbphone="' + cid + '"]') || {}).value || ''; cpf.note = (document.querySelector('[data-cbnote="' + cid + '"]') || {}).value || ''; cpf.phone = cpf.phone.trim(); cpf.note = cpf.note.trim();
+      var fd = ((document.querySelector('[data-cbfd="' + cid + '"]') || {}).value || '').trim(), ft = ((document.querySelector('[data-cbft="' + cid + '"]') || {}).value || '').trim(), fx = ((document.querySelector('[data-cbfx="' + cid + '"]') || {}).value || '').trim();
+      if (fd) cpf.fu = { date: fd, time: ft, text: fx, done: false }; else delete cpf.fu;
+      save(); cbFuSync(); render(); }
+    return;
+  }
+  if (e.target.closest('[data-cbdone]')) {
+    var did = e.target.closest('[data-cbdone]').dataset.cbdone, dpf = getProf(did);
+    if (dpf && dpf.fu) { dpf.fu.done = true; save(); cbFuSync(); render(); }
     return;
   }
   if (e.target.closest('#cb_exp')) {
@@ -3793,6 +3830,11 @@ function nfBuild(days) {
       if (t2 > now + 5000) out.push({ id: 2000 + i, t: t2, title: '🔔 நாளை ' + VAARAM_TA[I.wd] + ' (' + fdate(I.di.sr, tz) + ')', body: (I.mu ? 'சுப முகூர்த்த நாள். ' : '') + (I.sp.length ? I.sp.join(', ') + '. ' : '') + 'திதி: ' + pc.tithiName[1] + ' · நட்சத்திரம்: ' + nakTa(pc.nakshatra) });
     }
   }
+  var fl = cbFuList(), fi = 0;
+  fl.forEach(function (q) {
+    var tt = nfAt(q.fu.date, q.fu.time || '10:00', (get(today).tz));
+    if (tt > now + 5000 && fi < 400) out.push({ id: 5000 + fi++, t: tt, title: '⏰ ' + (q.name || 'வாடிக்கையாளர்') + ' — நினைவூட்டல்', body: (q.fu.text || q.note || 'வாடிக்கையாளரை தொடர்பு கொள்ள வேண்டும்') + (q.phone ? '\n📞 ' + q.phone : '') });
+  });
   return out;
 }
 function nfToast(msg) {
