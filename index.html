@@ -1048,6 +1048,31 @@ table.pp-t tr.cur td{background:#fff3c8}
 button.srow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 12px;margin:0 0 8px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:inherit;font:inherit;cursor:pointer}button.srow .si{font-size:22px;width:30px;text-align:center}button.srow .st{flex:1;display:flex;flex-direction:column;gap:2px}button.srow .st small{opacity:.7;font-size:12px}button.srow .sa{font-size:22px;opacity:.6}
 .nmt td:nth-child(2),.nmt td:nth-child(3){white-space:nowrap}.nmt td{font-size:11.5px;padding:4px 3px}
 label.chk{display:flex;align-items:flex-start;gap:8px;padding:7px 0;font-size:14px}label.chk input{margin-top:3px;width:18px;height:18px;accent-color:var(--grn,#1f6b3a)}
+
+/* ===== Unified button system (v93): rectangular, same size, related colours ===== */
+.btn,.btn.s,.btn.back-btn,.btn.pdf-btn,.action-btns .btn,button.srow,.menu-btn,.seg button,button.chip{border-radius:6px !important;box-sizing:border-box}
+.btn,.btn.s,.btn.back-btn,.btn.pdf-btn,.action-btns .btn{min-height:46px !important;height:auto;padding:0 14px !important;font-size:14px !important;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;text-align:center;border-width:1px !important;border-style:solid;border-color:var(--accent);margin-top:12px}
+.action-btns .btn{margin-top:0}
+.btn{background:var(--accent);color:#fff;width:100%;border-bottom:3px solid #06241b !important}
+.btn.s,.btn.back-btn{background:#fff;color:var(--accent);border:1px solid var(--accent) !important}
+.btn.s.d{background:#fff;color:var(--bad);border:1px solid var(--bad) !important}
+.btn.s:hover,.btn.back-btn:hover{background:var(--accent-soft)}
+/* WhatsApp = bright green, PDF/Print = brass, Share = teal, Backup/Restore = deep green outline, Test = outline */
+button[id^="b_wa"]{background:#1f8a4c !important;border-color:#176b3b !important;color:#fff !important}
+button[id^="b_pdf"]{background:var(--brass) !important;border-color:#7f5a12 !important;color:#fff !important}
+button[id^="b_share"]{background:#0f766e !important;border-color:#0b5a54 !important;color:#fff !important}
+button#cb_hbk,button#cb_hrs{background:#fff !important;color:var(--accent) !important;border:1px solid var(--accent) !important;border-bottom:3px solid var(--accent) !important}
+button#nf_test{background:#fff !important;color:var(--accent) !important;border:1px solid var(--accent) !important}
+/* menu rows: identical height */
+.menu-btn{min-height:58px !important;height:58px;box-sizing:border-box;border-radius:0 !important}
+.menu-btn b{font-size:14px;white-space:normal}
+.action-btns .btn{font-size:13px !important;padding:0 6px !important}
+/* segmented / chips: same height, selected = green, others white with border */
+.seg button{min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+button.chip,.chip{min-height:36px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px !important;font-size:13px !important;border:1px solid var(--border2)}
+button.chip.on,.chip.on{background:var(--accent) !important;color:#fff !important;border-color:var(--accent) !important}
+button.srow{min-height:54px}
+button#cb_hbk,button#cb_hrs{height:56px !important;margin-top:0 !important;font-size:13px !important}
 </style>
 <script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Astro");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
 </head>
@@ -4265,6 +4290,49 @@ function viewRahu() {
 }
 
 /* ---------- 15. Gowri panchangam ---------- */
+
+/* Amirthathi yogam + Mukkuna velai (book table) */
+var AMY = ['SSSMAAS','SSSSSSS','SMSAMSA','SAASMMA','SASSMSS','SSMSMSS','SASSASS','SSSSAMS','SSSSSMM','MMSSAMA','SSSASSS','ASAAMSM','ASSMSAM','SSSSSSM','SASSASA','MMMSSSS','MSSSSSS','MSSSSMS','ASAMSAS','SSSASSS','AMSASSS','AASSSMS','MSSMSSS','SSMSMSA','SMMASSM','ASASSSS','ASSMSAM'];
+var AMY_N = { A: 'அமிர்த யோகம்', S: 'சித்த யோகம்', M: 'மரண யோகம்' };
+var AMY_C = { A: 'b-good', S: 'b-good', M: 'b-bad' };
+var MKV_CYC = ['தாமஸ', 'ஸாத்வீக', 'ராஜஸ'];
+var MKV_T = ['6-00 – 7-30', '7-30 – 9-00', '9-00 – 10-30', '10-30 – 12-00', '12-00 – 1-30', '1-30 – 3-00', '3-00 – 4-30', '4-30 – 6-00'];
+var MKV_G = [0, 1, 2, 1, 0, 2, 0, 1, 2]; /* wd(0=Sun) -> group: 0=ஞா/புத/சனி 1=திங்/வியா 2=செவ்/வெள்ளி */
+function mkvName(wd, night, k) {
+  var g = [0, 1, 2, 0, 1, 2, 0][wd];
+  /* day: group0 starts தாமஸ, group1 ஸாத்வீக, group2 ராஜஸ ; night: group0 ராஜஸ, group1 தாமஸ, group2 ஸாத்வீக */
+  var base = night ? [2, 0, 1][g] : [0, 1, 2][g];
+  var seq = night ? [0, 1, 2] : [0, 1, 2];
+  var order = ['தாமஸ', 'ஸாத்வீக', 'ராஜஸ'];
+  return order[(base + k) % 3];
+}
+function amirthaHTML(pl, di, tz) {
+  var h = '', wd = di.wd, ds = S.q.date || todayIST(), nk = -1;
+  try { nk = sunriseChart(pl, ds).c.panchang.nakshatra; } catch (e) {}
+  if (nk >= 0) {
+    var c = AMY[nk].charAt(wd);
+    h += '<div class="card"><h2>✨ அமிர்தாதி யோகம் <span class="sub">' + VAARAM_TA[wd] + ' · ' + nakTa(nk) + '</span></h2>' +
+      '<div class="pt"><div>இன்றைய யோகம்<small>சூரிய உதயத்தின் நட்சத்திரப்படி</small></div><b class="score" style="font-size:20px">' + AMY_N[c] + '</b></div>' +
+      '<div class="note">இந்த யோகங்கள் சூரிய உதயம் முதல் நாழிகை 3¾ வரையே பலன் கொடுக்கும்; அதற்கப்பால் பலன் கொடாது. (நூல் குறிப்பு) · அ-அமிர்தம், சி-சித்தம், ம-மரணம்.</div></div>';
+  }
+  h += '<div class="card"><h2>' + VAARAM_TA[wd] + ' கிழமை — 27 நட்சத்திர யோகங்கள்</h2><div class="tbl-scroll"><table><tr><th>நட்சத்திரம்</th><th>யோகம்</th></tr>' +
+    AMY.map(function (r, i) { var c = r.charAt(wd); return '<tr' + (i === nk ? ' class="cur"' : '') + '><td>' + nakTa(i) + '</td><td>' + AMY_N[c] + '</td></tr>'; }).join('') + '</table></div></div>';
+  h += '<div class="card"><h2>அமிர்தாதி யோகங்கள் — முழு அட்டவணை</h2><div class="tbl-scroll"><table class="nmt"><tr><th>நட்சத்திரம்</th><th>ஞா</th><th>தி</th><th>செ</th><th>பு</th><th>வி</th><th>வெ</th><th>ச</th></tr>' +
+    AMY.map(function (r, i) { return '<tr><td>' + nakTa(i) + '</td>' + r.split('').map(function (c, d) { return '<td' + (d === wd ? ' style="background:#e6efe6"' : '') + '>' + { A: 'அ', S: 'சி', M: 'ம' }[c] + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div></div>';
+  return h;
+}
+function mukkunaHTML(pl, di, tz) {
+  var wd = di.wd, now = new Date(), isToday = (S.q.date || todayIST()) === todayIST();
+  var mi = (now.getUTCHours() * 60 + now.getUTCMinutes() + 330) % 1440;
+  var rows = '';
+  for (var k = 0; k < 8; k++) {
+    var st = 360 + k * 90, curD = isToday && mi >= st && mi < st + 90, curN = isToday && ((mi >= st + 720) || (mi < 360 && false)) && mi < st + 810;
+    rows += '<tr><td>' + MKV_T[k] + '</td><td' + (curD ? ' style="background:#e6efe6;font-weight:700"' : '') + '>' + mkvName(wd, false, k) + (curD ? ' ●' : '') + '</td>' +
+      '<td' + (curN ? ' style="background:#e6efe6;font-weight:700"' : '') + '>' + mkvName(wd, true, k) + (curN ? ' ●' : '') + '</td></tr>';
+  }
+  return '<div class="card"><h2>🌀 முக்குண வேளை <span class="sub">' + VAARAM_TA[wd] + '</span></h2><div class="tbl-scroll"><table><tr><th>மணி நிமிடம்</th><th>பகல்</th><th>இரவு</th></tr>' + rows + '</table></div>' +
+    '<div class="note">நூலின்படி நேரம் காலை 6 மணி / மாலை 6 மணி முதல் கணக்கிடப்பட்டது. ஞாயிறு-புதன்-சனி, திங்கள்-வியாழன், செவ்வாய்-வெள்ளி என மூன்று பிரிவுகள்.</div></div>';
+}
 function viewGowri() {
   var pl = qPlace(), G = LORE.gowri, h = heroH('🌿 கௌரி பஞ்சாங்கம்', 'பகல் / இரவு 8 பாகங்களின் கௌரி நிலை.') + dateCard();
   if (!pl) return h + needPlace(); if (!G) return h + emptyCard('தகவல் இல்லை.');
@@ -4279,6 +4347,7 @@ function viewGowri() {
   };
   h += '<div class="card"><h2>' + VAARAM_TA[di.wd] + ' · ' + fdate(di.sr, tz) + '</h2><div class="note">நல்ல நேரம்: உத்தி, அமிர்தம், லாபம், தனம், சுகம் • தவிர்க்க: ரோகம், சோரம், விஷம்.</div></div>';
   h += block('பகல் கௌரி', G.day[String(di.wd)] || [], di.sr, di.ss) + block('இரவு கௌரி', G.night[String(di.wd)] || [], di.ss, di.nsr);
+  h += amirthaHTML(pl, di, tz) + mukkunaHTML(pl, di, tz);
   h += '<div class="card"><h2>பெயர் விளக்கம்</h2>' + Object.keys(G.meaning).map(function (n) { return '<div class="li"><b>' + esc(n) + ' ' + badge(G.meaning[n].good) + '</b><span>' + esc(G.meaning[n].d) + '</span></div>'; }).join('') + '</div>';
   return h;
 }
@@ -4459,7 +4528,7 @@ var SMS = [
 ];
 function smsView() {
   var h = '<div class="card"><div class="fld"><input id="jq" data-filter="#qa_list" placeholder="🔎 காரியம் தேடுக… (எ.கா: விவாகம், உபநயனம்)" autocomplete="off"></div>' +
-    '<div class="note">நூல்: வள்ளுவர் குல ஐந்திரம் (VPS வேத பாடசாலை) — சர்வ முகூர்த்தாதி சுபகாரிய விஷயங்கள்.</div></div>';
+    '</div>';
   h += '<div class="card"><div class="note"><b>⚠ ' + esc(SMS_NOTE) + '</b></div></div>';
   h += '<div id="qa_list">' + SMS.map(function (x) {
     var row = function (k, v) { return '<div class="li"><b>' + k + '</b><span>' + esc(v) + '</span></div>'; };
