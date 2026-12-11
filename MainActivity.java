@@ -268,30 +268,55 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        @JavascriptInterface
+        public boolean notifEnabled() {
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                return nm == null || nm.areNotificationsEnabled();
+            } catch (Exception e) { return true; }
+        }
+
+        @JavascriptInterface
+        public boolean batteryOk() {
+            try {
+                if (Build.VERSION.SDK_INT < 23) return true;
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+                return pm.isIgnoringBatteryOptimizations(getPackageName());
+            } catch (Exception e) { return true; }
+        }
+
+        /** Opens the system dialog "allow app to run in background"; falls back to the app's settings page. */
+        @JavascriptInterface
+        public String askBattery() {
+            try {
+                Intent bi = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + getPackageName()));
+                bi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(bi);
+                return "ok";
+            } catch (Exception e) {
+                try {
+                    Intent ai = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName()));
+                    ai.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(ai);
+                    return "ok";
+                } catch (Exception e2) { return "err:" + e2.getMessage(); }
+            }
+        }
+
+        @JavascriptInterface
+        public String openAppSettings() {
+            try {
+                Intent ai = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName()));
+                ai.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(ai);
+                return "ok";
+            } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+
         /** Android 13+: asks for the notification permission. Returns "ok" or "ask". */
         @JavascriptInterface
         public String notifPermission() {
             try {
-                try {
-                    if (Build.VERSION.SDK_INT >= 31) {
-                        AlarmManager am0 = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                        if (!am0.canScheduleExactAlarms()) {
-                            Intent ea = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + getPackageName()));
-                            ea.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            startActivity(ea);
-                        }
-                    }
-                    if (Build.VERSION.SDK_INT >= 23) {
-                        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
-                        android.content.SharedPreferences sp0 = getSharedPreferences("sastha", Context.MODE_PRIVATE);
-                        if (!pm.isIgnoringBatteryOptimizations(getPackageName()) && !sp0.getBoolean("batAsked", false)) {
-                            sp0.edit().putBoolean("batAsked", true).apply();
-                            Intent bi = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + getPackageName()));
-                            bi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            startActivity(bi);
-                        }
-                    }
-                } catch (Exception ignore0) { }
                 if (Build.VERSION.SDK_INT >= 33) {
                     if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return "ok";
                     runOnUiThread(new Runnable() {
@@ -414,7 +439,17 @@ public class MainActivity extends BridgeActivity {
             int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
             PendingIntent pi = PendingIntent.getActivity(ctx, 0, open, fl);
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CH) : new Notification.Builder(ctx);
-            b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            int si = ctx.getResources().getIdentifier("ic_stat_sastha", "drawable", ctx.getPackageName());
+            try {
+                android.graphics.drawable.Drawable dr = ctx.getPackageManager().getApplicationIcon(ctx.getPackageName());
+                int sz = 192;
+                android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(sz, sz, android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas cv = new android.graphics.Canvas(bm);
+                dr.setBounds(0, 0, sz, sz);
+                dr.draw(cv);
+                b.setLargeIcon(bm);
+            } catch (Throwable ignoreIc) { }
+            b.setSmallIcon(si != 0 ? si : android.R.drawable.ic_lock_idle_alarm)
                     .setContentTitle(title == null ? "Sastha Astro" : title)
                     .setContentText(body == null ? "" : body)
                     .setStyle(new Notification.BigTextStyle().bigText(body == null ? "" : body))
@@ -451,13 +486,15 @@ public class MainActivity extends BridgeActivity {
                 in.putExtra("title", o.optString("title", "Sastha Astro"));
                 in.putExtra("body", o.optString("body", ""));
                 PendingIntent p = PendingIntent.getBroadcast(ctx, id, in, fl);
-                boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
                 try {
-                    if (Build.VERSION.SDK_INT >= 23) {
-                        if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
-                        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
-                    } else am.set(AlarmManager.RTC_WAKEUP, t, p);
-                } catch (SecurityException se) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p); }
+                    Intent so = new Intent(ctx, MainActivity.class);
+                    so.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    PendingIntent sp2 = PendingIntent.getActivity(ctx, 5000, so, fl);
+                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, sp2), p);
+                } catch (Exception ex) {
+                    if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
+                    else am.set(AlarmManager.RTC_WAKEUP, t, p);
+                }
                 if (ids.length() > 0) ids.append(',');
                 ids.append(id);
             }

@@ -1046,6 +1046,7 @@ table.pp-t tr.cur td{background:#fff3c8}
 .pp-warn{border-left:4px solid var(--brass,#b8892b)}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
 button.srow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 12px;margin:0 0 8px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:inherit;font:inherit;cursor:pointer}button.srow .si{font-size:22px;width:30px;text-align:center}button.srow .st{flex:1;display:flex;flex-direction:column;gap:2px}button.srow .st small{opacity:.7;font-size:12px}button.srow .sa{font-size:22px;opacity:.6}
+.nmt td:nth-child(2),.nmt td:nth-child(3){white-space:nowrap}.nmt td{font-size:11.5px;padding:4px 3px}
 label.chk{display:flex;align-items:flex-start;gap:8px;padding:7px 0;font-size:14px}label.chk input{margin-top:3px;width:18px;height:18px;accent-color:var(--grn,#1f6b3a)}
 </style>
 <script>(function(){var p=window.print;window.print=function(){try{if(window.AndroidPrint){window.AndroidPrint.print(document.title||"Sastha Astro");return;}}catch(e){}return p.apply(window,arguments);};})();</script>
@@ -3129,13 +3130,64 @@ function maSec(R, g, b, gc, bc) {
     '<div class="note">இது பாரம்பரிய விதிகளின் அடிப்படையில் கணினி செய்த தோராய ஆய்வு. திருமண முடிவுக்கு குடும்ப ஜோதிடர்/பெரியோர் ஆலோசனை அவசியம்.</div>']);
   return S;
 }
+
+/* ---------- 🔍 நட்சத்திர வாரி திருமணப் பொருத்தம் (ஆண்/பெண் நட்சத்திரம் → பொருந்தும் மற்ற நட்சத்திரங்கள்) ---------- */
+var NM = { mode: 'p', who: 'boy', nak: 0, pada: 1, all: false };
+function nmCompute(who, nak, pada) {
+  var me = { moonNak: nak, moonRasi: Math.floor((nak * 4 + pada - 1) / 9), doshas: { chevvai: { fromLagna: false, fromMoon: false } } }, res = [];
+  for (var o = 0; o < 27; o++) {
+    var seen = {};
+    for (var p = 1; p <= 4; p++) { var r = Math.floor((o * 4 + p - 1) / 9); if (!seen[r]) seen[r] = { r: r, pads: [] }; seen[r].pads.push(p); }
+    Object.keys(seen).forEach(function (k) {
+      var v = seen[k], ot = { moonNak: o, moonRasi: v.r, doshas: { chevvai: { fromLagna: false, fromMoon: false } } };
+      var R = who === 'boy' ? A.porutham(ot, me) : A.porutham(me, ot);
+      res.push({ o: o, r: v.r, pads: v.pads, score: R.score, key: R.verdict.key, fail: R.items.filter(function (x) { return !x.ok; }).map(function (x) { return x.ta.replace('ப் பொருத்தம்', '').replace('பொருத்தம்', ''); }) });
+    });
+  }
+  res.sort(function (a, b) { return b.score - a.score || a.o - b.o; });
+  return res;
+}
+function nmTable(res, all) {
+  var rows = res.filter(function (x) { return all || x.key === 'good' || x.key === 'ok'; });
+  if (!rows.length) return '<div class="note">பொருந்தும் நட்சத்திரம் இல்லை.</div>';
+  var LB = { good: 'உத்தமம்', ok: 'மத்திமம்', caution: 'ரஜ்ஜு/வேதை தோஷம்', low: 'குறைவு' };
+  return '<table class="mr-t nmt"><tr><th>நட்சத்திரம்</th><th>பாதம்</th><th>ராசி</th><th>பொருத்தம்</th><th>பொருந்தாதவை</th></tr>' + rows.map(function (x) {
+    return '<tr><td><b>' + nakTa(x.o) + '</b></td><td>' + x.pads.join(',') + '</td><td>' + rasiTa(x.r) + '</td><td><b>' + x.score + '/10</b><br>' + LB[x.key] + '</td><td style="font-size:11px">' + (x.fail.length ? x.fail.join(', ') : '—') + '</td></tr>';
+  }).join('') + '</table>';
+}
+function nmView() {
+  var q = NM, res = nmCompute(q.who, q.nak, q.pada), known = q.who === 'boy' ? 'ஆண்' : 'பெண்', other = q.who === 'boy' ? 'பெண்' : 'ஆண்';
+  var rs = rasiTa(Math.floor((q.nak * 4 + q.pada - 1) / 9));
+  var shown = res.filter(function (x) { return q.all || x.key === 'good' || x.key === 'ok'; });
+  S._matchShare = '💍 நட்சத்திரப் பொருத்தம்\n' + known + ': ' + nakTa(q.nak) + ' ' + q.pada + 'ஆம் பாதம் (' + rs + ')\nபொருந்தும் ' + other + ' நட்சத்திரங்கள்:\n' + shown.map(function (x) { return (x.key === 'good' ? '✅ ' : '🔸 ') + nakTa(x.o) + ' (பாதம் ' + x.pads.join(',') + ', ' + rasiTa(x.r) + ') ' + x.score + '/10'; }).join('\n') + '\n\n— ' + (S.set.astName || 'Sastha Astro') + ' • ' + (S.set.addr1 || '') + '\n' + (S.set.addr2 || '').replace(/\n/g, ' ');
+  var nopts = A.NAK.map(function (n, i) { return '<option value="' + i + '"' + (i === q.nak ? ' selected' : '') + '>' + n[1] + '</option>'; }).join('');
+  var h = '<div class="card"><h2>திருமணப் பொருத்தம் <span class="sub">நட்சத்திர வாரி</span></h2>' + nmModeSeg() +
+    '<div class="fld"><label>யாருடைய நட்சத்திரம் தெரியும்?</label><div class="seg">' + [['boy', 'ஆண்'], ['girl', 'பெண்']].map(function (o) { return '<button type="button" data-nmw="' + o[0] + '" class="' + (q.who === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
+    '<div class="fld"><label for="nm_nak">' + known + ' நட்சத்திரம்</label><select id="nm_nak">' + nopts + '</select></div>' +
+    '<div class="fld"><label for="nm_pada">பாதம்</label><select id="nm_pada">' + [1, 2, 3, 4].map(function (i) { return '<option value="' + i + '"' + (i === q.pada ? ' selected' : '') + '>' + i + 'ஆம் பாதம்</option>'; }).join('') + '</select><div class="hint">ராசி: ' + rs + '</div></div>' +
+    '<label class="chk"><input type="checkbox" id="nm_all"' + (q.all ? ' checked' : '') + '> பொருந்தாத நட்சத்திரங்களையும் காட்டு</label></div>';
+  h += '<div class="card"><div class="mr-fin good"><b>' + known + ' ' + nakTa(q.nak) + ' ' + q.pada + 'ஆம் பாதம் → பொருந்தும் ' + other + ' நட்சத்திரங்கள்</b></div><div class="tbl-scroll">' + nmTable(res, q.all) + '</div>' +
+    '<div class="note">குறிப்பு: இது நட்சத்திரம்/ராசி அடிப்படையிலான 10 பொருத்தம் மட்டும்; செவ்வாய் தோஷம், தசா சந்திப்பு போன்றவை ஜாதகம் பார்த்தே முடிவு செய்யவும்.</div>' +
+    '<div class="row3 no-print" style="margin-top:8px"><button type="button" class="btn" id="b_pdf3">⬇ PDF</button><button type="button" class="btn s" id="b_wa3">🟢 WhatsApp PDF</button><button type="button" class="btn s" id="b_share3">📤 Share</button></div></div>';
+  h += '<div class="match-print"><div class="jsheet"><div class="jsheet-top"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div></div>' +
+    '<div class="jsheet-zod">' + JS_RASI_GLYPH.map(function (x) { return '<i>' + x + '&#xFE0E;</i>'; }).join('') + '</div>' +
+    '<div class="jsheet-subbar"><em>✦</em>Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi<em>✦</em></div>' +
+    '<div class="jsheet-sec-title"><span>நட்சத்திர வாரி திருமணப் பொருத்தம்</span></div>' +
+    '<div class="mr-fin good"><b>' + known + ': ' + nakTa(q.nak) + ' · ' + q.pada + 'ஆம் பாதம் · ராசி ' + rs + '</b><br>பொருந்தும் ' + other + ' நட்சத்திரங்கள்</div><div class="mr-sec">' + nmTable(res, q.all) + '</div>' +
+    '<div class="jsheet-sign"><span>சுபம்</span><b>' + esc(S.set.astName) + '</b><small>' + esc(S.set.addr2).replace(/\n/g, ' · ') + ' · ' + todayIST().split('-').reverse().join('/') + '</small></div></div></div>';
+  return h;
+}
+function nmModeSeg() {
+  return '<div class="fld" style="margin-top:0"><div class="seg">' + [['p', 'ஜாதகம் வாரி'], ['n', 'நட்சத்திரம் வாரி']].map(function (o) { return '<button type="button" data-nmm="' + o[0] + '" class="' + (NM.mode === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+}
 function viewMatch() {
+  if (NM.mode === 'n') return nmView();
   var opts = function (sel) {
     return '<option value="">-- தேர்வு செய்க --</option>' + S.profiles.map(function (q) { return '<option value="' + q.id + '"' + (sel === q.id ? ' selected' : '') + '>' + esc(q.name || '(பெயர் இல்லை)') + '</option>'; }).join('');
   };
   var h = '<div class="card"><h2>திருமணப் பொருத்தம் <span class="sub">11 Porutham · முழு ஆய்வு</span></h2>' +
     (S.profiles.length < 2 ? '<div class="mut">குறைந்தது 2 ஜாதகங்களை "Birth" tab-ல் சேமிக்கவும்.</div>' : '') +
-    '<div class="fld" style="margin-top:0"><label>பெண் <i>Girl</i></label><select id="m_girl">' + opts(S.girl) + '</select></div>' +
+    nmModeSeg() + '<div class="fld"><label>பெண் <i>Girl</i></label><select id="m_girl">' + opts(S.girl) + '</select></div>' +
     '<div class="fld"><label>ஆண் <i>Boy</i></label><select id="m_boy">' + opts(S.boy) + '</select></div></div>';
   var g = getProf(S.girl), b = getProf(S.boy);
   if (g && b) {
@@ -3244,6 +3296,8 @@ document.addEventListener('click', function (e) {
     if (window.AndroidShare && window.AndroidShare.shareFile) { try { window.AndroidShare.shareFile(b64, fn, 'application/json', 'Sastha Astro Client Book Backup', 'any'); } catch (er) { alert('Backup பிழை: ' + er.message); } return; }
     var a = document.createElement('a'); a.href = 'data:application/json;base64,' + b64; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); return;
   }
+  var nmw = e.target.closest('[data-nmw]'); if (nmw) { NM.who = nmw.dataset.nmw; render(); return; }
+  var nmm = e.target.closest('[data-nmm]'); if (nmm) { NM.mode = nmm.dataset.nmm; render(); return; }
   var ssb = e.target.closest('[data-ssub]');
   if (ssb) { SET_SUB = ssb.getAttribute('data-ssub') || ''; render(); try { window.scrollTo(0, 0); } catch (e2) { } return; }
   var stb = e.target.closest('[data-tab]'); if (stb && stb.getAttribute('data-tab') === 'settings') SET_SUB = '';
@@ -3402,6 +3456,9 @@ document.addEventListener('change', function (e) {
 document.addEventListener('change', function (e) {
   var id = e.target.id;
   if (id === 'f_date' || id === 'f_time') { S.draft[id === 'f_date' ? 'date' : 'time'] = e.target.value; if (id === 'f_date') validateDate(false); if (S.draft.place) { $('#loc_sum').innerHTML = placeSummary(); syncAdv(); } }
+  else if (id === 'nm_nak') { NM.nak = +e.target.value; render(); }
+  else if (id === 'nm_pada') { NM.pada = +e.target.value; render(); }
+  else if (id === 'nm_all') { NM.all = e.target.checked; render(); }
   else if (id === 'm_girl') { S.girl = e.target.value || null; render(); }
   else if (id === 'm_boy') { S.boy = e.target.value || null; render(); }
 });
@@ -3685,7 +3742,7 @@ function bkRestore() {
 /* ---------- 🔔 Local notifications (APK): daily panchangam + special / muhurtham days ---------- */
 var NF_SP = { 30: 'அமாவாசை', 15: 'பௌர்ணமி', 11: 'ஏகாதசி', 26: 'ஏகாதசி', 13: 'பிரதோஷம் (திரயோதசி)', 28: 'பிரதோஷம் (திரயோதசி)', 19: 'சங்கடஹர சதுர்த்தி', 4: 'சதுர்த்தி', 6: 'சஷ்டி', 21: 'சஷ்டி' };
 function nfApk() { return !!(window.AndroidShare && window.AndroidShare.scheduleNotifs); }
-function nfCfg() { var n = S.set.notif || {}; return { on: !!n.on, daily: n.daily !== false, dtime: n.dtime || '06:00', special: n.special !== false, stime: n.stime || '20:00' }; }
+function nfCfg() { return { on: true, daily: true, dtime: '06:00', special: true, stime: '20:00' }; }
 function nfAt(ds, hm, tz) { var a = ds.split('-').map(Number), b = hm.split(':').map(Number); return Date.UTC(a[0], a[1] - 1, a[2], b[0], b[1]) - tz * 3600000; }
 function nfBuild(days) {
   var pl = S.set.place || defaultPlace(), cfg = nfCfg(), out = [], today = todayIST(), now = Date.now(), info = {}, sys = S.q.sys || 'vakkiam';
@@ -3713,16 +3770,40 @@ function nfBuild(days) {
   }
   return out;
 }
+function nfToast(msg) {
+  try {
+    var d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:96px;z-index:99999;background:#0d3b2e;color:#fff;padding:12px 14px;border-radius:6px;font-size:14px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+    document.body.appendChild(d); setTimeout(function () { try { d.remove(); } catch (e) { } }, 4500);
+  } catch (e) { }
+}
 function nfRefresh(quiet) {
   if (!nfApk()) return false;
-  var cfg = nfCfg();
+  var A = window.AndroidShare;
   try {
-    if (!cfg.on) { window.AndroidShare.cancelNotifs(); if (!quiet) alert('Notifications OFF. "ஆம்" தேர்ந்தெடுத்துட்டு மறுபடி சேமி அழுத்துங்க.'); return true; }
-    if (!quiet) window.AndroidShare.notifPermission();
     var list = nfBuild(30);
-    var r = String(window.AndroidShare.scheduleNotifs(JSON.stringify(list)));
-    if (!quiet) alert(r === 'ok' ? '🔔 Notifications ஆன்: அடுத்த 30 நாட்களுக்கு ' + list.length + ' reminders அமைக்கப்பட்டது.\nApp-ஐ ஒவ்வொரு மாதமும் ஒரு முறை திறங்க; அப்போ புதுப்பிக்கப்படும்.' : 'Notification பிழை: ' + r.slice(0, 80));
-    return r === 'ok';
+    var r = String(A.scheduleNotifs(JSON.stringify(list)));
+    var ok = r === 'ok';
+    if (quiet) return ok;
+    if (A.notifPermission) A.notifPermission();
+    setTimeout(function () {
+      try {
+        var en = A.notifEnabled ? A.notifEnabled() : true;
+        if (!en) {
+          if (confirm('Notification permission இல்லை. App Settings-ல் "Notifications" ஐ ON செய்யுங்கள்.\n\nSettings திறக்கவா?')) A.openAppSettings();
+          return;
+        }
+        if (ok) nfToast('✅ Notification Set ஆனது — காலை 6:00 / இரவு 8:00 (' + list.length + ' reminders)');
+        else alert('Notification set ஆகவில்லை: ' + r);
+        if (A.batteryOk && !A.batteryOk()) {
+          setTimeout(function () {
+            if (confirm('App மூடியிருந்தாலும் சரியான நேரத்தில் notification வர, Battery அனுமதி வேண்டும்.\n\n"Allow / No restrictions" தேர்ந்தெடுங்கள். திறக்கவா?')) A.askBattery();
+          }, 1200);
+        }
+      } catch (e2) { }
+    }, 1500);
+    return ok;
   } catch (e) { if (!quiet) alert('Notification பிழை: ' + e.message); return false; }
 }
 function nfSeg(key, cur) {
@@ -3732,20 +3813,13 @@ function nfSeg(key, cur) {
 }
 function nfHTML() {
   if (!nfApk()) return '<div class="hint">Notifications Sastha Astro APK-ல் மட்டும் வேலை செய்யும் (புதிய APK build வேண்டும்).</div>';
-  var c = nfCfg();
-  return '<div class="fld"><label>🔔 Notifications ஆன் பண்ணவா?</label>' + nfSeg('on', c.on) + '</div>' +
-    '<div class="fld"><label>தினசரி பஞ்சாங்கம் (திதி, நட்சத்திரம், ராகு/எமகண்ட/குளிகை)</label>' + nfSeg('daily', c.daily) + '</div>' +
-    '<div class="fld"><label for="nf_dtime">தினசரி நேரம்</label><input id="nf_dtime" type="time" value="' + c.dtime + '"></div>' +
-    '<div class="fld"><label>முகூர்த்த / விசேஷ நாள் — முந்தின நாள் reminder</label>' + nfSeg('special', c.special) + '</div>' +
-    '<div class="fld"><label for="nf_stime">முந்தின நாள் நேரம்</label><input id="nf_stime" type="time" value="' + c.stime + '"></div>' +
-    '<div class="row3" style="margin-top:8px"><button type="button" class="btn" id="nf_save">🔔 சேமி / புதுப்பி</button><button type="button" class="btn s" id="nf_test">🧪 Test</button></div>' +
-    '<div class="hint">இடம்: ' + esc(((S.set.place || defaultPlace() || {}).label || '').split(',')[0]) + ' (Settings-ல் உள்ள இடம்). அடுத்த 30 நாட்களுக்கு alarm அமைக்கப்படும்; phone restart ஆனாலும் தொடரும். முகூர்த்தம்/விசேஷம் app-ன் கணிப்பு படி (பிரதோஷம் = சூரிய உதய திதி அடிப்படை).</div>';
+  var A = window.AndroidShare, en = A.notifEnabled ? A.notifEnabled() : true, bt = A.batteryOk ? A.batteryOk() : true;
+  return '<div class="hint" style="font-size:14px;line-height:1.7"><b>🌅 காலை 6:00</b> — தினசரி பஞ்சாங்கம் (திதி, நட்சத்திரம், ராகு/எமகண்டம்/குளிகை)<br><b>🌙 இரவு 8:00</b> — நாளை முகூர்த்த / விசேஷ நாள் இருந்தால் reminder</div>' +
+    '<div class="hint" style="font-size:14px;line-height:1.8;margin-top:8px">' + (en ? '✅' : '⚠️') + ' Notification permission<br>' + (bt ? '✅' : '⚠️') + ' Background / Battery permission</div>' +
+    '<div class="row3" style="margin-top:10px"><button type="button" class="btn" id="nf_save">🔔 Permission கொடு / Set</button><button type="button" class="btn s" id="nf_test">🧪 Test</button></div>' +
+    '<div class="hint">தானாகவே ON ஆகும்; அடுத்த 30 நாட்களுக்கு set ஆகும். App-ஐ அவ்வப்போது திறந்தால் தானாக புதுப்பிக்கும்.</div>';
 }
-function nfSaveUI() {
-  var g = function (id) { return document.getElementById(id); }, c = nfCfg();
-  S.set.notif = { on: c.on, daily: c.daily, dtime: (g('nf_dtime') || {}).value || '06:00', special: c.special, stime: (g('nf_stime') || {}).value || '20:00' };
-  saveSet(); nfRefresh(false);
-}
+function nfSaveUI() { nfRefresh(false); setTimeout(function () { try { if (SET_SUB === 'D') render(); } catch (e) { } }, 4000); }
 var SET_SUB = '';
 function viewSettings() {
   var s = S.set;
@@ -6676,7 +6750,7 @@ document.addEventListener('focusin', function (e) { if (e.target.id === 's_place
 
 if (!getProf(S.cur) && S.profiles.length) S.cur = S.profiles[0].id;
 render();
-setTimeout(function () { try { nfRefresh(true); } catch (e) { } }, 3500);
+setTimeout(function () { try { if (nfApk()) { if (!S.set.nfAsked) { S.set.nfAsked = 1; saveSet(); nfRefresh(false); } else nfRefresh(true); } } catch (e) { } }, 3500);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { try { nfRefresh(true); } catch (e) { } }, 1500); });
 })();
 </script>
