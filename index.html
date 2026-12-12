@@ -7289,11 +7289,18 @@ function yrBody5(pl, R, ty, edit) {
   else if (t) h += '<div class="yr-np" style="white-space:pre-wrap">' + esc(t) + '</div>';
   return h;
 }
+
+function yrDhHTML(ty, edit) {
+  var t = lsGet('yr_pal_' + ty + '_dh', '') || '', h = '<h3>வருஷ தான்யாதிகள்</h3>';
+  if (edit) h += '<textarea data-yt="dh" data-uy="' + ty + '" rows="12" placeholder="வருஷ தான்யாதிகள் (நெல், கோதுமை, பருப்பு வகைகள் … விலை / விளைச்சல் பலன்) நூலில் உள்ளபடி இங்கே தட்டச்சு செய்யவும் — சேமிக்கப்படும்">' + esc(t) + '</textarea><div class="note" style="font-size:11px">தான்யாதிகள் அட்டவணைக்கான விதிகள் / நூல் தரவு இன்னும் சேர்க்கப்படவில்லை; இங்கே உள்ளிட்டதை PDF-ல் சேர்க்கலாம்.</div>';
+  else h += t ? '<div class="yr-np" style="white-space:pre-wrap">' + esc(t) + '</div>' : '<div class="yr-np">&nbsp;</div>';
+  return h;
+}
 function yrView(pl) {
   var ty = parseInt(S.q.tyear, 10) || parseInt(todayIST().slice(0, 4), 10), R = yrCompute(pl, ty);
   if (!R) return emptyCard('இந்த ஆண்டு கணிக்க முடியவில்லை.');
   R.sara = yrSara(pl, ty, R); R.ecl2 = yrEclipses2(pl, R); R.mak = yrMakara(pl, R);
-  var pg = S.q.yrpg || 'all', P = { 1: yrBody(pl, R) + yrUpaHTML(ty, true) + yrPalHTML(pl, R, ty, true), 2: yrBody2(pl, R) + yrBody2b(pl, R), 3: yrBody3(pl, R), 4: yrBody4(), 5: yrBody5(pl, R, ty, true) };
+  var pg = S.q.yrpg || 'all', P = { 1: yrBody(pl, R) + yrUpaHTML(ty, true) + yrPalHTML(pl, R, ty, true), 2: yrBody2(pl, R) + yrBody2b(pl, R), 3: yrBody3(pl, R), 4: yrBody4() + yrDhHTML(ty, true), 5: yrBody5(pl, R, ty, true) };
   var T = { 1: 'ஆப்தங்கள் · நவநாயகர்', 2: 'நவநாயகர் பலன் · சாரம்', 3: 'கிரஹணம் · மகர சங்கிராந்தி', 4: 'ஆதாய அட்டவணைகள்', 5: 'மகர சங்கிராந்தி முழு பலன்' };
   var sel = pg === 'all' ? ['1', '2', '3', '4', '5'] : [pg];
   var nm = ('Varusha_Panchangam_' + R.tyName + '_' + ty + (pg === 'all' ? '' : '_p' + pg)).replace(/\s+/g, '_');
@@ -7305,7 +7312,7 @@ function yrView(pl) {
     sel.map(function (k) { return '<div class="yr-box">' + P[k] + '</div>'; }).join('<hr class="no-print">') + '</div>';
   h += '<div class="mu-print mp-print"><div class="jsheet"><div class="jsheet-top"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div></div>' +
     '<div class="jsheet-subbar"><em>✦</em>Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi<em>✦</em></div>' +
-    sel.map(function (k, i) { return (i ? '<div class="mp-pg"></div>' : '') + '<div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பஞ்சாங்கம் · ' + T[k] + '</span></div><div class="yr-box">' + (k === '1' ? yrBody(pl, R) + yrUpaHTML(ty, false) + '</div><div class="mp-pg"></div><div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பலன்கள்</span></div><div class="yr-box">' + yrPalHTML(pl, R, ty, false) : (k === '5' ? yrBody5(pl, R, ty, false) : P[k])) + '</div>'; }).join('') +
+    sel.map(function (k, i) { return (i ? '<div class="mp-pg"></div>' : '') + '<div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பஞ்சாங்கம் · ' + T[k] + '</span></div><div class="yr-box">' + (k === '1' ? yrBody(pl, R) + yrUpaHTML(ty, false) + '</div><div class="mp-pg"></div><div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பலன்கள்</span></div><div class="yr-box">' + yrPalHTML(pl, R, ty, false) : (k === '5' ? yrBody5(pl, R, ty, false) : k === '4' ? yrBody4() + yrDhHTML(ty, false) : P[k])) + '</div>'; }).join('') +
     '<div class="pp-note">கணினி கணக்கு; அச்சுப் பஞ்சாங்கத்துடன் வேறுபாடு இருக்கலாம். நாயகர் வாரம் = அந்த நிகழ்வு நடக்கும் ஆங்கில நாளின் கிழமை.</div>' +
     '<div class="jsheet-sign"><span>சுபம்</span><b>' + esc(S.set.astName) + '</b><small>' + esc(S.set.addr2).replace(/\n/g, ' · ') + '</small></div></div></div>';
   return h;
