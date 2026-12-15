@@ -1094,6 +1094,18 @@ button#cb_hbk,button#cb_hrs{height:56px !important;margin-top:0 !important;font-
 .yr-n{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}.yr-n th,.yr-n td{border:1px solid #bcd0c2;padding:4px 5px;text-align:left}.yr-n th{background:var(--accent);color:#fff}
 .yr-box h3{color:#b3123a;text-align:center;margin:10px 0 4px;font-size:15px}
 .mp-print .yr-box{font-size:11px}
+/* v108: wide tables scroll sideways on phone */
+.yr-box{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.yr-box .yr-et{min-width:640px}.yr-box .yr-w{min-width:600px}.yr-box .yr-n.yr-k{min-width:560px}
+.yr-box .yr-et th,.yr-box .yr-et td,.yr-box .yr-w th,.yr-box .yr-w td{white-space:normal;word-break:keep-all}
+.mp-print .yr-box{overflow:visible}.mp-print .yr-box .yr-et,.mp-print .yr-box .yr-w,.mp-print .yr-box .yr-n.yr-k{min-width:0}
+.yr-box .yr-nv td:last-child{white-space:normal}.yr-hint{font-size:12px;color:#6b5a1e;background:#fbf6e6;border-left:3px solid #c59a2a;padding:6px 10px;margin:4px 0 8px;border-radius:0}
+.yr-mk{border:1px solid #bcd0c2;border-left:5px solid #b3123a;background:#fbfdfb;padding:12px 12px;margin:10px 0}
+.yr-mk .mk-h{font-size:17px;font-weight:800;color:#b3123a;text-align:center;margin:0 0 8px}
+.yr-mk p{font-size:15px;line-height:1.85;margin:0 0 10px;text-align:justify}
+.yr-mk p b{color:#b3123a}
+.yr-mk .mk-s{font-size:13px;font-weight:800;color:var(--accent);border-bottom:1px solid #bcd0c2;margin:12px 0 6px;padding-bottom:3px}
+.mp-print .yr-mk p{font-size:11.5px;line-height:1.6;margin:0 0 6px}.mp-print .yr-mk .mk-h{font-size:14px}
 
 /* in-app toast (v98) + button row fixes */
 .app-toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:99999;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #cfdcd2;border-left:5px solid var(--brass);border-radius:6px;padding:10px 10px 10px 12px;box-shadow:0 8px 24px rgba(8,40,30,.28);animation:atin .28s ease-out;max-width:520px;margin:0 auto}
@@ -3415,7 +3427,7 @@ document.addEventListener('click', function (e) {
   }
   if (e.target.closest('#b_wa5') || e.target.closest('#b_share5')) {
     var wa5 = !!e.target.closest('#b_wa5');
-    shareSheetPdf(document.querySelector('.mp-print .jsheet'), S._mpName || 'Panchangam_Sastha', S._mpShare || '', wa5 ? 'whatsapp' : 'any', S._mpShare || '');
+    shareSheetPages(document.querySelector('.mp-print .jsheet'), S._mpName || 'Panchangam_Sastha', S._mpShare || '', wa5 ? 'whatsapp' : 'any', S._mpShare || '');
     return;
   }
   if (e.target.closest('#b_pdf4')) {
@@ -5770,7 +5782,7 @@ function shRender(el, W, cb) {
   var box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:-99999px;top:0;width:' + W + 'px;background:#fff';
   var inner = document.createElement('div'); inner.id = 'app'; inner.style.cssText = 'width:' + W + 'px;max-width:none;padding:0;margin:0';
-  var cl = el.cloneNode(true); cl.removeAttribute('id');
+  var cl = el.cloneNode(true); cl.removeAttribute('id'); [].forEach.call(cl.querySelectorAll('.no-print'), function (n) { n.parentNode && n.parentNode.removeChild(n); });
   cl.style.cssText += ';display:block;width:' + W + 'px;max-width:none;margin:0;box-shadow:none';
   inner.appendChild(cl); box.appendChild(inner); document.body.appendChild(box);
   var H = Math.ceil(Math.max(cl.scrollHeight, cl.offsetHeight)) + 4;
@@ -5824,6 +5836,74 @@ function shareSheetPdf(el, nm, txt, target, fb) {
       window.open('https://wa.me/?text=' + encodeURIComponent(fb || txt), '_blank');
     }, 'image/png');
   });
+}
+
+/* v108: multi-page PDF share (year panchangam) */
+function shPdfMultiB64(cvs) {
+  var parts = [], pos = 0, offs = [];
+  var enc = function (t) { var a = new Uint8Array(t.length); for (var k = 0; k < t.length; k++) a[k] = t.charCodeAt(k) & 255; return a; };
+  var push = function (u) { parts.push(u); pos += u.length; };
+  var str = function (t) { push(enc(t)); };
+  var n = cvs.length, kids = [];
+  for (var i = 0; i < n; i++) kids.push((3 + 3 * i) + ' 0 R');
+  str('%PDF-1.4\n');
+  offs[1] = pos; str('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offs[2] = pos; str('2 0 obj\n<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>\nendobj\n');
+  cvs.forEach(function (cv, i) {
+    var PW = 595, PH = Math.round(595 * cv.height / cv.width), po = 3 + 3 * i;
+    var jb = atob(cv.toDataURL('image/jpeg', 0.8).split(',')[1]), jl = jb.length, jpg = new Uint8Array(jl);
+    for (var q = 0; q < jl; q++) jpg[q] = jb.charCodeAt(q);
+    offs[po] = pos; str(po + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (po + 2) + ' 0 R >> >> /Contents ' + (po + 1) + ' 0 R >>\nendobj\n');
+    var cs = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
+    offs[po + 1] = pos; str((po + 1) + ' 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+    offs[po + 2] = pos; str((po + 2) + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jl + ' >>\nstream\n'); push(jpg); str('\nendstream\nendobj\n');
+  });
+  var xr = pos, nobj = 3 + 3 * n, p10 = function (v) { var t = String(v); while (t.length < 10) t = '0' + t; return t; };
+  str('xref\n0 ' + nobj + '\n0000000000 65535 f \n'); for (var k = 1; k < nobj; k++) str(p10(offs[k]) + ' 00000 n \n');
+  str('trailer\n<< /Size ' + nobj + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n');
+  var all = new Uint8Array(pos), o = 0; parts.forEach(function (u) { all.set(u, o); o += u.length; });
+  var out = '', CH = 0x8000; for (var j = 0; j < all.length; j += CH) out += String.fromCharCode.apply(null, all.subarray(j, j + CH));
+  return btoa(out);
+}
+function shSplitPages(el) {
+  var kids = [].slice.call(el.children), segs = [[]], head = [], tail = [], mode = 'head';
+  kids.forEach(function (k) {
+    var c = k.classList;
+    if (c.contains('pp-note') || c.contains('jsheet-sign')) tail.push(k);
+    else if (c.contains('mp-pg')) segs.push([]);
+    else if (mode === 'head' && !c.contains('jsheet-sec-title')) head.push(k);
+    else { mode = 'body'; segs[segs.length - 1].push(k); }
+  });
+  return segs.filter(function (g) { return g.length; }).map(function (g) {
+    var keep = head.concat(g, tail), c = el.cloneNode(true), rm = [];
+    kids.forEach(function (k, i) { if (keep.indexOf(k) < 0) rm.push(i); });
+    rm.reverse().forEach(function (i) { c.removeChild(c.children[i]); });
+    return c;
+  });
+}
+function shareSheetPages(el, nm, txt, target, fb) {
+  if (!el) return;
+  var pgs = shSplitPages(el);
+  if (pgs.length < 2) { shareSheetPdf(el, nm, txt, target, fb); return; }
+  try { nfToast('PDF தயாராகிறது (' + pgs.length + ' பக்கம்) — சில விநாடிகள் காத்திருக்கவும்…', 'Sastha Astro', '⏳'); } catch (e) { }
+  var cvs = [], i = 0;
+  (function nxt() {
+    if (i >= pgs.length) { fin(); return; }
+    shRender(pgs[i], 760, function (cv) {
+      if (!cv) { try { nfToast('PDF உருவாக்க முடியவில்லை. ஒரு பக்கம் மட்டும் தேர்ந்தெடுத்து முயற்சிக்கவும்.', 'Sastha Astro', '⚠️'); } catch (e) { } return; }
+      cvs.push(cv); i++; setTimeout(nxt, 40);
+    });
+  })();
+  function fin() {
+    var b64; try { b64 = shPdfMultiB64(cvs); } catch (e) { try { nfToast('PDF பிழை: ' + e.message, 'Sastha Astro', '⚠️'); } catch (e2) { } return; }
+    if (window.AndroidShare && window.AndroidShare.shareFile) { try { window.AndroidShare.shareFile(b64, nm + '.pdf', 'application/pdf', txt, target || 'any'); return; } catch (e) { } }
+    try {
+      var bin = atob(b64), u = new Uint8Array(bin.length); for (var q = 0; q < bin.length; q++) u[q] = bin.charCodeAt(q);
+      var f = new File([u], nm + '.pdf', { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) { navigator.share({ files: [f], title: nm, text: txt }).catch(function () { }); return; }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nm + '.pdf'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
+    } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(fb || txt), '_blank'); }
+  }
 }
 
 /* ---------- 🪐 கிரக பெயர்ச்சி (Graha Peyarchi · 2100 வரை) ---------- */
@@ -7566,7 +7646,7 @@ function yrView(pl) {
   var h = '<div class="card"><h2>' + esc(R.tyName) + ' <span class="sub">' + ty + '-' + String(ty + 1).slice(2) + '</span></h2>' + chips +
     '<div class="mp-btns no-print"><button type="button" class="btn" id="b_pdf5">⬇ PDF</button><button type="button" class="btn s" id="b_wa5">🟢 WhatsApp</button><button type="button" class="btn s" id="b_share5">📤 Share</button></div>' +
     '<div class="note no-print" style="margin:0 0 8px">மேலே தேர்ந்தெடுத்த பக்கம் மட்டும் PDF / WhatsApp-ல் வரும்.</div>' +
-    sel.map(function (k) { return '<div class="yr-box">' + P[k] + '</div>'; }).join('<hr class="no-print">') + '</div>';
+    sel.map(function (k) { return '<div class="yr-box">' + ((k === '3' || k === '4') ? '<div class="yr-hint no-print">↔ அட்டவணைகள் அகலமாக இருந்தால் விரலால் பக்கவாட்டில் இழுத்துப் பார்க்கலாம்.</div>' : '') + P[k] + '</div>'; }).join('<hr class="no-print">') + '</div>';
   h += '<div class="mu-print mp-print yr-wmk"><div class="jsheet"><div class="jsheet-top"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div></div>' +
     '<div class="jsheet-subbar"><em>✦</em>Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi<em>✦</em></div>' +
     sel.map(function (k, i) { return (i ? '<div class="mp-pg"></div>' : '') + '<div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பஞ்சாங்கம் · ' + T[k] + '</span></div><div class="yr-box">' + (k === '1' ? yrBody(pl, R) + yrUpaHTML(R) + '</div><div class="mp-pg"></div><div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பலன்கள்</span></div><div class="yr-box">' + yrPalHTML(pl, R, ty) : (k === '5' ? yrBody5(pl, R) : k === '4' ? yrBody4(R) : P[k])) + '</div>'; }).join('') +
@@ -7632,7 +7712,7 @@ var VM={'வெள்ளி':['புஷ்கல','ஈசான்ய திக
 'சூரியன்':['ஆவர்த்த','மஹாமேரு பருவதத்தின் சிகரத்தில்','மூன்று','மேகங்கள் காற்றினால் பீடிக்கப்பட்டு அற்ப ஜலமுள்ளதாக இருக்கும். மழை மத்யமாகவும், விலை அதிகமாகவும் பயிர்கள் மத்யமமாகவும் இருக்கும்.'],
 'செவ்வாய்':['தமோ','வாயு திக்கில்','இரண்டு','மழை நிரந்தரமாய் வருஷிக்கும். சகல ஸஸ்யங்களும் விருத்தியடையும்.'],
 'புதன்':['வாயு','மேற்கு திக்கில்','ஒரு','ஜகத்தில் பயமுண்டாகும். ஸர்வஸஸ்யங்களும் பலிதங்களாக இருக்கும். பூமியில் சுபிக்ஷமும், வியாதி நாசமும் உண்டாகும்.']};
-var VP={15:'பூமியானது அனேக விதங்களான ஸஸ்ய பலன்களால் விசேஷமுள்ளதாய் பலிக்கும். விசேஷமான மழையும் இவ்வருஷத்தில் உண்டாகும். அரசர்களுக்குள் ஒருவருக்கொருவர் கலஹமும், அதனால் பூமியானது கபாலம் குறைத்தலை எலும்புகள் இவைகளுடன் கூடினதாயிருக்கும்.',
+var VP={39:'இவ்வருஷத்தின் மழை மேகம் காளமேகம்.',15:'பூமியானது அனேக விதங்களான ஸஸ்ய பலன்களால் விசேஷமுள்ளதாய் பலிக்கும். விசேஷமான மழையும் இவ்வருஷத்தில் உண்டாகும். அரசர்களுக்குள் ஒருவருக்கொருவர் கலஹமும், அதனால் பூமியானது கபாலம் குறைத்தலை எலும்புகள் இவைகளுடன் கூடினதாயிருக்கும்.',
 16:'ஜனங்கள் ஔஷத சேவிகளாய் பலிப்பார்கள். பூமியானது அதிபலனுடன் கூடினதாயும், உக்ரமான ராஜகலஹத்துடன் கூடினதாயும் பலிக்கும்.',
 17:'இவ்வருஷத்தில் ஜனங்கள் கஷ்ட பலன்களை அடையாமல் தன் குடும்பத்துடன் சந்தோஷத்தை அடைவார்கள். தேவேந்திரனும் தகுந்தபடி மழையை உண்டு பண்ணுவான். சகல ஸஸ்யங்களும் விசேஷமான பலத்தை கொடுக்கும்.',
 18:'எல்லா அரசர்களும் யுத்தத்தில் கஷ்டமடைவார்கள். இதர ஜனங்கள் ஸுகிகளாவார்கள். மேகங்களும் விசேஷமாக வருஷிக்கும். அதனால் ஜனங்கள் சந்தோஷம் அடைவார்கள்.'};
@@ -7651,7 +7731,7 @@ yrPalHTML=function(pl,R,ty){
   var ml=wdName(R,'மேகாதிபதி'),v=VM[ml];
   h+='<h3>வாயுமேக பலன்</h3><div class="yr-np">மேகாதிபதி: <b>'+esc(ml||'')+'</b></div>';
   if(v) h+='<div class="yr-np">'+v[1]+' '+v[0]+' மேகம் மஹாமேரு பருவதத்தில் உற்பத்தியாகிறது. இவ்வருஷம் மழை '+v[2]+' மரக்கால். அதில் ஸமுத்திரத்தில் ஐம்பது சதவிகிதமும், மலைக்காடுகளில் முப்பது சதவிகிதமும், பூமியில் இருபது சதவிகிதமும் இருக்கும். '+v[3]+'</div>';
-  else h+=NOTE('இந்த மேகாதிபதிக்கான நூல் உரை சேர்க்கப்படவில்லை.');
+  else if(ml==='சந்திரன்') h+='<div class="yr-np">மேகாதிபதியாக சந்திரன் இருப்பதால் சீரான, பரவலான மழைப்பொழிவு இருக்கும்.</div><div class="yr-np no-print"><i>(இணையத் தள உரை; புத்தக வாக்கியம் அல்ல)</i></div>'; else h+=NOTE('இந்த மேகாதிபதிக்கான நூல் உரை கிடைக்கவில்லை.');
   /* வருஷ */
   var idx=(((R.Y-1987)%60)+60)%60;
   h+='<h3>வருஷ பலன்</h3><div class="yr-np">'+esc(R.tyName)+' வருஷம்</div>';
@@ -7691,15 +7771,32 @@ var DEVI={2:'மஹோதரீ',4:'மந்தாகினி',5:'மிஸ்
 yrBody5=function(pl,R){
   var m=R.mak,h='<h3>மகர சங்கிராந்தி முழு பலன்</h3>';
   if(!m) return h;
+  var DN=['ஞாயிற்றுக்கிழமை','திங்கட்கிழமை','செவ்வாய்க்கிழமை','புதன்கிழமை','வியாழக்கிழமை','வெள்ளிக்கிழமை','சனிக்கிழமை'];
+  var DV={0:'கோரா',2:'மஹோதரீ',4:'மந்தாகினி',5:'மிஸ்ரை',6:'ராக்ஷஸி'};
+  var DW={0:'நல்ல மழை உண்டாகும்',2:'ராஜ கலகம் உண்டாகும்',4:'சுபிக்ஷம் உண்டாகும்',6:'யுத்த பயம் உண்டாகும்'};
+  var wi=YR_WD.indexOf(m.wd),c=chartAtMs(pl,m.t,R.tz),lg=c.lagna?c.lagna.rasi:null,mr=c.byId.moon.rasi;
+  var hr=new Date(m.t+R.tz*3600000).getUTCHours();
+  var night=(hr<6||hr>=18),kal=night?'இரவு':(hr<12?'காலை':'பகல்');
+  var pk=m.tithi.indexOf('சுக்ல')===0;
   h+='<table class="yr-n"><tr><th>மகர சங்கிரமணம்</th><th>வாரம்</th><th>நட்சத்திரம்</th><th>திதி</th></tr><tr><td><b>'+esc(m.txt)+'</b></td><td>'+esc(m.wd)+'</td><td>'+esc(m.nak)+'</td><td>'+esc(m.tithi)+'</td></tr></table>';
-  var wi=YR_WD.indexOf(m.wd),ln='';
-  if(DEVI[wi]) ln+='சங்கிராந்தி தேவி: <b>'+DEVI[wi]+'</b>. ';
-  if(WDE[wi]) ln+='வாரப் பலன்: <b>'+WDE[wi]+'</b>. ';
-  ln+='பக்ஷம்: '+(m.tithi.indexOf('சுக்ல')===0?'சுப பலன்':'துர்பிக்ஷம்')+'.';
-  h+='<div class="yr-np">'+ln+'</div>';
-  var n=Math.floor(chartAtMs(pl,m.t,R.tz).byId.moon.lon/(360/27)),st=(n-1+27)%27,pos=st,rows='';
+  var p1='<b>'+esc(R.tyName)+'</b> வருஷம் <b>'+esc(m.txt)+'</b> ('+DN[wi]+') '+kal+' காலத்தில், <b>'+esc(m.nak)+'</b>, <b>'+esc(m.tithi)+'</b> திதியில்'+(lg!==null?', <b>'+esc(rasiTa(lg))+'</b> லக்னத்தில்':'')+', சந்திரன் <b>'+esc(rasiTa(mr))+'</b> ராசியில் இருக்கும்போது சூரியன் <b>மகர ராசியில்</b> பிரவேசிக்கிறார். இதுவே மகர சங்கிரமணம்.';
+  var p2='';
+  if(DV[wi]) p2+='இச்சங்கிராந்தி தேவியின் பெயர் <b>'+DV[wi]+'</b>. ';
+  p2+=DN[wi]+(DW[wi]?'யால் '+DW[wi]+'. ':' ஆகும். ');
+  p2+=pk?'சுக்ல பக்ஷத்தால் சுப பலன் உண்டாகும். ':'கிருஷ்ண பக்ஷத்தால் துர்பிக்ஷம் (தானிய விலை உயர்வு) ஏற்படும். ';
+  if(night) p2+='இரவு காலமாகையால் ராணுவத்தினர், காவலர்களுக்குப் பீடை உண்டாகும். ';
+  else if(hr<10) p2+='காலைப் பொழுதாகையால் துவிஜர்களுக்கு (அந்தணர்களுக்கு) நாசம் ஏற்படும். ';
+  var LT={0:1,3:1,6:1,9:1},LS={1:1,4:1,7:1,10:1};
+  var p3='';
+  if(lg!==null){
+    if(LT[lg]) p3+='சர லக்னமாகையால் தானிய விருத்தி உண்டாகும். '; else if(LS[lg]) p3+='ஸ்திர லக்னமாகையால் தானியம் குறையும். ';
+    if(lg===9) p3+='மகர லக்னத்தால் நல்ல மழை உண்டு. '; if(lg===6) p3+='துலா லக்னத்தால் நல்ல மழை பெய்யும். '; if(lg===7) p3+='விருச்சிக லக்னத்தால் மத்திம பலன்; யுத்தம் உண்டாகும். ';
+  }
+  h+='<div class="yr-mk"><div class="mk-h">மகர சங்கிராந்தி பலன்</div><p>'+p1+'</p><p>'+p2+p3+'</p>'+
+    '<div class="no-print yr-hint">வாகனம், வஸ்திரம், ஆபரணம், புஷ்பம், ஆயுதம், ஸ்நானம், குடை, சாமரம், வாத்தியம், பாத்திரம், போஜனம், திக்கு, திருஷ்டி, ஜாதி ஆகிய 14 விவரங்களுக்கு (எந்த கிழமை/நட்சத்திரத்துக்கு எது என்ற) முழு விதி என்னிடம் புத்தகத்தில் இருந்து உறுதியாக இல்லை; தவறான தகவல் வராமல் இருக்க அவற்றை சேர்க்கவில்லை. அந்தப் புத்தகப் பக்கங்கள் (வெவ்வேறு கிழமை/ஆண்டு) அனுப்பினால் சேர்க்கலாம். மேலே உள்ள கிழமை/காலம்/லக்ன பலன்கள் நூல் + இணைய ஜோதிடத் தளங்களின் தொகுப்பு.</div></div>';
+  var n=Math.floor(c.byId.moon.lon/(360/27)),st=(n-1+27)%27,pos=st,rows='';
   MG.forEach(function(g){var a=[];for(var i=0;i<g[1];i++)a.push(nakTa((pos+i)%27));pos+=g[1];rows+='<tr><td><b>'+g[0]+'</b></td><td>'+a.join(', ')+'</td></tr>';});
-  return h+'<h3>நட்சத்திர வாரி பலன்</h3><table class="yr-n"><tr><th>பலன்</th><th>நட்சத்திரங்கள்</th></tr>'+rows+'</table>';
+  return h+'<h3>நட்சத்திர வாரி பலன்</h3><table class="yr-n yr-nv"><tr><th>பலன்</th><th>நட்சத்திரங்கள்</th></tr>'+rows+'</table>';
 };
 /* ஆதாய அட்டவணை */
 var RA={'சனி':[[14,14,1,6,5,6,3,3],[8,8,2,0,7,2,6,3],[11,5,0,4,4,2,6,3],[11,11,4,4,2,6,3,3],[8,14,2,3,5,6,3,3],[12,5,6,4,4,2,6,3],[5,2,0,2,1,2,6,3]],
@@ -7708,7 +7805,7 @@ var NB=[[4,4,2,6,8,2,4,2],[2,6,7,1,4,3,2,3],[8,8,4,4,8,4,8,4],[6,2,1,7,4,5,6,5],
 var NK={'சூரியன்':0,'சந்திரன்':7,'செவ்வாய்':2+1,'புதன்':2};
 yrBody4=function(R){
   var th=function(a){return '<tr>'+a.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'};
-  var tb=function(h,rows,lab){return '<table class="yr-n">'+th(h)+rows.map(function(r,i){return '<tr><td>'+lab[i]+'</td>'+r.map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
+  var tb=function(h,rows,lab){return '<table class="yr-n yr-w">'+th(h)+rows.map(function(r,i){return '<tr><td>'+lab[i]+'</td>'+r.map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
   var out='',raja=wdName(R,'ராஜா'),mant=wdName(R,'மந்திரி');
   var rt=raja==='புதன்'?YR_RASI_AY.map(function(r){return r[1]}):RA[raja];
   out+='<h3>இராசி ஆதாயம்</h3>';
