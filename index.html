@@ -1100,6 +1100,7 @@ button#cb_hbk,button#cb_hrs{height:56px !important;margin-top:0 !important;font-
 .yr-box .yr-et,.yr-box .yr-w,.yr-box .yr-n.yr-k{min-width:0;width:100%;table-layout:auto}
 .yr-box .yr-et th,.yr-box .yr-et td,.yr-box .yr-w th,.yr-box .yr-w td{white-space:normal;word-break:normal;overflow-wrap:anywhere}
 .yr-box .yr-et th,.yr-box .yr-et td{font-size:9px;padding:3px 1px}.yr-box .yr-et td:last-child,.yr-box .yr-w td:last-child{white-space:normal}.yr-box .yr-et td b{white-space:nowrap}
+.yr-box .yr-n tr:last-child td,.yr-box .yr-n tr:last-child th{border:1px solid #bcd0c2}.yr-box .yr-t tr:last-child td{border-bottom:1px solid #d8e2da}
 .yr-box .yr-w th,.yr-box .yr-w td{font-size:9.5px;padding:3px 2px}.yr-box .yr-n.yr-k td{font-size:9.5px;padding:2px 2px}
 .mp-print .yr-box{overflow:visible}.mp-print .yr-box .yr-et,.mp-print .yr-box .yr-w,.mp-print .yr-box .yr-n.yr-k{min-width:0}
 .yr-box .yr-nv td:last-child{white-space:normal}.yr-hint{font-size:12px;color:#6b5a1e;background:#fbf6e6;border-left:3px solid #c59a2a;padding:6px 10px;margin:4px 0 8px;border-radius:0}
@@ -7846,7 +7847,7 @@ yrBody4=function(R){
   else{
     out+='<div class="yr-np">முதல் சுன்னமிருந்தால் வியாதி, இரண்டாவது சுன்னமிருந்தால் பயம், மூன்றாவது சுன்னமிருந்தால் தனவிரயம், மூன்றும் சுன்னமிருந்தால் நிஷ்ப்பலன். மூன்றும் சுன்னமன்றி இருந்தால் விசேஷ பலன் என்று அறிய வேண்டும்.</div>';
     var rows='';for(var i=0;i<9;i++){rows+='<tr>'+[0,9,18].map(function(o){var n=i+o,x=D+n+1;return '<td>'+YR_NAK[n]+'</td><td>'+((x*3)%8)+'</td><td>'+((x*7)%3)+'</td><td>'+((x*3)%5)+'</td>'}).join('')+'</tr>'}
-    out+='<table class="yr-n yr-k">'+rows+'</table>'+NOTE('கந்தாய துருவம் '+D+' (சைத்ர சுக்ல பிரதமை சூரிய உதய திதி+வாரம்+நட்சத்திரம்+யோகம்+கரணம்). நூல் அட்டவணைகளுடன் ஒப்பிடப்பட்டது.');
+    out+='<table class="yr-n yr-k">'+rows+'</table>';
   }
   return out;
 };
