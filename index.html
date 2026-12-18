@@ -1097,8 +1097,10 @@ button#cb_hbk,button#cb_hrs{height:56px !important;margin-top:0 !important;font-
 .mp-print .yr-box{font-size:11px}
 /* v108: wide tables scroll sideways on phone */
 .yr-box{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.yr-box .yr-et{min-width:640px}.yr-box .yr-w{min-width:600px}.yr-box .yr-n.yr-k{min-width:560px}
-.yr-box .yr-et th,.yr-box .yr-et td,.yr-box .yr-w th,.yr-box .yr-w td{white-space:normal;word-break:keep-all}
+.yr-box .yr-et,.yr-box .yr-w,.yr-box .yr-n.yr-k{min-width:0;width:100%;table-layout:auto}
+.yr-box .yr-et th,.yr-box .yr-et td,.yr-box .yr-w th,.yr-box .yr-w td{white-space:normal;word-break:normal;overflow-wrap:anywhere}
+.yr-box .yr-et th,.yr-box .yr-et td{font-size:9px;padding:3px 1px}.yr-box .yr-et td:last-child,.yr-box .yr-w td:last-child{white-space:normal}.yr-box .yr-et td b{white-space:nowrap}
+.yr-box .yr-w th,.yr-box .yr-w td{font-size:9.5px;padding:3px 2px}.yr-box .yr-n.yr-k td{font-size:9.5px;padding:2px 2px}
 .mp-print .yr-box{overflow:visible}.mp-print .yr-box .yr-et,.mp-print .yr-box .yr-w,.mp-print .yr-box .yr-n.yr-k{min-width:0}
 .yr-box .yr-nv td:last-child{white-space:normal}.yr-hint{font-size:12px;color:#6b5a1e;background:#fbf6e6;border-left:3px solid #c59a2a;padding:6px 10px;margin:4px 0 8px;border-radius:0}
 .mk-par{font-size:14px;line-height:1.95;text-align:justify;text-indent:2em;margin:8px 0}.mp-print .mk-par{font-size:11.5px;line-height:1.75}
@@ -7361,9 +7363,9 @@ function yrEclHTML(R) {
       '<div class="yr-np">' + esc(o.vis) + (o.mag ? ' · ' + (o.magLab || 'கிரஹண அளவு') + ': <b>' + o.mag + '</b>' : '') + (o.dur ? ' · கிரஹண காலம்: <b>' + Math.floor(o.dur / 60) + ' மணி ' + (o.dur % 60) + ' நிமிடம்</b>' : '') + '<br>கிரஹண நட்சத்திரம்: <b>' + esc(o.nak) + '</b> · சந்திர ராசி: <b>' + esc(o.rasi) + '</b></div>' +
       '<table class="yr-n yr-et"><tr><th>நிகழ்வு</th><th>ஆங்கில தேதி</th><th>மணி (IST)</th><th>தமிழ் தேதி</th><th>நாழிகை</th><th>நட்சத்திரம்</th><th>தெரிவு</th></tr>' +
       o.rows.map(function (r) { return '<tr><td>' + esc(r.lab) + '</td><td>' + esc(r.en) + '</td><td><b>' + r.clk + '</b></td><td>' + esc(r.ta) + '</td><td>' + esc(r.nz) + '</td><td>' + esc(r.nak) + '</td><td>' + esc(r.vis || '—') + '</td></tr>'; }).join('') + '</table>' +
-      o.notes.map(function (n) { return '<div class="note" style="font-size:11px">' + esc(n) + '</div>'; }).join('') + '</div>';
+      '</div>';
     return h;
-  }).join('') + '<div class="note" style="font-size:11px">நாழிகை = அன்றைய சூரிய உதயத்திலிருந்து (நா = நாழிகை, வி = விநாடி). கிரஹண நேரங்கள் வானியல் (திருக்கணித) கணக்கு; ±2–3 நிமிடம் வேறுபாடு இருக்கலாம். வாக்கிய பஞ்சாங்க நேரத்துடன் சற்று வேறுபடும். தமிழ் தேதி கணினி கணக்கு.</div>';
+  }).join('');
 }
 /* ---- வாக்கிய கிரஹணம் (Laghuprakasika / Vakyakarana Ch.IV rules, own JS implementation) ---- */
 var VK = (function () {
@@ -7479,7 +7481,7 @@ function vkEclHTML(R) {
       '<div class="yr-np">' + esc(o.vis) + (o.mag ? ' · கிரஹண அளவு: <b>' + o.mag + '</b>' : '') + (o.dur ? ' · காலம்: <b>' + Math.floor(o.dur / 60) + ' மணி ' + (o.dur % 60) + ' நிமிடம்</b>' : '') + '<br>நட்சத்திரம்: <b>' + esc(o.nak) + '</b> · சந்திர ராசி: <b>' + esc(o.rasi) + '</b></div>' +
       '<table class="yr-n yr-et"><tr><th>நிகழ்வு</th><th>ஆங்கில தேதி</th><th>மணி (IST)</th><th>நாழிகை</th><th>தெரிவு</th></tr>' +
       o.rows.map(function (r) { return '<tr><td>' + esc(r.lab) + '</td><td>' + esc(r.en) + '</td><td><b>' + r.clk + '</b></td><td>' + esc(r.nz) + '</td><td>' + esc(r.vis || '—') + '</td></tr>'; }).join('') + '</table></div>';
-  }).join('') + '<div class="note" style="font-size:11px">இது லகுப்ரகாசிகை (சுந்தரராஜர்) கிரஹண விதிகளின் படி; புத்தக உதாரணங்களில் நாழிகை-விநாடியில் சில விநாடி வேறுபடும். மேலே உள்ள திருக்கணித நேரத்துடன் சற்று வேறுபடலாம்.</div>';
+  }).join('');
 }
 
 function yrVratha(pl, R) {
@@ -7507,7 +7509,7 @@ function yrVrHTML(R) {
   if (!R.vr || !R.vr.length) return '';
   var h = '<h3>விரத நாட்கள் (வாக்கிய திதி)</h3><table class="yr-n yr-et"><tr><th>தேதி</th><th>கிழமை</th><th>தமிழ் தேதி</th><th>விரதம்</th><th>நட்சத்திரம்</th></tr>';
   h += R.vr.map(function (r) { return '<tr><td>' + r.d + '</td><td>' + r.wd + '</td><td>' + esc(r.ta) + '</td><td>' + esc(r.v) + '</td><td>' + esc(r.nak) + '</td></tr>'; }).join('') + '</table>';
-  return h + '<div class="note" style="font-size:11px">திதி: ஏகாதசி - சூரிய உதயம்; பிரதோஷம் - மாலை; சங்கடஹர - சந்திர உதயம்; அமாவாசை - அபராஹ்ணம்; பௌர்ணமி - மாலை; ஷஷ்டி - பகல். திதி இரு நாட்கள் வந்தால் முதல் நாள் காட்டப்படும்; பஞ்சாங்கத்துடன் ஒத்துப் பார்க்கவும்.</div>';
+  return h;
 }
 
 function yrEclipses(pl, R) {
@@ -7552,9 +7554,7 @@ function yrMakara(pl, R) {
 function yrGrid(arr, n) { var h = '<table class="yr-g">'; for (var r = 0; r < arr.length / n; r++) { h += '<tr>' + arr.slice(r * n, r * n + n).map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; } return h + '</table>'; }
 function yrBody3(pl, R) {
   var h = '<h3>கிரஹணம்</h3>' + yrEclHTML(R); h += vkEclHTML(R); h += yrVrHTML(R);
-  var m = R.mak;
-  h += '<h3>மகர சங்கிராந்தி</h3>' + (m ? '<div class="yr-np">மகர சங்கிரமணம்: <b>' + esc(m.txt) + '</b> · நட்சத்திரம்: ' + esc(m.nak) + ' · திதி: ' + esc(m.tithi) + '</div>' : '') +
-    '<div class="yr-two2"><div><div class="yr-ct">ஸ்ரீ ராமசக்கிரம்</div><div class="yr-sg">' + yrGrid([9, 16, 5, 4, 7, 2, 11, 14, 12, 13, 8, 1, 6, 3, 10, 15], 4) + '</div><ol class="yr-ol">' + YR_RAMA.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>' +
+  h += '<div class="yr-two2"><div><div class="yr-ct">ஸ்ரீ ராமசக்கிரம்</div><div class="yr-sg">' + yrGrid([9, 16, 5, 4, 7, 2, 11, 14, 12, 13, 8, 1, 6, 3, 10, 15], 4) + '</div><ol class="yr-ol">' + YR_RAMA.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>' +
     '<div><div class="yr-ct">ஸ்ரீ சீதாசக்கிரம்</div><div class="yr-sg">' + yrGrid([2, 9, 4, 7, 5, 3, 6, 1, 8], 3) + '</div><ol class="yr-ol">' + YR_SITA.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div></div>' +
     '<div class="yr-np">இவைகளைப் பார்க்கும் விதம்: ஸ்நானஞ் செய்து தன் இஷ்ட தேவதையைப் பக்தியுடன் தியானித்து கண்களை மூடிக்கொண்டு ஒரு புஷ்பத்தால் இச்சக்கிரத்திலுள்ள லெக்கங்களில் ஒன்றைத் தொட்டு அந்த லெக்க பலனை அறியவும்.</div>';
   return h;
@@ -7572,7 +7572,7 @@ function yrBody4() {
 function yrBody2b(pl, R) {
   var t = '';
   R.sara.forEach(function (x) { var k = YR_SARA_T[x.p + '|' + rasiTa(x.r)]; if (k) t += '<div class="yr-np"><b>' + x.p + ' – ' + esc(rasiTa(x.r)) + ' ராசி சார பலன்:</b> ' + esc(k) + '</div>'; });
-  return t ? '<h3>சார பலன்</h3>' + t + '<div class="note" style="font-size:11px">மற்ற கிரக–ராசி அமைப்புகளுக்கான நூல் உரை இன்னும் சேர்க்கப்படவில்லை.</div>' : '';
+  return t ? '<h3>சார பலன்</h3>' + t  : '';
 }
 
 var YR_UPA = ['குதிரைகளுக்கு', 'யானைகளுக்கு', 'பசுக்களுக்கு', 'பிரஜைகளுக்கு', 'ஒட்டகைகளுக்கு', 'பக்ஷிகளுக்கு', 'விருக்ஷங்களுக்கு', 'சர்ப்பங்களுக்கு', 'கிரஹங்களுக்கு'];
@@ -7648,7 +7648,7 @@ function yrView(pl) {
   var h = '<div class="card"><h2>' + esc(R.tyName) + ' <span class="sub">' + ty + '-' + String(ty + 1).slice(2) + '</span></h2>' + chips +
     '<div class="mp-btns no-print"><button type="button" class="btn" id="b_pdf5">⬇ PDF</button><button type="button" class="btn s" id="b_wa5">🟢 WhatsApp</button><button type="button" class="btn s" id="b_share5">📤 Share</button></div>' +
     '<div class="note no-print" style="margin:0 0 8px">மேலே தேர்ந்தெடுத்த பக்கம் மட்டும் PDF / WhatsApp-ல் வரும்.</div>' +
-    sel.map(function (k) { return '<div class="yr-box">' + ((k === '3' || k === '4') ? '<div class="yr-hint no-print">↔ அட்டவணைகள் அகலமாக இருந்தால் விரலால் பக்கவாட்டில் இழுத்துப் பார்க்கலாம்.</div>' : '') + P[k] + '</div>'; }).join('<hr class="no-print">') + '</div>';
+    sel.map(function (k) { return '<div class="yr-box">' + '' + P[k] + '</div>'; }).join('<hr class="no-print">') + '</div>';
   h += '<div class="mu-print mp-print yr-wmk"><div class="jsheet"><div class="jsheet-top"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div></div>' +
     '<div class="jsheet-subbar"><em>✦</em>Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi<em>✦</em></div>' +
     sel.map(function (k, i) { return (i ? '<div class="mp-pg"></div>' : '') + '<div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பஞ்சாங்கம் · ' + T[k] + '</span></div><div class="yr-box">' + (k === '1' ? yrBody(pl, R) + yrUpaHTML(R) + '</div><div class="mp-pg"></div><div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பலன்கள்</span></div><div class="yr-box">' + yrPalHTML(pl, R, ty) : (k === '5' ? yrBody5(pl, R) : k === '4' ? yrBody4(R) : P[k])) + '</div>'; }).join('') +
