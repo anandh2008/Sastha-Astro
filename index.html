@@ -7815,21 +7815,39 @@ yrBody5=function(pl,R){
   return h+'<p class="mk-par">'+MKT[wi]+' '+mkTail(wi,pk,n,night)+g+'</p>';
 };
 /* ஆதாய அட்டவணை */
-var RA={'சனி':[[14,14,1,6,5,6,3,3],[8,8,2,0,7,2,6,3],[11,5,0,4,4,2,6,3],[11,11,4,4,2,6,3,3],[8,14,2,3,5,6,3,3],[12,5,6,4,4,2,6,3],[5,2,0,2,1,2,6,3]],
-'சூரியன்':[[2,14,3,0,5,6,3,3],[11,5,0,4,4,2,6,3],[14,2,2,5,1,2,6,3],[14,8,6,5,6,3,3,3],[11,11,4,4,2,6,3,3],[5,5,1,1,4,2,6,3],[8,14,2,3,5,6,3,3]]};
 var NB=[[4,4,2,6,8,2,4,2],[2,6,7,1,4,3,2,3],[8,8,4,4,8,4,8,4],[6,2,1,7,4,5,6,5],[4,4,6,2,8,6,4,6],[2,6,3,5,4,7,2,7],[8,8,8,8,8,8,8,8],[6,2,5,3,4,1,6,1]];
-var NK={'சூரியன்':0,'சந்திரன்':7,'செவ்வாய்':2+1,'புதன்':2};
+var NK={'சூரியன்':0,'சந்திரன்':7,'செவ்வாய்':3,'புதன்':2,'வெள்ளி':5};
+/* இராசி ஆதாயம் — கதிர் எண் சூத்திரம் (நூல் அட்டவணைகளுடன் சரிபார்க்கப்பட்டது) */
+var RA_KT={'சூரியன்':6,'சந்திரன்':2,'செவ்வாய்':8,'புதன்':17,'வியாழன்':19,'குரு':19,'வெள்ளி':21,'சனி':10};
+var RA_LL=[8,21,17,2,6,19,10];
+var RA_BOOK={'2001|சந்திரன்':[[5,11,5,1,2,6,3,3],[4,2,2,5,1,2,6,3],[2,2,6,6,5,6,3,3],[2,8,1,2,6,3,3,3],[14,8,6,5,6,3,3,3],[8,2,2,5,1,2,6,3],[11,11,4,4,2,6,3,3]]};
+function raRow(s){var t=3*s+5,q=Math.floor(t/15),o=[t%15||15];t=3*q+5;o.push(t%15||15);t=3*s+3;for(var i=0;i<6;i++){o.push(t%7);t=3*Math.floor(t/7)+3}return o}
+function raTable(raja,Y){if(RA_BOOK[Y+'|'+raja])return {rows:RA_BOOK[Y+'|'+raja],book:true};if(raja==='புதன்'&&Y===2020)return {rows:YR_RASI_AY.map(function(r){return r[1]}),book:true};if(RA_KT[raja]===undefined)return null;return {rows:RA_LL.map(function(l){return raRow(l+RA_KT[raja])}),book:false}}
+/* கந்தாய துருவம் = திதி(1)+கிழமை+நட்சத்திரம்+யோகம்+கரணம் (சைத்ர சுக்ல பிரதமை சூரிய உதயம்) */
+var KAR_N={'Bava':1,'Balava':2,'Kaulava':3,'Taitila':4,'Gara':5,'Vanija':6,'Vishti (Bhadra)':7,'Shakuni':8,'Chatushpada':9,'Naga':10,'Kimstughna':11};
+var yrKD={};
+function yrKandD(pl,Y){var key=Y+'|'+(pl.lat||0)+'|'+(pl.lon||0)+'|'+(S.q.sys||'vakkiam');if(yrKD[key]!==undefined)return yrKD[key];var tz=pl.tz!=null?pl.tz:5.5,d=null;try{var meena=yrIngress(pl,330,Date.UTC(Y,2,1)-tz*3600000,tz);if(meena){var prevE=null;for(var i=0;i<40;i++){var ds=addDays(new Date(meena+tz*3600000).toISOString().slice(0,10),i),p=sunriseChart(pl,ds).c.panchang;if(p.tithiNo===1||(p.tithiNo===2&&prevE===30)){d=1+(p.vaara+1)+(p.nakshatra+1)+(p.yogaNo+1)+(KAR_N[p.karana[0]]||0);break}prevE=p.tithiNo}}}catch(e){}return yrKD[key]=d}
 yrBody4=function(R){
   var th=function(a){return '<tr>'+a.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'};
   var tb=function(h,rows,lab){return '<table class="yr-n yr-w">'+th(h)+rows.map(function(r,i){return '<tr><td>'+lab[i]+'</td>'+r.map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
-  var out='',raja=wdName(R,'ராஜா'),mant=wdName(R,'மந்திரி');
-  var rt=raja==='புதன்'?YR_RASI_AY.map(function(r){return r[1]}):RA[raja];
+  var out='',raja=wdName(R,'ராஜா'),mant=wdName(R,'மந்திரி'),pl=qPlace(),Y=R.Y;
   out+='<h3>இராசி ஆதாயம்</h3>';
-  out+=rt?tb(['இராசிகள்','ஆதாயம்','விரயம்','ஆரோக்கியம்','அனாரோக்கியம்','இராஜபூஜிதை','இராஜகோபம்','சுகம்','துக்கம்'],rt,YR_RASI_AY.map(function(r){return r[0]})):(function(){var KT={'சூரியன்':6,'சந்திரன்':2,'செவ்வாய்':8,'புதன்':17,'வியாழன்':19,'குரு':19,'வெள்ளி':21,'சனி':10},LL=[8,21,17,2,6,19,10];if(KT[raja]===undefined)return NOTE('ராஜா '+esc(raja||'')+' ஆண்டுக்கான இராசி ஆதாய அட்டவணை சேர்க்கப்படவில்லை.');var rr=LL.map(function(l){var t=(l+KT[raja])*3+5,q=Math.floor(t/15);return [t%15||15,((q*3+5)%15)||15]});return tb(['இராசிகள்','ஆதாயம்','விரயம்'],rr,YR_RASI_AY.map(function(r){return r[0]}))+NOTE('ராஜா '+esc(raja)+' ஆண்டுக்கு ஆதாயம்–விரயம் மட்டும் கணக்கிடப்பட்டது (கதிர் எண் முறை; நூல் அட்டவணைகளுடன் சனி, சூரியன், புதன் ராஜாக்களுக்கு ஒப்பிட்டுச் சரிபார்க்கப்பட்டது). மற்ற 6 நிரல்கள் நூலில் இருந்து சேர்க்கப்படவில்லை.')})();
+  var rt=raTable(raja,Y);
+  if(rt){out+=tb(['இராசிகள்','ஆதாயம்','விரயம்','ஆரோக்கியம்','அனாரோக்கியம்','இராஜபூஜிதை','இராஜகோபம்','சுகம்','துக்கம்'],rt.rows,YR_RASI_AY.map(function(r){return r[0]}));
+    if(!rt.book)out+=NOTE('ராஜா '+esc(raja)+' ஆண்டுக்கான இராசி ஆதாய அட்டவணை கதிர் எண் சூத்திரப்படி கணக்கிடப்பட்டது (நூல் அட்டவணைகளுடன் ஒப்பிடப்பட்டது; அச்சுப்பிழையால் ஓரிரு எண்கள் மாறுபடலாம்).')}
+  else out+=NOTE('ராஜா '+esc(raja||'')+' ஆண்டுக்கான இராசி ஆதாய அட்டவணை சேர்க்கப்படவில்லை.');
   out+='<h3>நக்ஷத்திர ஆதாயம்</h3>';
   var k=NK[mant];
   if(k!==undefined){var nr=[];for(var i=0;i<8;i++)nr.push(NB[(i+k)%8]);out+=tb(['நக்ஷத்திரங்கள்','ஆதாயம்','விரயம்','ஆரோ','அனாரோ','சுபம்','அசுபம்','அலைச்சல்','இருப்பு'],nr,YR_NAK_AY.map(function(r){return r[0]}));}
   else out+=NOTE('மந்திரி '+esc(mant||'')+' ஆண்டுக்கான நக்ஷத்திர ஆதாய அட்டவணை சேர்க்கப்படவில்லை.');
+  var D=pl?yrKandD(pl,Y):null;
+  out+='<h3>கந்தாய பலன்</h3>';
+  if(D===null)out+=NOTE('இந்த ஆண்டுக்கான கந்தாய துருவம் கணிக்க முடியவில்லை.');
+  else{
+    out+='<div class="yr-np">முதல் சுன்னமிருந்தால் வியாதி, இரண்டாவது சுன்னமிருந்தால் பயம், மூன்றாவது சுன்னமிருந்தால் தனவிரயம், மூன்றும் சுன்னமிருந்தால் நிஷ்ப்பலன். மூன்றும் சுன்னமன்றி இருந்தால் விசேஷ பலன் என்று அறிய வேண்டும்.</div>';
+    var rows='';for(var i=0;i<9;i++){rows+='<tr>'+[0,9,18].map(function(o){var n=i+o,x=D+n+1;return '<td>'+YR_NAK[n]+'</td><td>'+((x*3)%8)+'</td><td>'+((x*7)%3)+'</td><td>'+((x*3)%5)+'</td>'}).join('')+'</tr>'}
+    out+='<table class="yr-n yr-k">'+rows+'</table>'+NOTE('கந்தாய துருவம் '+D+' (சைத்ர சுக்ல பிரதமை சூரிய உதய திதி+வாரம்+நட்சத்திரம்+யோகம்+கரணம்). நூல் அட்டவணைகளுடன் ஒப்பிடப்பட்டது.');
+  }
   return out;
 };
 yrDhHTML=function(R){return ''};
