@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3d2e">
 <meta name="author" content="G.M.Dharmaraja">
-<title>Sastha Astro</title>
-<meta name="claude:search" content="Tamil Vedic astrology app with birth charts, dasha, monthly and yearly Tamil panchangam, and Makara Sankranti palan. Enter birth details or a year and read the results; green and brass colour scheme. Also known as a jathagam or panchangam app.">
+<title>Sastha Astro</title><meta name="claude:search" content="Tamil Vedic astrology app with birth charts, dasha, monthly and yearly Tamil panchangam, and Makara Sankranti palan. Enter birth details or a year and read the results; green and brass colour scheme. Also known as a jathagam or panchangam app.">
 <style>
 :root{
   --bg:#f6f7f9;
@@ -1100,6 +1099,7 @@ button#cb_hbk,button#cb_hrs{height:56px !important;margin-top:0 !important;font-
 .yr-box .yr-et,.yr-box .yr-w,.yr-box .yr-n.yr-k{min-width:0;width:100%;table-layout:auto}
 .yr-box .yr-et th,.yr-box .yr-et td,.yr-box .yr-w th,.yr-box .yr-w td{white-space:normal;word-break:normal;overflow-wrap:anywhere}
 .yr-box .yr-et th,.yr-box .yr-et td{font-size:9px;padding:3px 1px}.yr-box .yr-et td:last-child,.yr-box .yr-w td:last-child{white-space:normal}.yr-box .yr-et td b{white-space:nowrap}
+.yr-box .yr-ft{margin:0 0 6px}.yr-box .yr-ft td{font-size:10.5px;padding:3px 4px;vertical-align:top;white-space:normal;text-align:left}.yr-box .yr-ft td:first-child{width:11%;text-align:center}.yr-box .yr-ft td:nth-child(2){width:25%;white-space:nowrap}.yr-box .yr-ft td:nth-child(3){width:15%}.yr-box .yr-ft td:last-child{white-space:normal;text-align:left}.yr-box .yr-ft th.yr-ftm{background:#1f5c3a;color:#fff;text-align:center;font-size:11.5px;padding:4px}.yr-f2{width:100%;border-collapse:separate;border-spacing:5px 0;table-layout:fixed}.yr-box .yr-f2>tbody>tr>td{vertical-align:top;width:50%;border:0;padding:0}.yr-box .yr-f2 .yr-ft td{font-size:8.6px;padding:2px 3px}.yr-box .yr-f2 .yr-ft th.yr-ftm{font-size:9.4px;padding:3px}
 .yr-box .yr-n tr:last-child td,.yr-box .yr-n tr:last-child th{border:1px solid #bcd0c2}.yr-box .yr-t tr:last-child td{border-bottom:1px solid #d8e2da}
 .yr-box .yr-w th,.yr-box .yr-w td{font-size:9.5px;padding:3px 2px}.yr-box .yr-n.yr-k td{font-size:9.5px;padding:2px 2px}
 .mp-print .yr-box{overflow:visible}.mp-print .yr-box .yr-et,.mp-print .yr-box .yr-w,.mp-print .yr-box .yr-n.yr-k{min-width:0}
@@ -7641,22 +7641,136 @@ function yrView(pl) {
   if (!R) return emptyCard('இந்த ஆண்டு கணிக்க முடியவில்லை.');
   R.sara = yrSara(pl, ty, R); R.ecl2 = yrEclipses2(pl, R); try { R.ecl3 = vkEclipses(pl, R); } catch (e) { R.ecl3 = []; } try { R.vr = yrVratha(pl, R); } catch (e) { R.vr = []; } R.mak = yrMakara(pl, R);
   var pg = S.q.yrpg || 'all', P = { 1: yrBody(pl, R) + yrUpaHTML(R) + yrPalHTML(pl, R, ty), 2: yrBody2(pl, R) + yrBody2b(pl, R), 3: yrBody3(pl, R), 4: yrBody4(R), 5: yrBody5(pl, R) };
-  var T = { 1: 'ஆப்தங்கள் · நவநாயகர்', 2: 'நவநாயகர் பலன் · சாரம்', 3: 'கிரஹணம் · மகர சங்கிராந்தி', 4: 'ஆதாய அட்டவணைகள்', 5: 'மகர சங்கிராந்தி முழு பலன்' };
-  var sel = pg === 'all' ? ['1', '2', '3', '4', '5'] : [pg];
+  if (pg === 'all' || pg === '6') { try { P[6] = yrBody6(pl, R); } catch (e) { P[6] = emptyCard('பண்டிகைகள் கணிக்க முடியவில்லை.'); } }
+  var T = { 1: 'ஆப்தங்கள் · நவநாயகர்', 2: 'நவநாயகர் பலன் · சாரம்', 3: 'கிரஹணம் · மகர சங்கிராந்தி', 4: 'ஆதாய அட்டவணைகள்', 5: 'மகர சங்கிராந்தி முழு பலன்', 6: 'முக்கியப் பண்டிகைகள்' };
+  var sel = pg === 'all' ? ['1', '2', '3', '4', '5', '6'] : [pg];
   var nm = ('Varusha_Panchangam_' + R.tyName + '_' + ty + (pg === 'all' ? '' : '_p' + pg)).replace(/\s+/g, '_');
   S._mpName = nm; S._mpShare = '🔱 ' + R.tyName + ' வருஷ பஞ்சாங்கம் — ' + (pg === 'all' ? 'முழுவதும்' : T[pg]);
-  var chips = '<div class="chips no-print" style="margin:6px 0">' + [['1', '1 · முன் பக்கம்'], ['2', '2 · பலன் & சாரம்'], ['3', '3 · கிரஹணம்'], ['4', '4 · அட்டவணை'], ['5', '5 · மகர முழு பலன்'], ['all', 'அனைத்தும்']].map(function (c) { return '<button type="button" class="chip' + (pg === c[0] ? ' on' : '') + '" data-qset="yrpg" data-val="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+  var chips = '<div class="chips no-print" style="margin:6px 0">' + [['1', '1 · முன் பக்கம்'], ['2', '2 · பலன் & சாரம்'], ['3', '3 · கிரஹணம்'], ['4', '4 · அட்டவணை'], ['5', '5 · மகர முழு பலன்'], ['6', '6 · பண்டிகைகள்'], ['all', 'அனைத்தும்']].map(function (c) { return '<button type="button" class="chip' + (pg === c[0] ? ' on' : '') + '" data-qset="yrpg" data-val="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
   var h = '<div class="card"><h2>' + esc(R.tyName) + ' <span class="sub">' + ty + '-' + String(ty + 1).slice(2) + '</span></h2>' + chips +
     '<div class="mp-btns no-print"><button type="button" class="btn" id="b_pdf5">⬇ PDF</button><button type="button" class="btn s" id="b_wa5">🟢 WhatsApp</button><button type="button" class="btn s" id="b_share5">📤 Share</button></div>' +
     '<div class="note no-print" style="margin:0 0 8px">மேலே தேர்ந்தெடுத்த பக்கம் மட்டும் PDF / WhatsApp-ல் வரும்.</div>' +
     sel.map(function (k) { return '<div class="yr-box">' + '' + P[k] + '</div>'; }).join('<hr class="no-print">') + '</div>';
   h += '<div class="mu-print mp-print yr-wmk"><div class="jsheet"><div class="jsheet-top"><div class="jsheet-header"><img src="' + DEITY_LEFT_B64 + '" alt=""><div class="jsheet-title"><h1>' + esc(S.set.astName) + '</h1><div class="astro-name">' + esc(S.set.addr1) + '</div><div class="addr">' + esc(S.set.addr2).replace(/\n/g, '<br>') + '</div></div><img src="' + DEITY_RIGHT_B64 + '" alt=""></div></div>' +
     '<div class="jsheet-subbar"><em>✦</em>Sri Dharmasastha Jothidar Illam • G.M.Dharmaraja • Tenkasi<em>✦</em></div>' +
-    sel.map(function (k, i) { return (i ? '<div class="mp-pg"></div>' : '') + '<div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பஞ்சாங்கம் · ' + T[k] + '</span></div><div class="yr-box">' + (k === '1' ? yrBody(pl, R) + yrUpaHTML(R) + '</div><div class="mp-pg"></div><div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பலன்கள்</span></div><div class="yr-box">' + yrPalHTML(pl, R, ty) : (k === '5' ? yrBody5(pl, R) : k === '4' ? yrBody4(R) : P[k])) + '</div>'; }).join('') +
+    sel.map(function (k, i) { return (i ? '<div class="mp-pg"></div>' : '') + '<div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பஞ்சாங்கம் · ' + T[k] + '</span></div><div class="yr-box">' + (k === '1' ? yrBody(pl, R) + yrUpaHTML(R) + '</div><div class="mp-pg"></div><div class="jsheet-sec-title"><span>' + esc(R.tyName) + ' வருஷ பலன்கள்</span></div><div class="yr-box">' + yrPalHTML(pl, R, ty) : (k === '5' ? yrBody5(pl, R) : k === '4' ? yrBody4(R) : k === '6' ? yrBody6(pl, R, true) : P[k])) + '</div>'; }).join('') +
     '<div class="pp-note">கணினி கணக்கு; அச்சுப் பஞ்சாங்கத்துடன் வேறுபாடு இருக்கலாம். நாயகர் வாரம் = அந்த நிகழ்வு நடக்கும் ஆங்கில நாளின் கிழமை.</div>' +
     '<div class="jsheet-sign"><span>சுபம்</span><b>' + esc(S.set.astName) + '</b><small>' + esc(S.set.addr2).replace(/\n/g, ' · ') + '</small></div></div></div>';
   return h;
 }
+/* ===== v119: முக்கியப் பண்டிகைகள் (பக்கம் 6) ===== */
+function yrFDays(pl,Y){
+ var D=function(a,b){var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/86400000)};
+ var S=[],k;
+ for(k=9;k<12;k++)S.push([mpMonthStart(pl,Y-1,k),k-12]);
+ for(k=0;k<12;k++)S.push([mpMonthStart(pl,Y,k),k]);
+ for(k=0;k<3;k++)S.push([mpMonthStart(pl,Y+1,k),12+k]);
+ var y0=S[3][0],y1=S[15][0],out=[],si=0,tz=pl.tz!=null?pl.tz:5.5;
+ var P=function(ms){var p=chartAtMs(pl,ms,tz).panchang;return [p.tithiNo,p.nakshatra]};
+ for(var ds=addDays(y0,-36);D(ds,addDays(y1,36))>=0;ds=addDays(ds,1)){
+  while(si<S.length-1&&D(S[si+1][0],ds)>=0)si++;
+  var di=dayInfo(pl,ds),sr=di.sr,ss=di.ss,a=P(sr+60000),b=P((sr+ss)/2),c=P(ss),d=P(ss+(86400000-(ss-sr))/2);
+  var ai=S[si][1];
+  out.push({ds:ds,wd:di.wd,tm:((ai%12)+12)%12,td:D(S[si][0],ds)+1,iy:(D(y0,ds)>=0&&D(ds,y1)>0),t:[a[0],b[0],c[0],d[0]],n:[a[1],b[1],c[1],d[1]],lm:-1,adh:false});
+ }
+ var n=out.length,nm=[],i,q;
+ for(i=0;i<n-1;i++){if(out[i].t[0]>=26&&out[i+1].t[0]<=5)nm.push(i)}
+ for(k=0;k<nm.length;k++){var i0=nm[k],j=k+1<nm.length?nm[k+1]:n-1,L=(out[i0].tm+1)%12,adh=k+1<nm.length&&out[nm[k+1]].tm===out[i0].tm;
+  out[i0].nmL=L;out[i0].nmAdh=adh;
+  for(q=i0+1;q<=j&&q<n;q++){out[q].lm=L;out[q].adh=adh}}
+ return {Y:Y,y0:y0,y1:y1,days:out};
+}
+function yrFest(pl,Y){
+ var F=yrFDays(pl,Y),d=F.days,res=[],i;
+ var add=function(x,nm){res.push({ds:x.ds,tm:x.tm,td:x.td,wd:x.wd,nm:nm})};
+ var inY=function(x){return x.iy};
+ var by=function(f){return d.filter(function(x){return inY(x)&&f(x)})};
+ var lmP=function(L,t,s){return function(x){return x.lm===L&&!x.adh&&x.t[s]===t}};
+ var nkP=function(m,nk,s){return function(x){return x.tm===m&&x.n[s]===nk}};
+ var tP=function(m,t,s){return function(x){return x.tm===m&&x.t[s]===t}};
+ var rule=function(nm,f,s,alt){var m=by(f(s));if(!m.length&&alt!=null)m=by(f(alt));m=m.filter(function(x,q){var nx=m[q+1];return !(nx&&addDays(x.ds,1)===nx.ds)});m.forEach(function(x){add(x,nm)});return m};
+ var idx=function(ds){for(var q=0;q<d.length;q++)if(d[q].ds===ds)return q;return -1};
+ /* தமிழ் தேதி */
+ by(function(x){return x.tm===0&&x.td===1}).forEach(function(x){add(x,'தமிழ் வருடப்பிறப்பு'),add(x,'விஷு புண்ய காலம்')});
+ d.forEach(function(x,q){if(!inY(x))return;var nx=d[q+1];
+  if(nx&&x.tm===8&&nx.tm===9)add(x,'போகிப் பண்டிகை');
+  if(x.tm===8&&x.td===1)add(x,'தனுர்மாத பூஜாரம்பம்');
+  if(x.tm===9&&x.td===1){add(x,'உத்தராயண புண்ய காலம்');add(x,'தைப்பொங்கல்')}
+  if(x.tm===9&&x.td===2){add(x,'மாட்டுப் பொங்கல்');add(x,'திருவள்ளுவர் தினம்')}});
+ var ingDay=function(lon,mi){try{var a=mpMonthStart(pl,Y,mi).split('-').map(Number),tz=pl.tz!=null?pl.tz:5.5,ing=yrIngress(pl,lon,Date.UTC(a[0],a[1]-1,a[2])-tz*3600000,tz);if(ing==null)return null;var z=new Date(ing+tz*3600000),c0=z.getUTCFullYear()+'-'+('0'+(z.getUTCMonth()+1)).slice(-2)+'-'+('0'+z.getUTCDate()).slice(-2);if(ing<dayInfo(pl,c0).sr){z=new Date(ing+tz*3600000-86400000)}return z.getUTCFullYear()+'-'+('0'+(z.getUTCMonth()+1)).slice(-2)+'-'+('0'+z.getUTCDate()).slice(-2)}catch(e){return null}};
+ var dk=ingDay(90,2),kr=ingDay(330,10);
+ d.forEach(function(x){if(!inY(x))return;if(x.ds===dk)add(x,'தட்சிணாயன புண்ய காலம்');if(x.ds===kr)add(x,'காரடையான் நோன்பு')});
+ /* கிரிகோரியன் நிலையான நாட்கள் */
+ var G={'01-01':'ஆங்கில வருடப்பிறப்பு','01-26':'குடியரசு தினம்','05-01':'மே தினம்','08-15':'சுதந்திர தினம்','10-02':'காந்தி ஜயந்தி','11-14':'குழந்தைகள் தினம்','12-25':'கிறிஸ்துமஸ் பண்டிகை'};
+ d.forEach(function(x){if(inY(x)&&G[x.ds.slice(5)])add(x,G[x.ds.slice(5)])});
+ /* திதி / நட்சத்திரம் */
+ rule('ஸ்ரீ ராம நவமி',function(s){return lmP(0,9,s)},1);
+ rule('தெலுங்கு வருஷப்பிறப்பு',function(s){return lmP(0,1,s)},1);
+ var cp=rule('சித்ரா பௌர்ணமி',function(s){return tP(0,15,s)},0,1);
+ cp.forEach(function(x){var q=idx(x.ds)-1;if(q>=0){add(d[q],'சித்ரகுப்த பூஜை');add(d[q],'நயினார் நோன்பு')}});
+ rule('ஸ்ரீ சங்கர ஜயந்தி',function(s){return lmP(1,5,s)},1);
+ rule('ஸ்ரீ வாஸவி ஜயந்தி',function(s){return lmP(1,10,s)},1);
+ rule('ஸ்ரீ நரஸிம்ம ஜயந்தி',function(s){return lmP(1,14,s)},1);
+ rule('வைகாசி விசாகம்',function(s){return nkP(1,15,s)},1);
+ var aa=by(tP(3,30,1));if(aa.length)add(aa[aa.length-1],'ஆடி அமாவாசை');
+ rule('நாக சதுர்த்தி',function(s){return lmP(4,4,s)},1);
+ rule('கருட பஞ்சமி',function(s){return lmP(4,5,s)},1);
+ var pu=d.filter(function(x){return x.lm===4&&!x.adh&&x.t[1]===15})[0];
+ if(pu){var q=idx(pu.ds);while(q>0&&d[q].wd!==5)q--;if(inY(d[q]))add(d[q],'ஸ்ரீ வரலக்ஷ்மி விரதம்')}
+ rule('கோகுலாஷ்டமி',function(s){return lmP(4,23,s)},3);
+ rule('ஓணம் பண்டிகை',function(s){return nkP(4,21,s)},1);
+ rule('ஸ்ரீ விநாயக சதுர்த்தி',function(s){return lmP(5,4,s)},1);
+ rule('ரிஷி பஞ்சமி',function(s){return lmP(5,5,s)},1);
+ rule('அனந்த விரதம்',function(s){return lmP(5,14,s)},1);
+ rule('மஹாளயாரம்பம்',function(s){return lmP(5,16,s)},1);
+ rule('மஹாளய அமாவாசை',function(s){return lmP(5,30,s)},1);
+ d.forEach(function(x,q){if(x.nmL===6&&!x.nmAdh){var y=x.t[3]===1?x:d[q+1];if(y&&inY(y))add(y,'நவராத்திரி ஆரம்பம்')}});
+ rule('சரஸ்வதி பூஜை',function(s){return lmP(6,9,s)},1);
+ rule('ஆயுத பூஜை',function(s){return lmP(6,9,s)},1);
+ rule('விஜயதசமி',function(s){return lmP(6,10,s)},1);
+ rule('அக்ஷராப்யாசம்',function(s){return lmP(6,10,s)},1);
+ var dp=rule('தீபாவளிப் பண்டிகை',function(s){return lmP(6,29,s)},0,1);
+ dp.forEach(function(x){add(x,'கேதார கௌரி விரதம்')});
+ rule('ஸ்கந்த ஷஷ்டி',function(s){return lmP(7,6,s)},2);
+ rule('சூரஸம்ஹாரம்',function(s){return lmP(7,6,s)},2);
+ rule('கைசிக ஏகாதசி',function(s){return tP(7,11,s)},1);
+ rule('துளசி விவாஹம்',function(s){return lmP(7,12,s)},1);
+ rule('திருக்கார்த்திகை · மலைதீபம்',function(s){return nkP(7,2,s)},1);
+ rule('ஆருத்திரா தரிசனம்',function(s){return nkP(8,5,s)},0,1);
+ rule('ஸ்ரீ ஹனுமத் ஜனனம்',function(s){return tP(8,30,s)},1);
+ rule('வைகுண்ட ஏகாதசி',function(s){return tP(8,11,s)},1);
+ rule('தைப்பூசம்',function(s){return nkP(9,7,s)},1);
+ rule('தை அமாவாசை',function(s){return tP(9,30,s)},2);
+ rule('ரத சப்தமி',function(s){return lmP(10,7,s)},1);
+ rule('மாசி மகம்',function(s){return nkP(10,9,s)},1);
+ rule('மஹா சிவராத்திரி',function(s){return lmP(10,29,s)},3);
+ var pu2=rule('பங்குனி உத்திரம்',function(s){return nkP(11,11,s)},1);
+ pu2.forEach(function(x){add(x,'சாஸ்தா ப்ரீதி');add(x,'ஹோலிப் பண்டிகை')});
+ by(function(x){return x.wd===1&&(x.t[0]===30||x.t[2]===30)}).forEach(function(x){add(x,'அமாசோமவாரம்')});
+ /* ஒரே நாளில் உள்ள பெயர்களை ஒன்றாக்கு */
+ var mp={};res.forEach(function(r){var o=mp[r.ds]||(mp[r.ds]={ds:r.ds,tm:r.tm,td:r.td,wd:r.wd,nm:[]});if(o.nm.indexOf(r.nm)<0)o.nm.push(r.nm)});
+ var arr=Object.keys(mp).sort().map(function(k){return mp[k]});
+ return {Y:Y,y0:F.y0,y1:F.y1,list:arr};
+}
+function yrBody6(pl,R,two){
+ var F=R._fest||(R._fest=yrFest(pl,R.Y));
+ var MN=['சித்திரை','வைகாசி','ஆனி','ஆடி','ஆவணி','புரட்டாசி','ஐப்பசி','கார்த்திகை','மார்கழி','தை','மாசி','பங்குனி'];
+ var VN=['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
+ var fm=function(ds){var p=ds.split('-');return p[2]+'-'+p[1]+'-'+p[0]};
+ var blocks=[],cnt=[];
+ for(var m=0;m<12;m++){
+  var rows=F.list.filter(function(r){return r.tm===m});
+  if(!rows.length){blocks.push('');cnt.push(0);continue}
+  var h='<table class="yr-n yr-ft"><tr><th colspan="4" class="yr-ftm">'+MN[m]+' மாதம்</th></tr>'+rows.map(function(r){return '<tr><td>'+r.td+'</td><td>'+fm(r.ds)+'</td><td>'+VN[r.wd]+'</td><td>'+r.nm.map(esc).join('<br>')+'</td></tr>'}).join('')+'</table>';
+  blocks.push(h);cnt.push(rows.reduce(function(a,r){return a+r.nm.length},1));
+ }
+ var head='<div class="yr-hd"><h2>'+esc(R.tyName)+' வருஷ முக்கியப் பண்டிகைகள்</h2><div>'+fm(F.y0)+' முதல் '+fm(addDays(F.y1,-1))+' வரை</div></div>';
+ if(!two)return head+blocks.join('');
+ var tot=cnt.reduce(function(a,b){return a+b},0),acc=0,cut=6,best=1e9;
+ for(var q=1;q<12;q++){acc=cnt.slice(0,q).reduce(function(a,b){return a+b},0);if(Math.abs(acc-tot/2)<best){best=Math.abs(acc-tot/2);cut=q}}
+ return head+'<table class="yr-f2"><tr><td>'+blocks.slice(0,cut).join('')+'</td><td>'+blocks.slice(cut).join('')+'</td></tr></table>';
+}
+
 /* ===== v107: தானியங்கி வருஷ பஞ்சாங்கம் (நூல் அடிப்படை) ===== */
 (function(){
 var P=Object.assign;
