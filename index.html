@@ -7638,9 +7638,9 @@ function yrDhHTML(ty, edit) {
   return h;
 }
 function yrView(pl) {
-  var ty = parseInt(S.q.tyear, 10) || parseInt(todayIST().slice(0, 4), 10), R = yrCompute(pl, ty);
+  var ty = parseInt(S.q.tyear, 10) || parseInt(todayIST().slice(0, 4), 10), R = yrMemo('R', pl, ty, function () { var R = yrCompute(pl, ty); if (!R) return null;
+  R.sara = yrSara(pl, ty, R); R.ecl2 = yrEclipses2(pl, R); try { R.ecl3 = vkEclipses(pl, R); } catch (e) { R.ecl3 = []; } try { R.vr = yrVratha(pl, R); } catch (e) { R.vr = []; } R.mak = yrMakara(pl, R); return R; });
   if (!R) return emptyCard('இந்த ஆண்டு கணிக்க முடியவில்லை.');
-  R.sara = yrSara(pl, ty, R); R.ecl2 = yrEclipses2(pl, R); try { R.ecl3 = vkEclipses(pl, R); } catch (e) { R.ecl3 = []; } try { R.vr = yrVratha(pl, R); } catch (e) { R.vr = []; } R.mak = yrMakara(pl, R);
   var pg = S.q.yrpg || 'all', P = { 1: yrBody(pl, R) + yrUpaHTML(R) + yrPalHTML(pl, R, ty), 2: yrBody2(pl, R) + yrBody2b(pl, R), 3: yrBody3(pl, R), 4: yrBody4(R), 5: yrBody5(pl, R) };
   if (pg === 'all' || pg === '6') { try { P[6] = yrBody6(pl, R); } catch (e) { P[6] = emptyCard('பண்டிகைகள் கணிக்க முடியவில்லை.'); } }
   if (pg === 'all' || pg === '7') { try { P[7] = yrBody7(pl, R); } catch (e) { P[7] = emptyCard('சந்திராஷ்டமம் கணிக்க முடியவில்லை.'); } }
@@ -7661,17 +7661,20 @@ function yrView(pl) {
   return h;
 }
 /* ===== v119: முக்கியப் பண்டிகைகள் (பக்கம் 6) ===== */
-function yrFDays(pl,Y){
- var D=function(a,b){var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/86400000)};
- var S=[],k;
+var YR_MEMO={};
+function yrMemo(t,pl,Y,f){var k=t+'|'+Y+'|'+pl.lat+'|'+pl.lon+'|'+(S.q.sys||'vakkiam');if(!YR_MEMO[k]){var ks=Object.keys(YR_MEMO);if(ks.length>8)delete YR_MEMO[ks[0]];YR_MEMO[k]=f()}return YR_MEMO[k]}
+function yrMonthS(pl,Y){return yrMemo('S',pl,Y,function(){var S=[],k;
  for(k=9;k<12;k++)S.push([mpMonthStart(pl,Y-1,k),k-12]);
  for(k=0;k<12;k++)S.push([mpMonthStart(pl,Y,k),k]);
- for(k=0;k<3;k++)S.push([mpMonthStart(pl,Y+1,k),12+k]);
+ for(k=0;k<3;k++)S.push([mpMonthStart(pl,Y+1,k),12+k]);return S})}
+function yrFDays(pl,Y){
+ var D=function(a,b){var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/86400000)};
+ var k,S=yrMonthS(pl,Y);
  var y0=S[3][0],y1=S[15][0],out=[],si=0,tz=pl.tz!=null?pl.tz:5.5;
  var P=function(ms){var p=chartAtMs(pl,ms,tz).panchang;return [p.tithiNo,p.nakshatra]};
  for(var ds=addDays(y0,-36);D(ds,addDays(y1,36))>=0;ds=addDays(ds,1)){
   while(si<S.length-1&&D(S[si+1][0],ds)>=0)si++;
-  var di=dayInfo(pl,ds),sr=di.sr,ss=di.ss,a=P(sr+60000),b=P((sr+ss)/2),c=P(ss),d=P(ss+(86400000-(ss-sr))/2);
+  var zz=ds.split('-').map(Number),nz=chartAtMs(pl,Date.UTC(zz[0],zz[1]-1,zz[2],12)-tz*3600000,tz).panchang,sr=nz.sunriseMs,ss=nz.sunsetMs,di={wd:new Date(Date.UTC(zz[0],zz[1]-1,zz[2])).getUTCDay()},a=P(sr+60000),b=P((sr+ss)/2),c=P(ss),d=P(ss+(86400000-(ss-sr))/2);
   var ai=S[si][1];
   out.push({ds:ds,wd:di.wd,tm:((ai%12)+12)%12,td:D(S[si][0],ds)+1,iy:(D(y0,ds)>=0&&D(ds,y1)>0),t:[a[0],b[0],c[0],d[0]],n:[a[1],b[1],c[1],d[1]],lm:-1,adh:false});
  }
@@ -7755,7 +7758,7 @@ function yrFest(pl,Y){
  return {Y:Y,y0:F.y0,y1:F.y1,list:arr};
 }
 function yrBody6(pl,R,two){
- var F=R._fest||(R._fest=yrFest(pl,R.Y));
+ var F=yrMemo('f',pl,R.Y,function(){return yrFest(pl,R.Y)});
  var MN=['சித்திரை','வைகாசி','ஆனி','ஆடி','ஆவணி','புரட்டாசி','ஐப்பசி','கார்த்திகை','மார்கழி','தை','மாசி','பங்குனி'];
  var VN=['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
  var fm=function(ds){var p=ds.split('-');return p[2]+'-'+p[1]+'-'+p[0]};
@@ -7777,18 +7780,17 @@ function yrBody6(pl,R,two){
 function yrChand(pl,Y){
  var tz=pl.tz!=null?pl.tz:5.5,H=3600000;
  var D=function(a,b){var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/86400000)};
- var S=[],k;
- for(k=9;k<12;k++)S.push([mpMonthStart(pl,Y-1,k),k-12]);
- for(k=0;k<12;k++)S.push([mpMonthStart(pl,Y,k),k]);
- for(k=0;k<3;k++)S.push([mpMonthStart(pl,Y+1,k),12+k]);
+ var k,S=yrMonthS(pl,Y);
  var y0=S[3][0],y1=S[15][0];
  var ld=function(ms){var z=new Date(ms+tz*H);return {ds:z.getUTCFullYear()+'-'+('0'+(z.getUTCMonth()+1)).slice(-2)+'-'+('0'+z.getUTCDate()).slice(-2),h:z.getUTCHours(),m:z.getUTCMinutes(),s:z.getUTCSeconds(),wd:z.getUTCDay()}};
  var tdOf=function(ds){var si=0;while(si<S.length-1&&D(S[si+1][0],ds)>=0)si++;return {tm:((S[si][1]%12)+12)%12,td:D(S[si][0],ds)+1}};
- var srC={};var tday=function(ms,L){var sr=srC[L.ds];if(sr==null)sr=srC[L.ds]=dayInfo(pl,L.ds).sr;return ms>=sr?L.ds:addDays(L.ds,-1)};
- var rs=function(ms){var c=chartAtMs(pl,ms,tz),p=c.planets,i;for(i=0;i<p.length;i++)if(p[i].id==='moon')return p[i].rasi;return -1};
+ var srC={};var tday=function(ms,L){var sr=srC[L.ds];if(sr==null){var zz=L.ds.split('-').map(Number);sr=srC[L.ds]=chartAtMs(pl,Date.UTC(zz[0],zz[1]-1,zz[2],12)-tz*H,tz).panchang.sunriseMs}return ms>=sr?L.ds:addDays(L.ds,-1)};
+ var mo=function(ms){var p=chartAtMs(pl,ms,tz).planets,i;for(i=0;i<p.length;i++)if(p[i].id==='moon')return p[i];return null};
  var a=y0.split('-').map(Number),t0=Date.UTC(a[0],a[1]-1,a[2])-tz*H-86400000*3,t1=Date.UTC(+y1.slice(0,4),+y1.slice(5,7)-1,+y1.slice(8,10))-tz*H+86400000*3;
- var step=3*H,prev=rs(t0),cur=t0,ev=[];
- for(var t=t0+step;t<=t1;t+=step){var r=rs(t);if(r!==prev){var lo=t-step,hi=t;for(var i=0;i<15;i++){var mid=(lo+hi)/2;if(rs(mid)===prev)lo=mid;else hi=mid}ev.push({ms:hi,from:prev,to:r});prev=r}}
+ var step=12*H,m0=mo(t0),prev=m0.rasi,ev=[];
+ for(var t=t0+step;t<=t1;t+=step){var m1=mo(t);if(m1.rasi!==prev){var B=((prev+1)%12)*30,e=t-6*H;
+   for(var i=0;i<5;i++){var mm=mo(e),er=((mm.lon-B+540)%360)-180,sp=Math.max(mm.speed,8);e-=er/sp*86400000;if(Math.abs(er)<0.0005)break}
+   ev.push({ms:e,from:prev,to:m1.rasi});prev=m1.rasi}}
  var out=[];for(k=0;k<12;k++)out.push([]);
  for(var q=0;q<ev.length;q++){var e=ev[q],en=e.ms,lv=q+1<ev.length?ev[q+1].ms:null;if(lv==null)continue;
   var A=ld(en),B=ld(lv),da=tday(en,A),db=tday(lv,B);
@@ -7801,7 +7803,7 @@ function yrChand(pl,Y){
 }
 var YR_NAKR=[['அசுவினி, பரணி, கிருத்திகை 1-ம் பாதம்','மேஷ'],['கிருத்திகை 2,3,4-ம் பாதங்கள், ரோகிணி, மிருகசீரிஷம் 1, 2-ம் பாதங்கள்','ரிஷப'],['மிருகசீரிஷம் 3,4-ம் பாதங்கள், திருவாதிரை, புனர்பூசம் 1,2,3 பாதங்கள்','மிதுன'],['புனர்பூசம் 4-ம் பாதம், பூசம், ஆயில்யம்','கடக'],['மகம், பூரம், உத்திரம் 1-ம் பாதம்','சிம்ம'],['உத்திரம் 2,3,4 பாதங்கள், அஸ்தம், சித்திரை 1,2 பாதங்கள்','கன்னி'],['சித்திரை 3,4 பாதங்கள், சுவாதி, விசாகம் 1,2,3 பாதங்கள்','துலா'],['விசாகம் 4-ம் பாதம், அனுஷம், கேட்டை','விருச்சிக'],['மூலம், பூராடம், உத்திராடம் 1-ம் பாதம்','தனுசு'],['உத்திராடம் 2,3,4 பாதங்கள், திருவோணம், அவிட்டம் 1, 2 பாதங்கள்','மகர'],['அவிட்டம் 3,4 பாதங்கள், சதயம், பூரட்டாதி 1,2,3 பாதங்கள்','கும்ப'],['பூரட்டாதி 4-ம் பாதம், உத்திரட்டாதி, ரேவதி','மீன']];
 function yrChandHTML(pl,R){
- var C=R._chand||(R._chand=yrChand(pl,R.Y));
+ var C=yrMemo('c',pl,R.Y,function(){return yrChand(pl,R.Y)});
  var MN=['சித்திரை','வைகாசி','ஆனி','ஆடி','ஆவணி','புரட்டாசி','ஐப்பசி','கார்த்திகை','மார்கழி','தை','மாசி','பங்குனி'];
  var WD=['ஞாயி.','திங்.','செவ்.','புத.','வியா.','வெள்.','சனி'];
  var tm=function(o){var w=o.h>=3&&o.h<6?'அதிகாலை':o.h>=6&&o.h<11?'காலை':o.h>=11&&o.h<15?'பகல்':o.h>=15&&o.h<19?'மாலை':'இரவு';var h=o.h%12||12;return w+' '+('0'+h).slice(-2)+'.'+('0'+o.m).slice(-2)};
